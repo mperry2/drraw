@@ -1,6 +1,6 @@
 -- drraw status
 
-Here is the fifth public release of drraw, and quite possibly the last alpha
+Here is the sixth public release of drraw, and quite possibly the last alpha
 release prior to version 1.0 as no new major features are expected to be added
 in the near future.
 
@@ -9,12 +9,16 @@ with RRDtool.
 
 -- drraw dependencies
 
-drraw requires a working perl with the CGI module.  It was written and tested
-using version 5.6.1.  The RRDtool Perl module "RRDs" is also (unsurprisingly)
-needed.  It is known to run fine on UNIX (with Apache) as well as Windows
-(with Apache and IIS).
-Note that on Windows, ActivePerl 5.8.0 is required but that earlier versions
-may work as long as you comment out lines with calls to alarm().
+drraw requires:
+
+* a working perl with the CGI module.  It was written and tested using version
+  5.6.1.  It is known to run fine on UNIX (with Apache) as well as Windows
+  (with Apache and IIS).
+  Note that on Windows, ActivePerl 5.8.0 is required but that earlier versions
+  may work as long as you comment out lines with calls to alarm().
+* The RRDtool Perl module "RRDs" is also (unsurprisingly) needed.
+  It is recommended to use version 1.0.42 or above if possible, and version
+  1.0.29 at the very least.
 
 -- drraw installation notes
 
@@ -52,4 +56,4 @@ Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.5 2003-03-11 02:43:18 kalt Exp $
+-- $Id: INSTALL,v 1.6 2003-03-12 23:47:59 kalt Exp $

@@ -1,4 +1,12 @@
-$Id: CHANGES,v 1.5 2003-03-11 02:43:18 kalt Exp $
+$Id: CHANGES,v 1.6 2003-03-12 23:47:59 kalt Exp $
+
+Changes since 0.6a [2003/03/10]:
+
+- Added RRDtool error reporting.
+- Enhanced auto-generation of graph DS.
+- $ can be used as an alias for the DS variable in associated CDEF strings.
+- Check if overlay files exists before passing to RRDtool.
+- Fixed CDEFs which were broken.
 
 Changes since 0.5a [2003/02/17]:
 
