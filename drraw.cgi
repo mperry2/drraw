@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.22 2003-02-13 00:16:11 kalt Exp $
+# $Id: drraw.cgi,v 1.23 2003-02-13 00:26:18 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -179,6 +179,7 @@ my %TemplatesById = ();
 my %BoardsById = ();
 my %DS = ();
 my %TMPL = ();
+my %DBTMPL = ();
 
 #
 # Here's where the fun really starts.
@@ -330,31 +331,50 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             a({-href=>MakeURL('Browse','')},
               img({-src=>'/icons/folder.open.gif', -border=>0}),
               ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'),
-            '<blockquote>';
+            '<blockquote>',
+            start_table;
+        &Cache_Load;
+        my $silver = 0;
         my $did;
         foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
                        keys(%BoardsById) ) {
+            &BoardFind($did);
+            my @extra = ( '', '' );
+            if ( defined($BoardsById{$did}{'Filters'}) ) {
+                $extra[0] = ' (' . scalar(keys(%DBTMPL)) . ')';
+                $extra[1] =
+                    start_form(-method=>'GET') .
+                    submit(-name=>'Mode', -value=>'view') .
+                    '<input type=hidden name=Dashboard value='. $did ." />\n" .
+                    popup_menu(-name=>'Base', -values=>[keys(%DBTMPL)]) .
+                    end_form;
+            }
             print
-                a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
-                  '[View]'), ' ',
-                ( $level > 0 ) ?
-                ( $level == 2
-                  || ( defined($BoardsById{$did}{'Owner'})
-                       && $ENV{'REMOTE_USER'} eq $BoardsById{$did}{'Owner'} ) ) ?
-                       a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                         'Dashboard', $did)},
-                         '[Edit/Clone]') .' '.
-                         a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
-                                           'Dashboard', $did)},
-                           '[Delete]')
-                         : '[Edit/'.
-                         a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                           'Dashboard', $did)}, 'Clone')
-                         .'] [Delete] '			 
-                         : '', ' ',
-                b($BoardsById{$did}{'Name'}), br;
+                Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
+                   td(a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
+                        '[View]'), ' ',
+                      ( $level > 0 ) ?
+                      ( $level == 2
+                        || ( defined($BoardsById{$did}{'Owner'})
+                             && $ENV{'REMOTE_USER'} eq $BoardsById{$did}{'Owner'} ) ) ?
+                      a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                        'Dashboard', $did)},
+                        '[Edit/Clone]') .' '.
+                      a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
+                                        'Dashboard', $did)},
+                        '[Delete]')
+                      : '[Edit/'.
+                      a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                        'Dashboard', $did)}, 'Clone')
+                      .'] [Delete] '			 
+                      : '', ' ',
+                      b($BoardsById{$did}{'Name'}),
+                      td({-align=>'right'}, $extra[0]),
+                      td($extra[1])));
         }
-        print '</blockquote>';
+        print
+            end_table,
+            '</blockquote>';
     } else {
         print
             a({-href=>MakeURL('Browse', 'AllDashboards')},
@@ -406,19 +426,33 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                              -labels=>\%TMPL),
                   submit(-name=>'Mode', -value=>'view'),
                   end_form);
+        } elsif ( defined(param('Dashboard'))
+                  && !defined($BoardsById{param('Dashboard')}) ) {
+            print
+                header,
+                start_html({-title=>'DRRAW'}),
+                h1('Invalid Request.'),
+                p('Sorry, the dashboard you requested (' .
+                  param('Dashboard') . ') does not appear in the index.');
         } elsif ( defined(param('Dashboard')) ) {
-            #
-            # Dashboard display page
-            #
-            if ( !defined($BoardsById{param('Dashboard')}) ) {
+            &Cache_Load;
+            &BoardFind(param('Dashboard'));
+            if ( scalar(keys(%DBTMPL)) > 0 && !defined(param('Base')) ) {
                 print
                     header,
-                    start_html({-title=>'DRRAW'}),
-                    h1('Invalid Request.'),
-                    p('Sorry, the dashboard you requested (' .
-                      param('Dashboard') . ') does not appear in the index.');
+                    start_html({-title=>'DRRAW - '
+                            . $BoardsById{param('Dashboard')}{'Name'}}),
+                    h1($BoardsById{param('Dashboard')}{'Name'}),
+                    p({-align=>'center'},
+                      start_form({-align=>'center'}, -method=>'GET'),
+      '<input type=hidden name=Dashboard value='. param('Dashboard') ." />\n",
+                      popup_menu(-name=>'Base', -values=>[keys(%DBTMPL)]),
+                      submit(-name=>'Mode', -value=>'view'),
+                      end_form);
             } else {
-                &Cache_Load;
+                #
+                # Dashboard display page
+                #
 
                 # Header
                 print
@@ -442,6 +476,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
                 # Save what we need later on
                 my $board = param('Dashboard');
+                my $base = param('Base');
                 my $view = param('View');
                 my $start = param('Start');
                 my $end = param('End');
@@ -538,6 +573,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                           $TemplatesById{$titem}{'Display'});
                                 @list = sort { $TMPL{$a} cmp $TMPL{$b} }
                                     keys(%TMPL);
+                            } elsif ( param("${item}_type") eq 'Base' ) {
+                                @list = ( $DBTMPL{$base}{$item} )
+                                    if ( defined($DBTMPL{$base}{$item}) );
                             } else {
                                 print
                                     td({-align=>'center'},
@@ -983,7 +1021,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         print p({-class=>'help'},
                 table({-width=>'70%', -align=>'center'},
                       'A dashboard is a collection of graph previews.  Defining a dashboard is a simple matter of selecting which graphs and templates will appear on it.  There are two basic types of boards:',
-                      ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates'),
+                      ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates.'),
                          li(b('Grouped'), ': This special type may only be used with templates.  The number of columns is determined by the number of items defined by the configuration (below).  Rows are made up by the targets for which the templates are previewed.'))))
             unless ( scalar(grep(/_Seq/, param())) > 0 );
         
@@ -1010,8 +1048,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     'The following table allows configuring the previews that will appear on the dashboard.  Each line configures a graph or template preview.  For templates, there are several display styles:',
                     ul(li(b('List'), ': The list of targets is manually configured/selected.'),
                        li(b('Regex'), ': The list of targets is defined by a (perl) regular expression'),
-                       li(b('All'), ': Display all available targets')),
-                    'For "grouped" dashboards, the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.'))
+                       li(b('All'), ': Display all available targets'),
+                       li(b('Base'), ': One target only, user selected')),
+                    'For ', b('"standard" dashboards'), ', it is possible to define a "dashboard template" based on existing (graph) templates by using the "Base" display style (see above).  A (perl) regular expression may be entered in the "Template Base" column to (optionally) restrict the choices available for the already defined template.  The "Selection Regular Expression" column should be a (perl) regular expression to be applied to the (graph) template selections, it must cause subpatterns to be defined.  These will be presented to the user for selection.', br,
+                    'For ', b('"grouped" dashboards'), ', the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.'))
             unless ( scalar(grep(/_Seq/, param())) > 0
                      && param('USERSAID') ne 'Switch' );
 
@@ -1424,6 +1464,15 @@ sub Indexes_Load
                     if ( -f "${saved_dir}/t${1}" );
             } elsif ( /^d(\d+\.\d+):(.+)$/ ) {
                 $BoardsById{$1}{'Name'} = $2 if ( -f "${saved_dir}/d${1}" );
+            } elsif ( /^dtn(\d+\.\d+):(\w+):t(\d+\.\d+)$/ ) {
+                $BoardsById{$1}{'Filters'}{$2}{'Template'} = $3
+                    if ( -f "${saved_dir}/d${1}" );
+            } elsif ( /^dfr(\d+\.\d+):(\w+):(.*)$/ ) {
+                $BoardsById{$1}{'Filters'}{$2}{'Filter'} = $3
+                    if ( -f "${saved_dir}/d${1}" );
+            } elsif ( /^ddr(\d+\.\d+):(\w+):(.*)$/ ) {
+                $BoardsById{$1}{'Filters'}{$2}{'Display'} = $3
+                    if ( -f "${saved_dir}/d${1}" );
             } elsif ( /^d(\d+\.\d+)=(.*)$/ ) {
                 $BoardsById{$1}{'Owner'} = $2 if ( -f "${saved_dir}/d${1}" );
             } else {
@@ -1492,6 +1541,18 @@ sub Indexes_Save
     }
     if ( $type eq 'd' ) {
         $BoardsById{$idx}{'Name'} = $name;
+        delete($BoardsById{$idx}{'Template'});
+        if ( !defined(param('dGrouped')) ) {
+            my $item;
+            foreach $item ( grep(/^[a-z]+_Seq$/, param()) ) {
+                $item =~ s/_Seq//;
+                if ( param("${item}_type") eq 'Base' ) {
+                    $BoardsById{$idx}{'Filters'}{$item}{'Template'} = param("${item}_dname");
+                    $BoardsById{$idx}{'Filters'}{$item}{'Filter'} = param("${item}_regex");
+                    $BoardsById{$idx}{'Filters'}{$item}{'Display'} = param("${item}_row");
+                }
+            }
+        }
         if ( $level == 1 && defined($ENV{'REMOTE_USER'}) ) {
             $BoardsById{$idx}{'Owner'} = $ENV{'REMOTE_USER'};
         } else {
@@ -1500,6 +1561,17 @@ sub Indexes_Save
     }
     foreach $idx ( keys(%BoardsById) ) {
         print INDEX 'd' . $idx . ':' . $BoardsById{$idx}{'Name'} . "\n";
+        if ( defined($BoardsById{$idx}{'Filters'}) ) {
+            my $item;
+            foreach $item ( sort keys(%{$BoardsById{$idx}{'Filters'}}) ) {
+                print INDEX "dtn${idx}:${item}:"
+                    . $BoardsById{$idx}{'Filters'}{$item}{'Template'} . "\n";
+                print INDEX "dfr${idx}:${item}:"
+                    . $BoardsById{$idx}{'Filters'}{$item}{'Filter'} . "\n";
+                print INDEX "ddr${idx}:${item}:"
+                    . $BoardsById{$idx}{'Filters'}{$item}{'Display'} . "\n";
+            }
+        }
         print INDEX 'd' . $idx . '=' . $BoardsById{$idx}{'Owner'} . "\n"
             if ( defined($BoardsById{$idx}{'Owner'}) );
     }
@@ -2066,6 +2138,34 @@ sub TMPLConfig
     }
 }
 
+sub BoardFind
+{
+    croak 'BoardFind(board)'
+        unless ( scalar(@_) == 1 );
+    my ( $board ) = ( @_ );
+
+    die "Undefined board: ${board}" unless ( defined($BoardsById{$board}) );
+
+    %DBTMPL = ();
+    return unless ( defined($BoardsById{$board}{'Filters'}) );
+
+    my $item;
+    foreach $item ( keys(%{$BoardsById{$board}{'Filters'}}) ) {
+        &TMPLFind($TemplatesById{$BoardsById{$board}{'Filters'}{$item}{'Template'}}{'Filter'}, $TemplatesById{$BoardsById{$board}{'Filters'}{$item}{'Template'}}{'Display'});
+        my $key;
+        foreach $key ( keys(%TMPL) ) {
+            my $filter = $BoardsById{$board}{'Filters'}{$item}{'Filter'};
+            next if ( defined($filter) && $filter ne ''
+                      && $TMPL{$key} !~ /$filter/ );
+            my $display = $TMPL{$key};
+            $filter = $BoardsById{$board}{'Filters'}{$item}{'Display'};
+            $display = join(' - ', ($display =~ /$filter/))
+                if ( defined($filter) && $filter ne '' );
+            $DBTMPL{$display}{$item} = $key;
+        }
+    }
+}
+
 sub BoardOptions
 {
     print
@@ -2148,8 +2248,13 @@ sub BoardConfig
     print
         start_table({-border=>1, -align=>'center'}),
         caption(b(em('Dashboard Configuration'))),
-        Tr(th(['DEL ?', 'Seq', 'Graph / Template', 'Template Style',
-               'Template Base', 'Row Name']));
+        Tr(th(['DEL ?', 'Seq',
+               ( defined(param('dGrouped')) ) ? 'Template' . br
+               . 'Available Template Selections'
+               : 'Graph / Template' . br . 'Available Template Selections',
+               'Template Style', 'Template Base',
+               ( defined(param('dGrouped')) ) ? 'Row Name'
+               : 'Selection Regular Expression']));
 
     $seq = 1;
     foreach $item ( sort { param($a) <=> param($b) }
@@ -2161,6 +2266,23 @@ sub BoardConfig
                   && defined(param("${item}_dname"))
                   && param("${item}_dname") !~ /^t/ );
         param("${item}_Seq", $seq); $seq += 1; # Automatic resequencing
+        my @tstyles = ( 'List', 'Regex', 'All' );
+        push @tstyles, ( 'Base' ) unless ( defined(param('dGrouped')) );
+
+        my $tmpl = param("${item}_dname");
+        if ( defined($tmpl) && $tmpl =~ /^t/ ) {
+            $tmpl =~ s/^t//;
+            &TMPLFind($TemplatesById{$tmpl}{'Filter'},
+                      $TemplatesById{$tmpl}{'Display'});
+            $tmpl = br . 'Selection: ' .
+                popup_menu(-name=>"${item}_tlist", -class=>'small',
+                           -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
+                                     keys(%TMPL)],
+                           -labels=>\%TMPL);
+        } else {
+            $tmpl = '';
+        }
+
         print
             '<tr>',
             td({-align=>'center'},
@@ -2173,9 +2295,9 @@ sub BoardConfig
                           -values=>[sort { $pretty{$a} cmp $pretty{$b} }
                                     (keys(%pretty))],
                           -labels=>\%pretty,
-                          -default=>param("${item}_dname"))),
+                          -default=>param("${item}_dname")) . $tmpl),
             td(popup_menu(-name=>"${item}_type", -class=>'small',
-                          -values=>['List', 'Regex', 'All']));
+                          -values=>\@tstyles));
         if ( ( defined(param("${item}_dname"))
                && param("${item}_dname") =~ /^g/ ) 
              || ( defined(param("${item}_type")) 
@@ -2201,7 +2323,10 @@ sub BoardConfig
                    textfield(-name=>"${item}_regex", -class=>'small',
                              -default=>param("${item}_regex")));
         }
-        if ( defined(param('dGrouped')) ) {
+        if ( defined(param('dGrouped'))
+             || ( defined(param("${item}_dname"))
+                  && param("${item}_dname") =~ /^t/
+                  && param("${item}_type") eq 'Base' ) ) {
             print
                 td({-align=>'center'},
                    textfield(-name=>"${item}_row", -class=>'small',
