@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.111 2004-01-25 23:51:37 kalt Exp $
+# $Id: drraw.cgi,v 1.112 2004-01-26 00:22:55 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1013,6 +1013,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         @subs = ( $dbname =~ /$ex/ );
                     }
                     $tDB{param("${ds}_File")} .= &ExpandMatches(param("${ds}_Tmpl"), \@subs );
+                    if ( !defined(param("${ds}_Formula")) ) {
+                        foreach ( sort keys %datadirs ) {
+                            $tDB{param("${ds}_File")} =~ s/^.*\/\//$_\/\//;
+                            last if ( -r $tDB{param("${ds}_File")} );
+                        }
+                    }
                     param(-name=>"${ds}_File",
                           -value=>$tDB{param("${ds}_File")});
                 }
@@ -3181,7 +3187,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.111 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.112 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
