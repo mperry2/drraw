@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.82 2003-09-16 00:46:16 kalt Exp $
+# $Id: drraw.cgi,v 1.83 2003-09-16 01:02:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2157,8 +2157,7 @@ sub DSConfig
                       : (hidden("${ds}_File") . $DS{$ds}),
                       br, 'Event Filter Regex: ',
                       textfield(-name=>"${ds}_EvtFilter", -class=>'small',
-                                -default=>param("${ds}_EvtFilter")),
-                      hidden("${ds}_File", param("${ds}_File"))),
+                                -default=>param("${ds}_EvtFilter"))),
                    td({-align=>'center'}, 'N/A'),
                    td({-bgcolor=>$colors{param("${ds}_Color")}},
                       popup_menu(-name=>"${ds}_Type", -class=>'small',
@@ -3074,7 +3073,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.82 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.83 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
