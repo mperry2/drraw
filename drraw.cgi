@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.51 2003-04-07 23:39:31 kalt Exp $
+# $Id: drraw.cgi,v 1.52 2003-04-23 00:20:16 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1254,6 +1254,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       '.');
             }
         }
+        Delete('tName'); # May have been cloned from a template
         print hr;
     } elsif ( param('USERSAID') eq 'Save Template'
               || param('USERSAID') eq 'Clone Template' ) {
