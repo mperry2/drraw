@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.25 2003-02-14 02:45:08 kalt Exp $
+# $Id: drraw.cgi,v 1.26 2003-02-14 02:47:25 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -62,10 +62,7 @@ my %rranames = ( 'MIN'		=> 'Min',
                  'LAST',	=> 'Last'
                  );
 
-# Maximum time (seconds) CGI processes may be running (0 to disable)
-my $maxtime = 60;
-
-# Viewer automatic refresh timer
+# Viewer automatic refresh timer (seconds)
 my $vrefresh = '300';
 
 # Default Views and their names
@@ -74,6 +71,12 @@ my @dv_name = ( 'Past 28 Hours', 'Past Week', 'Past Month', 'Past Year' );
 
 # Graph Overlay
 my $overlay = '/somewhere/logo.gd';
+
+# Maximum time (seconds) CGI processes may be running (0 to disable)
+my $maxtime = 60;
+
+# Cache refresh time (seconds)
+$crefresh = 3600;
 
 # Where to save data and store temporary files
 # These directories MUST EXIST and the user running CGI scripts must have
@@ -1402,7 +1405,7 @@ sub Cache_Load
     }
 
     if ( -f "${tmp_dir}/rrdfiles" ) {
-        if ( time - (stat("${tmp_dir}/rrdfiles"))[9] < 3600 ) {
+        if ( time - (stat("${tmp_dir}/rrdfiles"))[9] < $crefresh ) {
             open CACHE, "< ${tmp_dir}/rrdfiles"
                 or die "Could not load saved cache (rrdfiles): $!\n";
             while (<CACHE>) {
