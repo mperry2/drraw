@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.6 2004-11-10 01:34:23 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.7 2004-11-10 02:53:15 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -226,7 +226,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.185.2.6 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.7 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3468,19 +3468,26 @@ sub DRAW
         }
     } elsif ( $mode > 0 && $out ne '-' ) {
         my $lm = &time2str((stat($out))[9]);
-        open IMG, "< $out" or die "Failed to open cached file $out: $!\n";
-        binmode(IMG);
         if ( $out =~ /-$/ ) {
             # New cache file, let's rename it so that others can use it.
-            if ( !rename($out, $out . ( time + $ttl )) ) {
+            my $new = $out . ( time + $ttl );
+            if ( !rename($out, $new) ) {
                 warn 'Failed to rename temporary cache file "'.
                     $out .'": '. "$!\n";
+                open IMG, "< $out" or
+                    die "Failed to open temporary cached file $out: $!\n";
+            } else {
+                open IMG, "< $out"
+                    or die "Failed to open renamed cached file $out: $!\n";
             }
             $out = time + $ttl;
         } else {
+            open IMG, "< $out"
+                or die "Failed to open existing cached file $out: $!\n";
             # Extract the expiration date
             $out =~ s/.+cached-image-[^-]+-//;
         }
+        binmode(IMG);
         if ( !defined($ENV{'HTTP_IF_MODIFIED_SINCE'})
              || $ENV{'HTTP_IF_MODIFIED_SINCE'} ne $lm ) {
             print header(-type=>'image/' . lc(param('gFormat')),
