@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.182 2004-09-21 00:19:40 kalt Exp $
+# $Id: drraw.cgi,v 1.183 2004-09-21 00:26:17 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -220,9 +220,10 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.0';
-my $REVISION = '$Revision: 1.182 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.183 $';  $REVISION =~ s/[^.0-9]+//g;
+my $RELEASE = '1.17';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
-    unless ( $REVISION eq '1.17' );
+    unless ( $REVISION eq $RELEASE );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
 
@@ -652,7 +653,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   img({-src=>$icon_link, -border=>0}),
                   ' Add this installation to the compatibility report.'),
                 ' Status: '. $status
-                if ( defined($status) && scalar(keys(%GraphsById)) + scalar(keys(%TemplatesById)) > 5 );
+                if ( defined($status) && scalar(keys(%GraphsById)) + scalar(keys(%TemplatesById)) > 5 && $REVISION eq $RELEASE );
         }
     }
 
