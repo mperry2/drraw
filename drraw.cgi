@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.102 2003-11-14 00:51:05 kalt Exp $
+# $Id: drraw.cgi,v 1.103 2003-11-16 19:11:36 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2556,7 +2556,7 @@ sub GraphURL
     $query->param('Height', $height) if ( defined($height) );
     $query->param('NoLegend', 1) if ( defined($nolegend) );
 
-    return $query->self_url();
+    return $query->url(-path_info=>1, -query=>1, -relative=>1);
 }
 
 sub TMPLFind
@@ -2930,7 +2930,7 @@ sub MakeURL
             shift @_; shift @_;
         }
     }
-    return $query->self_url();
+    return $query->url(-path_info=>1, -query=>1, -relative=>1);
 }
 
 # Courtesy of Cliff Miller
@@ -3061,7 +3061,8 @@ sub HELP
     print h2('Table Of Contents'), start_ul;
     my $i = 0;
     while ($i < scalar(@toc) ) {
-        print li(a({-href=>self_url .'#'. $toc[$i][0]}, $toc[$i][1]));
+        print li(a({-href=>url(-path_info=>1, -query=>1, -relative=>1)
+                        .'#'. $toc[$i][0]}, $toc[$i][1]));
         $i += 1;
     }
     print end_ul, hr;
@@ -3173,7 +3174,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.102 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.103 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
