@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.21 2003-02-09 20:19:07 kalt Exp $
+# $Id: drraw.cgi,v 1.22 2003-02-13 00:16:11 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1413,10 +1413,10 @@ sub Indexes_Load
                 $GraphsById{$1}{'Owner'} = $2 if ( -f "${saved_dir}/g${1}" );
             } elsif ( /^t(\d+\.\d+):(.+)$/ ) {
                 $TemplatesById{$1}{'Name'} = $2 if ( -f "${saved_dir}/t${1}" );
-            } elsif ( /^tfr(\d+\.\d+):(.+)$/ ) {
+            } elsif ( /^tfr(\d+\.\d+):(.*)$/ ) {
                 $TemplatesById{$1}{'Filter'} = $2
                     if ( -f "${saved_dir}/t${1}" );
-            } elsif ( /^tdr(\d+\.\d+):(.+)$/ ) {
+            } elsif ( /^tdr(\d+\.\d+):(.*)$/ ) {
                 $TemplatesById{$1}{'Display'} = $2
                     if ( -f "${saved_dir}/t${1}" );
             } elsif ( /^t(\d+\.\d+)=(.*)$/ ) {
