@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.136 2004-04-10 01:28:32 kalt Exp $
+# $Id: drraw.cgi,v 1.137 2004-04-10 01:46:03 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -61,7 +61,7 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh
               @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
-              $use_rcs $saved_dir $enable_cache $tmp_dir $level %guests
+              $use_rcs $saved_dir $clean_cache $tmp_dir $level %guests
               $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               $CSS );
@@ -116,8 +116,8 @@ $saved_dir = '/somewhere/drraw/saved';
 $tmp_dir = '/somewhere/drraw/tmp';
 # Whether or not RCS will be used
 $use_rcs = 0;
-# Whether or not to cache images
-$enable_cache = 1;
+# How often should the image cache be purged?
+$clean_cache = 21600;
 
 # Security Level
 $level = 2;
@@ -297,9 +297,9 @@ if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
 }
 
 # Check whether MD5 is available for caching
-if ( $enable_cache ) {
+if ( $clean_cache ) {
     eval { require Digest::MD5; import Digest::MD5; };
-    $enable_cache = 0 if ( $@ );
+    $clean_cache = 0 if ( $@ );
 }
 
 # Is this for an authenticated user?
@@ -2981,7 +2981,7 @@ sub DRAW
         $ttl = 60 if ( $ttl < 60 ); # Enforce a sane 1m minimum
 
         # Now, let's figure out if there's anything usable cached
-        if ( $enable_cache ) {
+        if ( $clean_cache ) {
             my $cid = Digest::MD5::md5_hex(@Options, @DEF, @CDEF, @ELEM);
 
             my @cached = glob($tmp_dir ."/cached-image-". $cid ."-*");
@@ -3060,6 +3060,30 @@ sub DRAW
                          -expires=>&time2str($out), -last_modified=>$lm);
         }
         close IMG;
+
+        if ( time - (stat($tmp_dir .'/purged'))[9] > $clean_cache
+             && open(TS, "> ${tmp_dir}/purged") ) {
+            print TS "oink!\n";
+            close TS;
+            my @cached = glob($tmp_dir ."/cached-image-*");
+            while ( scalar(@cached) > 0 ) {
+                my $expires = $cached[0];
+                $expires =~ s/.+cached-image-[^-]+-//;
+                if ( $expires eq '' ) {
+                    # Should never happen, but..
+                    if ( $cached[0] =~ /(.+)/
+                         && (time - (stat($cached[0]))[7]) > 900 ) {
+                        unlink $1; # Untaint
+                    }
+                } elsif ( $expires < time ) {
+                    # Delete any file expired for over 2 minutes
+                    if ( $cached[0] =~ /(.+)/ && time - $expires > 120 ) {
+                        unlink $1; # Untaint
+                    }
+                }
+                shift @cached;
+            }
+        }
     }
 
     print
@@ -3840,7 +3864,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.136 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.137 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
