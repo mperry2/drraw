@@ -1,6 +1,6 @@
 #! /usr/local/bin/perl -T -w
 #
-# Copyright (C) 2002, 2003 Christophe Kalt
+# Copyright (C) 2002, 2003, 2004 Christophe Kalt
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.106 2004-01-03 01:44:00 kalt Exp $
+# $Id: drraw.cgi,v 1.107 2004-01-06 01:40:36 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -180,7 +180,7 @@ if ( !defined(%datadirs) ) {
     exit 1;
 }
 
-my $VERSION = '1.1';
+my $VERSION = '1.2';
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
 
@@ -3175,7 +3175,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.106 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.107 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),

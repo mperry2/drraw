@@ -14,8 +14,8 @@ Miscellaneous enhancements:
 
   * Adding links to allow the user to dump the graphed data as CSV
 
+  * Allowing to filter grouped(?) dashboards
+
 Consider the following enhancements:
   * Dashboard style display for templates & dashboards
     (e.g. multiple base selections)
-
-  * Allowing to filter grouped dashboards
