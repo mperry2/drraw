@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.120 2004-02-19 02:06:52 kalt Exp $
+# $Id: drraw.cgi,v 1.121 2004-02-19 02:19:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -84,10 +84,10 @@ $dsfilter_def = '';
 
 # Names of defined RRAs and the names to use on the graphs
 @rranames = ( 'MIN', 'AVERAGE', 'MAX', 'LAST' );
-%rranames = ( 'MIN'	=> 'Min',
-              'AVERAGE'	=> 'Avg',
-              'MAX'	=> 'Max',
-              'LAST',	=> 'Last'
+%rranames = ( 'MIN'     => 'Min',
+              'AVERAGE' => 'Avg',
+              'MAX'     => 'Max',
+              'LAST'    => 'Last'
               );
 
 # Viewer automatic refresh timer (seconds)
@@ -200,24 +200,24 @@ my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
 
 # This one should be configurable
-my %colors = ( 'Black'	=> '#000000',
-               'Silver'	=> '#C0C0C0',
-               'Gray'	=> '#808080',
-               'White'	=> '#FFFFFF',
-               'Maroon'	=> '#800000',
-               'Red'	=> '#FF0000',
-               'Purple'	=> '#800080',
+my %colors = ( 'Black'  => '#000000',
+               'Silver' => '#C0C0C0',
+               'Gray'   => '#808080',
+               'White'  => '#FFFFFF',
+               'Maroon' => '#800000',
+               'Red'    => '#FF0000',
+               'Purple' => '#800080',
                'Fuchsia'=> '#FF00FF',
-               'Green'	=> '#008000',
-               'Lime'	=> '#00FF00',
-               'Olive'	=> '#808000',
-               'Yellow'	=> '#FFFF00',
+               'Green'  => '#008000',
+               'Lime'   => '#00FF00',
+               'Olive'  => '#808000',
+               'Yellow' => '#FFFF00',
                'Orange' => '#FFA500',
-               'Pink'	=> '#FFC0CB',
-               'Navy'	=> '#000080',
-               'Blue'	=> '#0000FF',
-               'Teal'	=> '#008080',
-               'Aqua'	=> '#00FFFF' );
+               'Pink'   => '#FFC0CB',
+               'Navy'   => '#000080',
+               'Blue'   => '#0000FF',
+               'Teal'   => '#008080',
+               'Aqua'   => '#00FFFF' );
 my %colorsidx = ();
 
 # Additions require changes to &DRAW()
@@ -234,7 +234,7 @@ my %goptions = ( 'gTitle'   => '--title',
                  'gYLow'    => '--lower-limit',
                  'gFormat'  => '--imgformat');
 
-my $drrawhome =	hr . p({-align=>'right'}, 'Brought to you by ',
+my $drrawhome = hr . p({-align=>'right'}, 'Brought to you by ',
                       a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
                        '(version ' . $VERSION . ')');
                 
@@ -458,7 +458,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       : '[Edit/'.
                       a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
                                         'Dashboard', $did)}, 'Clone')
-                      .'] [Delete] '			 
+                      .'] [Delete] '
                       : '', ' ',
                       b($BoardsById{$did}{'Name'}),
                       td({-align=>'right'}, $extra[0]),
@@ -1870,7 +1870,7 @@ sub Definition_Save
                   && ( !defined($owner) || $owner ne $ENV{'REMOTE_USER'} ) ) ){
             print h1('Permission Denied');
             return 0;
-        }		  
+        }
         if ( $use_rcs ) {
             $rcs = new Rcs;
             $rcs->file($1 . $2);
@@ -2191,7 +2191,7 @@ sub DSLoad
              && param("${ds}_File") eq '' && param("${ds}_DS") eq '' 
              && param("${ds}_Element") eq '' && param("${ds}_Formula") eq '' ){
             Delete("${ds}_Formula");
-        }	    
+        }
         if ( defined(param("${ds}_Formula")) ) {
             my $fre = param("${ds}_File");
             $fre =~ s!/+!/!g;
@@ -2527,11 +2527,11 @@ sub DRAW_Element
 
 # DRAW: Build "rrdtool graph" arguments, and either call it or display them
 # mode: 0 -> Dry run for errors, report any and optionally show the code
-#	1 -> Produce image, be quiet about errors
-#	2 -> Produce image, log errors to STDERR
+#   1 -> Produce image, be quiet about errors
+#   2 -> Produce image, log errors to STDERR
 sub DRAW
 {
-    croak 'DRAW(mode)'	if ( scalar(@_) != 1 );
+    croak 'DRAW(mode)' if ( scalar(@_) != 1 );
     my ( $mode ) = ( @_ );
     my ( @DEF, @CDEF, @ELEM, @Options ) = ( (), (), (), () );
 
@@ -2639,7 +2639,7 @@ sub DRAW
                              && param("${ds}_Label") ne '' );
                     push @ELEM, join(':', 'VRULE',
                                      $ts . $colors{param("${ds}_Color")},
-                                     $msg)				     
+                                     $msg)
                         if ( $re eq '' || $msg =~ /$re/ );
                 } else {
                     &Error("Bad Entry in ". param("${ds}_File") . ": $_\n");
@@ -3110,7 +3110,7 @@ sub BoardConfig
         if ( ( defined(param("${item}_dname"))
                && param("${item}_dname") =~ /^g/ ) 
              || ( defined(param("${item}_type")) 
-                  && param("${item}_type") eq 'All' ) ) {		
+                  && param("${item}_type") eq 'All' ) ) {
             print td({-align=>'center', -class=>'small'}, 'N/A');
         } elsif ( defined(param("${item}_type"))
              && param("${item}_type") eq 'List' ) {
@@ -3412,7 +3412,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.120 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.121 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
