@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.54 2003-07-15 00:20:33 kalt Exp $
+# $Id: drraw.cgi,v 1.55 2003-07-15 01:07:13 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1117,10 +1117,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             start_form(-method=>'POST'),
             '<input type=hidden name=Type value=DB>';
 
-        print p({-class=>'help'},
-                table({-width=>'70%', -align=>'center'}, &help_dbintro))
-            unless ( scalar(grep(/_Seq/, param())) > 0 );
-        
         print
             '<input type=hidden name=Dashboard value='
             . param('Dashboard') . " />\n"
@@ -1138,12 +1134,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
         &BoardOptions;
         
-        print
-            p({-class=>'help'},
-              table({-width=>'70%', -align=>'center'}, &help_dbconfig))
-            unless ( scalar(grep(/_Seq/, param())) > 0
-                     && param('USERSAID') ne 'Switch' );
-
         print
             p({-align=>'center'},
               ( $level == 2
@@ -1404,12 +1394,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       submit(-name=>'USERSAID', -value=>'Clone Template') :""),
                       hr;
 
-                if ( param('USERSAID') eq 'Make Template' ) {
-                    print p({-class=>'help'},
-                            table({-width=>'70%', -align=>'center'},
-                                  &help_templates));
-                }
-
                 &TMPLFind(param('tRegex'), param('tNiceRegex'));
                 &TMPLConfig;
                 print hr;
@@ -1450,7 +1434,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             print
                 p({-class=>'help'},
                   table({-width=>'70%', -align=>'center'}, &help_graphfiles));
-            }
+        }
         &DBChooser;
 
         print
@@ -2024,7 +2008,9 @@ sub DSConfig
         p({-align=>'center'}, submit(-name=>'USERSAID',
                                      -value=>'Update')),
         start_table({-border=>1,-width=>'100%'}),
-        caption(b(em('Data Source Configuration'))),
+        caption(em(b('Data Source Configuration'),
+                   a({-href=>MakeURL('Browse', 'Help') . '#dsconfig'},
+                     small('Help')))),
         Tr({-bgcolor=>'silver'}, th(['DEL'. br .'?',
                                      'Name'. br .'Seq',
                                      'Data Source',
@@ -2477,11 +2463,17 @@ sub TMPLFind
 
 sub TMPLConfig
 {
+    print p({-class=>'help'},
+            table({-width=>'70%', -align=>'center'}, &help_templates))
+        if ( param('USERSAID') eq 'Make Template' );
+
     print
         p({-align=>'center'}, submit(-name=>'USERSAID',
                                      -value=>'Update')),
         start_table({-border=>1,-align=>'center'},
-                    caption(em(b('Template Settings'))),
+                    caption(em(b('Template Settings')),
+                            a({-href=>MakeURL('Browse', 'Help') .'#templates'},
+                              small('Help'))),
                     '<COLGROUP width="50%" align=right>',
                     '<COLGROUP width="50%" align=center>'),
         Tr(th({-align=>'center'}, 'Setting'),
@@ -2602,9 +2594,15 @@ sub BoardFind
 
 sub BoardOptions
 {
+    print p({-class=>'help'},
+            table({-width=>'70%', -align=>'center'}, &help_dbintro))
+        unless ( scalar(grep(/_Seq/, param())) > 0 );
+        
     print
         table({-border=>1,-align=>'center'},
-              caption(em(b('Dashboard Options'))),
+              caption(em(b('Dashboard Options'),
+                         a({-href=>MakeURL('Browse', 'Help') . '#dbintro'},
+                           small('Help')))),
               '<COLGROUP width="50%" align=right>',
               '<COLGROUP width="50%" align=center>',
               Tr(th({-align=>'center'}, 'Options'),
@@ -2680,8 +2678,16 @@ sub BoardConfig
     }
 
     print
+        p({-class=>'help'},
+          table({-width=>'70%', -align=>'center'}, &help_dbconfig))
+        unless ( scalar(grep(/_Seq/, param())) > 0
+                 && param('USERSAID') ne 'Switch' );
+
+    print
         start_table({-border=>1, -align=>'center'}),
-        caption(b(em('Dashboard Configuration'))),
+        caption(em(b('Dashboard Configuration'),
+                   a({-href=>MakeURL('Browse', 'Help') . '#dbconfig'},
+                     small('Help')))),
         Tr(th(['DEL ?', 'Seq',
                ( defined(param('dGrouped')) ) ? 'Template' . br
                . 'Available Template Selections'
