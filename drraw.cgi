@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.173 2004-08-19 00:36:05 kalt Exp $
+# $Id: drraw.cgi,v 1.174 2004-09-08 01:16:29 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2902,9 +2902,10 @@ sub DSConfig
                    td(textfield(-name=>"${ds}_tLabel", -class=>'small',
                                 -size=>15,
                                 -default=>param("${ds}_tLabel"))),
-                   td(checkbox_group(-name=>"${ds}_tXTRAS",
+                   td({-align=>'center'},
+                      checkbox_group(-name=>"${ds}_tXTRAS",
                                      -values=>[@rranames],
-                                     -labels=>\%rranames,
+                                     -labels=>\%rra,
                                      -defaults=>param("${ds}_tXTRAS"))),
                    td({-align=>'center'},
                       checkbox(-name=>"${ds}_tBR", -label=>'', -value=>'Y')))
@@ -4260,7 +4261,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.173 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.174 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
