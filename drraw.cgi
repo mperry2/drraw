@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.43 2003-03-11 22:53:18 kalt Exp $
+# $Id: drraw.cgi,v 1.44 2003-03-11 23:00:02 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -77,7 +77,7 @@ my $vrefresh = '300';
 my @dv_def  = ( 'end - 28 hours', 'end - 1 week', 'end - 1 month', 'end - 1 year' );
 my @dv_name = ( 'Past 28 Hours', 'Past Week', 'Past Month', 'Past Year' );
 
-# Graph Overlay
+# Graph Overlay (Requires RRDtool 1.0.36 or later)
 my $overlay = '/somewhere/logo.gd';
 
 # Maximum time (seconds) CGI processes may be running (0 to disable)
@@ -2336,7 +2336,7 @@ sub DRAW
     }
     push @Options, '--logarithmic' if ( defined(param('gLog')) );
     push @Options, '--interlaced';
-    push @Options, '--overlay=' . $overlay;
+    push @Options, '--overlay=' . $overlay if ( -r $overlay );
     push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
 
     if ( $img ) {
