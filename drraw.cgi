@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.85 2003-09-16 21:50:14 kalt Exp $
+# $Id: drraw.cgi,v 1.86 2003-09-16 22:00:33 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -89,6 +89,9 @@ $vrefresh = '900';
 # Default Views and their names
 @dv_def  = ( 'end - 28 hours', 'end - 1 week', 'end - 1 month', 'end - 1 year' );
 @dv_name = ( 'Past 28 Hours', 'Past Week', 'Past Month', 'Past Year' );
+
+# Graph Overlay (Requires RRDtool 1.0.36 or later)
+$overlay = '';
 
 # Maximum time (seconds) CGI processes may be running (0 to disable)
 $maxtime = 60;
@@ -3082,7 +3085,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.85 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.86 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
