@@ -17,6 +17,10 @@ drraw is a standalone CGI script with a separate configuration file.
 The file drraw.cgi should be installed as a CGI script for your web server,
 and the drraw.conf file should be copied to the same directory.
 
+******************************************************************************
+** To get going, the only configuration required is %datadirs in drraw.conf **
+******************************************************************************
+
 While all the configurable options are located in the drraw.conf file, you
 will need to edit drraw.cgi if
 (a) you want to put the drraw.conf file somewhere else,
@@ -64,4 +68,4 @@ Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.10 2004-04-10 01:47:13 kalt Exp $
+-- $Id: INSTALL,v 1.11 2004-07-16 01:51:14 kalt Exp $
