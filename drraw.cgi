@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.143 2004-04-24 00:35:06 kalt Exp $
+# $Id: drraw.cgi,v 1.144 2004-04-24 00:36:21 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2837,7 +2837,7 @@ sub DRAW
                               && ( $ts < $startts || $ts > $endts ) );
                     my $re = param("${ds}_EvtFilter");
                     $msg = '['. localtime($1) .'] '. $msg;
-                    next if ( $re eq '' || $msg =~ /$re/ );
+                    next unless ( $re eq '' || $msg =~ /$re/ );
                     $msg =~ s/:/\\:/g;
                     $msg = param("${ds}_Label")
                         if ( defined(param("${ds}_Label"))
@@ -3866,7 +3866,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.143 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.144 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
