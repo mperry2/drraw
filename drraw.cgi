@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.166 2004-08-17 00:24:18 kalt Exp $
+# $Id: drraw.cgi,v 1.167 2004-08-17 00:25:39 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -297,6 +297,7 @@ function ViewerCountdown(target) {
       } else {
           targetElement.innerHTML = "<b>Refresh failed, hit Reload</b>";
       }
+      setTimeout("ViewerCountdown(thetarget)", 1000);
   } else if (elapsed > ViewerRefresh-1) {
       targetElement.innerHTML = "<b>Refreshing...</b>";
       setTimeout("ViewerCountdown(thetarget)", 10000);
@@ -4249,7 +4250,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.166 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.167 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
