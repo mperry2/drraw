@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151 2004-06-25 00:11:17 kalt Exp $
+# $Id: drraw.cgi,v 1.152 2004-06-29 00:16:47 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -177,6 +177,15 @@ END
 # This needs to be manually set for stupid stupid File::Find to work
 # in tainted mode.
 $ENV{'PATH'} = '/bin:/usr/bin';
+
+###############################################################################
+##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
+##                                                                           ##
+##          There should be no need for you to be subjected to the           ##
+##           sight of the atrocious code found below these lines!            ##
+##                                                                           ##
+##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
+###############################################################################
 
 # Now load the user configuration
 unless ( do $config ) {
@@ -3870,7 +3879,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.152 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
