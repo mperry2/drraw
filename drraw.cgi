@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.103 2003-11-16 19:11:36 kalt Exp $
+# $Id: drraw.cgi,v 1.104 2003-11-25 23:57:15 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2440,7 +2440,7 @@ sub DRAW
     my $option;
     foreach $option ( keys(%goptions) ) {
         push @Options, $goptions{$option} . '=' . param("$option")
-            if ( param("$option") ne '' );
+            if ( defined(param("$option")) && param("$option") ne '' );
     }
     push @Options, '--rigid' if ( defined(param('gRigid')) );
     if ( param('gYGrid') eq 'None' ) {
@@ -3174,7 +3174,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.103 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.104 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
