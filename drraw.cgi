@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.8 2002-11-20 01:04:20 kalt Exp $
+# $Id: drraw.cgi,v 1.9 2002-11-20 01:14:33 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -99,7 +99,9 @@ my $CSS = <<END;
     font-size: 10px;
     background-color: silver;
 }
-
+.help {
+    color: Maroon;
+}
 -->
 END
 
@@ -173,7 +175,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     print
         header,
         start_html(-title=>'DRRAW'),
-        h1({-align=>'center'}, 'Draw Round Robin Archives on the Web'),
+        h1({-align=>'center'}, a({-href=>&MakeURL},
+                                 'Draw Round Robin Archives on the Web')),
         hr,
         a({-href=>MakeURL('USERSAID', 'New')},
           img({-src=>'/icons/generic.gif', -border=>0}),
@@ -586,6 +589,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         &DSLoad;
         &Sort_Colors_Init;
 
+        my $old = scalar(keys(%DS));
+
         &DBAdd if ( param('USERSAID') eq 'Add to data sources' );
         if ( scalar(keys(%DS)) > 0 ) {
             param('Code', 'Show') if ( !defined(param('Code')) );
@@ -600,14 +605,23 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                            -align=>'center', -border=>0})),
                     p({-align=>'center'},
                       'Start: ', textfield(-name=>'Start'),
-                      'End: ', textfield(-name=>'End'));
+                      'End: ', textfield(-name=>'End')),
+                    p({-align=>'center'},
+                      'rrdtool invocation', br,
+                      radio_group(-name=>'Code',
+                                  -values=>['Show', 'Hide'],
+                                  -default=>param('Code')));
+            } elsif ( $old == 0 ) {
+                print p({-class=>'help'},
+                        table({-width=>'70%', -align=>'center'},
+                              'From here on, you may do the following:',
+                              ul(li('Add more data sources to the graph'),
+                                 li('Define graph options'),
+                                 li('Configure data sources'),
+                                 li('Create a template based on this graph definition'),
+                                 li('Save this graph')),
+                              'Click any "Update" button to update the graph preview after making changes to the graph options and/or data source configuration.'));
             }
-            print
-                p({-align=>'center'},
-                  'rrdtool invocation', br,
-                  radio_group(-name=>'Code',
-                              -values=>['Show', 'Hide'],
-                              -default=>param('Code')));
 
             if ( defined(param('tName')) 
                  || param('USERSAID') eq 'Make Template' ) {
@@ -625,6 +639,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       ( defined(param('Template')) ) ?
                       submit(-name=>'USERSAID', -value=>'Clone Template') :""),
                       hr;
+
+                if ( param('USERSAID') eq 'Make Template' ) {
+                    print p({-class=>'help'},
+                            table({-width=>'70%', -align=>'center'},
+                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must define "$1" (see below)'), li(b('Selection Regular Expression'), ': This (perl) regular expression is applied to "$1" (result of the base expression).  If defined, it should also cause "$1" to be defined.  This second "$1" will be what users see and may choose in the template display menu (rather than the result from the base regular expression)'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base expression.  The * character will be replaced by "$1" (result of the base expression)')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
+                }
 
                 &TMPLFind(param('tRegex'), param('tNiceRegex'));
                 &TMPLConfig;
@@ -646,10 +666,30 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       hr;
             }
 
+            if ( $old == 0 ) {
+                print p({-class=>'help'},
+                        table({-width=>'70%', -align=>'center'},
+                              'The following table allows configuring graph elements from the data sources you have selected.  Each line allows configuring a single data source and/or CDEF:',
+                              ul(li(b('DEL?'), ': Check to remove this line'),
+                                 li(b('RRD File / DS'), ': Display the RRD File and Data Source defined.  For "pure CDEFs", this is blank.'),
+                                 li(b('RRA'), ': RRA selection for data sources'),
+                                 li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the data source'),
+                                 li(b('Name'), ': Data Source virtual name'),
+                                 li(b('Seq'), ': Sequence'),
+                                 li(b('Type'), 'Graph element type'),
+                                 li(b('Color'), 'Graph element color (if applicable)'),
+                                 li(b('Label / Format'), 'Legend label, or format'),
+                                 li(b('Additional GPRINTs'), 'For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF is defined) and added to the legend.'),
+                                 li(b('BR'), 'Whether or not to add a line break (in the legend area) after this element'))));
+            }
             &DSConfig;
             print hr;
             &GOptions;
             print hr;
+        } else {
+            print p({-class=>'help'},
+                    table({-width=>'70%', -align=>'center'},
+                          'The first step in creating a graph is to choose which data to use.  The table below has a list of all the database files made available (by configuration) to ', em('drraw'), ' from which you can choose individual data source(s) and the associated RRA(s).', br, br, 'Select at least one database file, and one RRA to proceed.'));
         }
         &DBChooser;
     }
@@ -1007,7 +1047,7 @@ sub DSConfig
                'RRA' . br . 'CDEF',
                'Name' . br . 'Seq',
                'Type', 'Color', 'Label / Format',
-               'Additionnal GPRINTs', 'BR']));
+               'Additional GPRINTs', 'BR']));
 
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
@@ -1322,7 +1362,7 @@ sub TMPLConfig
             print
                 p({-align=>'center'},
                   'There were ' . scalar(keys(%TMPL))
-                  . ' match for the base Regular Expression: ',
+                  . ' match for the Base Regular Expression: ',
                   popup_menu(-name=>'TempPopup', -class=>'small',
                              -values=>[sort(keys(%TMPL))]));
 
