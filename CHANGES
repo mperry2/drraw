@@ -1,4 +1,10 @@
-$Id: CHANGES,v 1.16 2004-06-25 00:11:17 kalt Exp $
+$Id: CHANGES,v 1.16.2.1 2004-08-19 21:42:21 kalt Exp $
+
+Changes since 2.0 [2004/06/24]:
+
+- Fixed handling of Dashboard filtering.
+- Minor HTML changes for Mozilla.
+- Added "missing" Update button after Start/End fields in Graph/Template editor.
 
 Changes since 2.0b3 [2004/04/27]:
 
