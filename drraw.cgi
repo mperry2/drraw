@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.179 2004-09-14 01:10:09 kalt Exp $
+# $Id: drraw.cgi,v 1.180 2004-09-20 00:58:19 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -222,7 +222,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.0';
-my $REVISION = '$Revision: 1.179 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.180 $';  $REVISION =~ s/[^.0-9]+//g;
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq '1.17' );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
@@ -834,7 +834,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 while ( $view < scalar(@dv_name) ) {
                     if ( $view == param('View') ) {
                         print
-                            ' [' . $dv_name[$view] . '] ';
+                            b(' [' . $dv_name[$view] . '] ');
                     } else {
                         print
                             a({-href=>&MakeURL('Mode', 'view',
@@ -887,7 +887,15 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
                 # Start dashboard table
                 print
-                    '<p>',
+                    '<p align="center">';
+                print
+                    b(strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                               localtime($startts))
+                      .'&nbsp;-&nbsp;'.
+                      strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                               localtime($endts)))
+                      if ( param('View') == -1 && $startts > 0 );
+                print
                     start_table({-border=>0,-align=>'center'});
 
                 if ( !defined(param('dGrouped')) ) {
@@ -1172,7 +1180,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 if ( defined(param('View')) ) {
                     if ( $view == param('View') ) {
                         print
-                            ' [' . $dv_name[$view] . '] ';
+                            b(' [' . $dv_name[$view] . '] ');
                     } elsif ( defined(param('Graph')) ) {
                         print
                             a({-href=>&MakeURL('Mode', 'view',
@@ -1235,13 +1243,15 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 end_form;
 
             # Validate Start/End times
+            my ( $startts, $endts );
             if ( defined(&RRDs::times) ) {
-                RRDs::times(( defined(param('Start'))
-                              && param('Start') ne '' )
-                            ? param('Start') : 'end - 1 day',
-                            ( defined(param('End'))
-                              && param('End') ne '' )
-                            ? param('End') : 'now' );
+                ( $startts, $endts ) = RRDs::times(( defined(param('Start'))
+                                                     && param('Start') ne '' )
+                                                   ? param('Start')
+                                                   : 'end - 1 day',
+                                                   ( defined(param('End'))
+                                                     && param('End') ne '' )
+                                                   ? param('End') : 'now' );
                   
                 if ( defined(RRDs::error) ) {
                     &Error(RRDs::error);
@@ -1262,8 +1272,17 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     print
                         b($dv_name[param('View')]);
                 } else {
-                    print
-                        b('Custom View');
+                    if ( defined(&RRDs::times) ) {
+                        print
+                            b(strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                                       localtime($startts))
+                              .'&nbsp;-&nbsp;'.
+                              strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                                       localtime($endts)));
+                    } else {
+                        print
+                            b('Custom View');
+                    }
                 }
                 print
                     '</p>';
