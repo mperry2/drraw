@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.189 2004-11-06 00:00:40 kalt Exp $
+# $Id: drraw.cgi,v 1.190 2004-11-10 01:32:36 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -226,7 +226,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.189 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.190 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3496,8 +3496,8 @@ sub DRAW
             print STDERR "Problems while sending cached file: $!\n";
         }
 
-        if ( -e "${tmp_dir}/purged"
-             && time - (stat($tmp_dir .'/purged'))[9] > $clean_cache
+        if ( ( ! -e "${tmp_dir}/purged"
+               || time - (stat($tmp_dir .'/purged'))[9] > $clean_cache )
              && open(TS, "> ${tmp_dir}/purged") ) {
             print TS "oink!\n";
             close TS;
