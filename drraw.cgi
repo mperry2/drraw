@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.26 2003-02-14 02:47:25 kalt Exp $
+# $Id: drraw.cgi,v 1.27 2003-02-14 02:52:44 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -196,8 +196,22 @@ if ($error) {
         header(-status=>$error),
         start_html('Problems'),
         h2('Request not processed'),
-        strong($error);
-    exit 0;
+        strong($error),
+        end_html;
+    exit 1;
+}
+
+if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
+     || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
+    print
+        header,
+        start_html(-title=>'DRRAW'),
+        h1({-align=>'center'}, a({-href=>&MakeURL},
+                                 'Draw Round Robin Archives on the Web')),
+        h3('Configuration problem!')
+        p("The directories ${tmp_dir} and ${saved_dir} MUST exist and be writable by the CGI user!"),
+        end_html;
+    exit 1;
 }
 
 if ( defined($ENV{'REMOTE_USER'}) ) {
