@@ -1,5 +1,7 @@
 * Dashboard type views
 
+* Authentication to limit read/write operations
+
 Expand the template concept to allow:
   * Automatic generation of simple CDEFs.  (Example: Sum of all DB/DS
     matching a regex.)
