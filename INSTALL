@@ -1,0 +1,42 @@
+-- drraw status
+
+Here is the first public release of drraw which means that while it works
+quite well for me in my environment, it has seen little else and you should
+expect the unexpected!
+
+Using drraw is fairly straight forward, especially if you are already
+familiar with RRDtool.  However, some help should be written, in particular
+for the more advanced features.
+
+-- drraw dependencies
+
+drraw requires a working perl with the CGI module.  It was written and
+tested using version 5.6.1.  The RRDtool Perl module "RRDs" is also
+(unsurprisingly) needed.
+
+-- drraw installation notes
+
+drraw is a single standalone CGI script.  All you need to do is edit the
+"CONFIGURATION" section found at the beginning of the file and to install
+the updated file as a CGI script for your web server.
+
+-- drraw contact
+
+If you want to be informed about important news about the drraw tools,
+such as new releases, subscribe to the drraw-announce mailing list,
+either by sending a mail including the "subscribe" keyword to
+drraw-announce-request@taranis.org, or simply visit the following
+web page: http://web.taranis.org/mailman/listinfo/drraw-announce
+
+Send bug reports to `drraw-bugs@taranis.org'.  A bug report is an adequate
+description of the environment (versions of this package, the OS, fping and
+ssh) and of the problem: your input, what you expected, what you got, and
+why you believe it to be wrong.  Diffs are welcome, but they only describe
+a solution, from which the problem might be difficult to infer.
+
+Your feedback will help to make a better and more portable package.
+Consider documentation errors as bugs, and report them as such.  If you
+develop anything pertaining to `drraw' or have suggestions, share your
+findings by writing to `drraw@taranis.org'.
+
+-- $Id: INSTALL,v 1.1 2002-11-02 02:49:17 kalt Exp $

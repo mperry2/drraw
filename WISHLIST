@@ -1,0 +1,8 @@
+* Dashboard type views
+
+Expand the template concept to allow:
+  * Automatic generation of simple CDEFs.  (Example: Sum of all DB/DS
+    matching a regex.)
+
+  * Automatic generation of graphs DSs.  (Example: Stack all DB/DS matching a
+    regex.)
