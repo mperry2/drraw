@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.181 2004-09-21 00:17:23 kalt Exp $
+# $Id: drraw.cgi,v 1.182 2004-09-21 00:19:40 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -220,7 +220,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.0';
-my $REVISION = '$Revision: 1.181 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.182 $';  $REVISION =~ s/[^.0-9]+//g;
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq '1.17' );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
@@ -446,12 +446,15 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
 
 # Check whether RCS is available
 if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
-    if ( $use_rcs == 1) {
+    if ( $use_rcs == 1 ) {
         eval { require Rcs; import Rcs qw(nonFatal); };
     } else {
         eval { require Rcs; import Rcs qw(nonFatal Verbose); };
     }
-    $use_rcs = 0 if $@;
+    if ( $@ ) {
+        warn "Unable to load Rcs.pm: $@\n";
+        $use_rcs = 0;
+    }
 } else {
     $use_rcs = 0;
 }
