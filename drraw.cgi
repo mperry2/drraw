@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.167 2004-08-17 00:25:39 kalt Exp $
+# $Id: drraw.cgi,v 1.168 2004-08-17 00:45:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -382,8 +382,10 @@ function ToggleXTRA(target) {
   var anElement;
   i = 0;
   while (anElement = document.forms.Editor.elements.item(i++)) {
-      if (anElement.name.split("_", 2)[1] == "XTRAS"
-          && anElement.value == target) {
+      if ((anElement.name.split("_", 2)[1] == "XTRAS"
+           && anElement.value == target)
+          || (anElement.name.split("_", 2)[1] == "BR"
+              && target == "BR")) {
           if (UserChoice.value == "On")
               anElement.checked = true;
           else if (UserChoice.value == "Off")
@@ -2788,7 +2790,9 @@ sub DSConfig
                                      small(radio_group(-name=>'XTRAS',
                                                        -values=>['On',
                                                                  'Off'])),
-                                     'BR']));
+                                     small({-style=>'cursor:pointer',
+                                            -onclick=>'ToggleXTRA("BR")'},
+                                           'BR')]));
 
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
@@ -4250,7 +4254,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.167 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.168 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
