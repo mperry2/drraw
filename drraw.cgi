@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.67 2003-07-22 01:25:33 kalt Exp $
+# $Id: drraw.cgi,v 1.68 2003-07-23 00:40:30 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -886,12 +886,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                             : ( 'Template', param('Template'),
                                                 'Base', param('Base') ),
                                             'View', $view)},
-                            img({src=>&GraphURL($id, 
+                            img({-src=>&GraphURL($id, 
                                                 ( defined(param('Base')) ) ?
                                                 param('Base') : undef,
                                                 $dv_def[$view]),
-                                                    align=>'center',
-                                                    -border=>0})),
+                                 -align=>'center', -border=>0})),
                           br,
                           b($dv_name[$view]));
                 }
@@ -926,12 +925,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( defined(param('View')) ) {
                 print
                     '<p align=center>',
-                    img({src=>&GraphURL($id,
-                                        ( defined(param('Base')) ) ?
-                                        param('Base') : undef,
-                                        param('Start'), param('End'))
-                             . '&View=' . param('View'),
-                             align=>'center', -border=>0}),
+                    img({-src=>&GraphURL($id,
+                                         ( defined(param('Base')) ) ?
+                                         param('Base') : undef,
+                                         param('Start'), param('End')),
+                         -align=>'center', -border=>0}),
                     br;
                 if ( param('View') >= 0 ) {
                     print
@@ -2938,7 +2936,7 @@ sub HELP
         print a({-name=>$toc[$i][0]}, h2($toc[$i][1])), $toc[$i][2];
         $i += 1;
     }
-    print p(small(b('$Id: drraw.cgi,v 1.67 2003-07-22 01:25:33 kalt Exp $'))), $drrawhome, end_html;
+    print p(small(b('$Id: drraw.cgi,v 1.68 2003-07-23 00:40:30 kalt Exp $'))), $drrawhome, end_html;
 }
 
 sub help_overview
