@@ -16,6 +16,10 @@ Miscellaneous enhancements:
 
   * Allowing to filter grouped(?) dashboards
 
+  * Allow events to be displayed using a set of colors
+
+  * Custom indexes
+
 Consider the following enhancements:
   * Dashboard style display for templates & dashboards
     (e.g. multiple base selections)

@@ -8,8 +8,8 @@ drraw requires:
   Note that on Windows, ActivePerl 5.8.0 is required but that earlier versions
   may work as long as you comment out lines with calls to alarm().
 * The RRDtool Perl module "RRDs" is also (unsurprisingly) needed.
-  It is recommended to use version 1.0.42 or above if possible, and version
-  1.0.36 at the very least.
+  It is strongly recommended to use version 1.0.47 or above if possible,
+  and version 1.0.36 at the very least.
 
 -- drraw installation notes
 
@@ -64,4 +64,4 @@ Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.9 2003-11-02 00:33:33 kalt Exp $
+-- $Id: INSTALL,v 1.10 2004-04-10 01:47:13 kalt Exp $

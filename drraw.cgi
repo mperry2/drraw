@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.137 2004-04-10 01:46:03 kalt Exp $
+# $Id: drraw.cgi,v 1.138 2004-04-10 01:47:13 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -200,7 +200,7 @@ if ( !defined(%datadirs) ) {
     exit 1;
 }
 
-my $VERSION = '1.2';
+my $VERSION = '2.0b1';
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
 
@@ -3864,7 +3864,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.137 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.138 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),

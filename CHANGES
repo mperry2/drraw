@@ -1,4 +1,28 @@
-$Id: CHANGES,v 1.12 2004-01-06 01:40:35 kalt Exp $
+$Id: CHANGES,v 1.13 2004-04-10 01:47:13 kalt Exp $
+
+Changes since 1.2 [2004/01/05]:
+
+- Templates are now required to have a "Graph Title".
+- Dashboards may now be filtered.
+- Quieted harmless (but annoying) Perl warning related to template edition.
+- Handle HTTP 'If-Modified-Since' headers.
+- Don't bother specifying events outside time boundaries when producing graphs.
+- Fixed File::Find() Win32 taint problem (reported by Ben Swaby).
+- Produced images are now cached.
+- HTTP 'Expires' and 'Last-Modified' headers are now generated.
+- Allow customizing remote username determination (suggested by David Nolan).
+- Added $header and $footer configuration settings (courtesy of David Nolan).
+- Fixed minor locking bug.
+- Improved timeout error message.
+- Added simple logging of saves and deletes.
+- Minor style (CSS) changes.
+- Added "rrdtool info" hook.
+- Saved definitions may now be kept under revision control (using RCS).
+- Fixed templates to work with multiple %datadirs directories.
+- Base choices are now scrolling list in "empty" template and dashboard viewers.
+- Base parameters may contain spaces and therefore need to be quoted.
+- Not all generated pages had style (reported by Craig Van Rij).
+- Dashboard "base" was lost by Start/End entries (reported by Steffen Plotner).
 
 Changes since 1.1 [2003/11/10]:
 
