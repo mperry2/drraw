@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.59 2003-07-15 23:37:04 kalt Exp $
+# $Id: drraw.cgi,v 1.60 2003-07-16 01:45:14 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -427,6 +427,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     if ( $level > 1 ) {
+        print
+            a({-href=>MakeURL('Browse', 'Help') . '#contact'},
+              img({-src=>'/icons/bomb.gif', -border=>0}),
+              ' Report a bug, ...'), br;
+
         $drraw_ID = param('Reported')
             if ( defined(param('Reported')) );
 
@@ -2907,7 +2912,8 @@ sub HELP
                 [ 'dsconfig', 'DS Configuration', &help_dsconfig ],
                 [ 'templates', 'Graph Templates', &help_templates ],
                 [ 'dbintro', 'Dashboard Overview', &help_dbintro ],
-                [ 'dbconfig', 'Dashboard Configuration', &help_dbconfig ] );
+                [ 'dbconfig', 'Dashboard Configuration', &help_dbconfig ],
+                [ 'contact', 'Contact information', &help_contact ] );
     print h2('Table Of Contents'), start_ul;
     my $i = 0;
     while ($i < scalar(@toc) ) {
@@ -2997,4 +3003,12 @@ sub help_dbconfig
           'For ', b('"standard" dashboards'), ', it is possible to define a "dashboard template" based on existing (graph) templates by using the "Base" display style (see above).  A (perl) regular expression may be entered in the "Template Base" column to (optionally) restrict the choices available for the already defined template.  The "Selection Regular Expression" column should be a (perl) regular expression to be applied to the (graph) template selections, it must cause subpatterns to be defined.  These will be presented to the user for selection.', br,
           'For ', b('"grouped" dashboards'), ', the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.');
 }
-    
+
+sub help_contact
+{
+    return
+        p('If you want to be informed about important news about ', em('drraw'), ', such as new releases, subscribe to the drraw-announce mailing list, either by sending a mail including the "subscribe" keyword to ', a({-href=>'mailto:drraw-announce-request@taranis.org?body=subscribe'}, 'drraw-announce-request@taranis.org'), 'or simply visit the following web page: ', a({-href=>'http://web.taranis.org/mailman/listinfo/drraw-announce'}, 'http://web.taranis.org/mailman/listinfo/drraw-announce'), '.') .
+        p('Send bug reports to ', a({-href=>"mailto:drraw-bugs\@taranis.org?subject=drraw bug report&body=drraw version: $VERSION, Perl $], CGI $CGI::VERSION, RRD $RRDs::VERSION on $^O with ". $ENV{'SERVER_SOFTWARE'}}, 'drraw-bugs@taranis.org'), '.  A bug report is an adequate description of the environment (versions of this package, the OS, Perl, the CGI module and RRDtool) and of the problem: your input, what you expected, what you got, and why you believe it to be wrong.  Diffs are welcome, but they only describe a solution, from which the problem might be difficult to infer.') .
+        p('Your feedback will help to make a better and more portable package.
+Consider documentation errors as bugs, and report them as such.  If you develop anything pertaining to ', em('drraw'), ' or have suggestions, share your findings by writing to ', a({-href=>'drraw@taranis.org'}, 'drraw@taranis.org'), '.');
+}
