@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.1 2002-11-02 02:49:18 kalt Exp $
+# $Id: drraw.cgi,v 1.2 2002-11-04 17:43:13 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -457,7 +457,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         if ( $graph[0] =~ /^t/ ) {
             my %tDB;
             my $ds;
-            foreach $ds ( keys(%DS) ) {
+            foreach $ds ( sort keys(%DS) ) {
                 if ( defined($tDB{param("${ds}_File")}) ) {
                     param("${ds}_File", $tDB{param("${ds}_File")});
                 } else {
