@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.6 2002-11-20 00:56:49 kalt Exp $
+# $Id: drraw.cgi,v 1.7 2002-11-20 00:58:29 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -593,9 +593,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 my $gname = time . "." . $$;
                 Graph_Save($gname);
                 &DRAW(0);
-                print p({-align=>'center'},
-                        img({-src=>&GraphURL($gname, undef),
-                             -align=>'center', -border=>0}));
+                print
+                    p({-align=>'center'},
+                      img({-src=>&GraphURL($gname, undef,
+                                           param('Start'), param('End')),
+                           -align=>'center', -border=>0})),
+                    p({-align=>'center'},
+                      'Start: ', textfield(-name=>'Start'),
+                      'End: ', textfield(-name=>'End'));
             }
             print
                 p({-align=>'center'},
@@ -1156,12 +1161,13 @@ sub DRAW
         }
     }
 
-    if ( defined(param('Start')) ) {
+    if ( defined(param('Start')) && param('Start') ne '' ) {
         push @Options, '--start=' . param('Start');
     } else {
         push @Options, '--start=-86400';
     }
-    push @Options, '--end=' . param('End') if ( defined(param('End')) );
+    push @Options, '--end=' . param('End')
+        if ( defined(param('End')) && param('End') ne '' );
     my $option;
     foreach $option ( keys(%goptions) ) {
         push @Options, $goptions{$option} . '=' . param("$option")
