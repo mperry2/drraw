@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.49 2003-03-12 23:47:59 kalt Exp $
+# $Id: drraw.cgi,v 1.50 2003-04-03 01:35:55 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -36,7 +36,7 @@ use strict;
 use Fcntl;
 use File::Basename;
 use File::Find;
-use CGI qw(:standard :html3 *table -no_xhtml);
+use CGI qw(:standard :html3 *table *ul -no_xhtml);
 use CGI::Carp qw(fatalsToBrowser);
 
 ###############################################################################
@@ -242,6 +242,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                  'Draw Round Robin Archives on the Web')),
         hr;
 
+    if ( defined(param('Browse')) && param('Browse') eq 'Help' ) {
+        &HELP;
+        exit 0;
+    }
+
     if ( $level > 0 ) {
         print
             a({-href=>MakeURL('USERSAID', 'New')},
@@ -404,6 +409,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             a({-href=>MakeURL('Browse', 'AllDashboards')},
               img({-src=>'/icons/folder.gif', -border=>0}),
               ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'), br;
+    }
+
+    if ( $level > 0 ) {
+        print
+            a({-href=>MakeURL('Browse', 'Help')},
+              img({-src=>'/icons/generic.gif', -border=>0}),
+              ' Help'), br;
     }
 
     print
@@ -1062,10 +1074,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             '<input type=hidden name=Type value=DB>';
 
         print p({-class=>'help'},
-                table({-width=>'70%', -align=>'center'},
-                      'A dashboard is a collection of graph previews.  Defining a dashboard is a simple matter of selecting which graphs and templates will appear on it.  There are two basic types of boards:',
-                      ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates.'),
-                         li(b('Grouped'), ': This special type may only be used with templates.  The number of columns is determined by the number of items defined by the configuration (below).  Rows are made up by the targets for which the templates are previewed.'))))
+                table({-width=>'70%', -align=>'center'}, &help_dbintro))
             unless ( scalar(grep(/_Seq/, param())) > 0 );
         
         print
@@ -1087,14 +1096,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         
         print
             p({-class=>'help'},
-              table({-width=>'70%', -align=>'center'},
-                    'The following table allows configuring the previews that will appear on the dashboard.  Each line configures a graph or template preview.  For templates, there are several display styles:',
-                    ul(li(b('List'), ': The list of targets is manually configured/selected.'),
-                       li(b('Regex'), ': The list of targets is defined by a (perl) regular expression'),
-                       li(b('All'), ': Display all available targets'),
-                       li(b('Base'), ': One target only, user selected')),
-                    'For ', b('"standard" dashboards'), ', it is possible to define a "dashboard template" based on existing (graph) templates by using the "Base" display style (see above).  A (perl) regular expression may be entered in the "Template Base" column to (optionally) restrict the choices available for the already defined template.  The "Selection Regular Expression" column should be a (perl) regular expression to be applied to the (graph) template selections, it must cause subpatterns to be defined.  These will be presented to the user for selection.', br,
-                    'For ', b('"grouped" dashboards'), ', the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.'))
+              table({-width=>'70%', -align=>'center'}, &help_dbconfig))
             unless ( scalar(grep(/_Seq/, param())) > 0
                      && param('USERSAID') ne 'Switch' );
 
@@ -1360,7 +1362,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 if ( param('USERSAID') eq 'Make Template' ) {
                     print p({-class=>'help'},
                             table({-width=>'70%', -align=>'center'},
-                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have at least one subexpression. (see below)'), li(b('Selection Expression'), ': If defined, this expression should contain references ($1, $2, ..) to subexpressions defined in the base regular expression.  The strings resulting from expanding these will be displayed to users as a list for choosing which graph to view.'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base regular expression.  As for the selection expression, this should be done by using references ($1, $2, ..) to subexpressions defined by by the base regular expression.')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
+                                  &help_templates));
                 }
 
                 &TMPLFind(param('tRegex'), param('tNiceRegex'));
@@ -1393,18 +1395,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( $old == 0 ) {
                 print p({-class=>'help'},
                         table({-width=>'70%', -align=>'center'},
-                              'The following table allows configuring graph elements from the data sources you have selected.  Each line allows configuring a single data source and/or CDEF:',
-                              ul(li(b('DEL?'), ': Check to remove this line'),
-                                 li(b('Data Source'), ': For regular data source, this is the RRD File and Data Source defined;  For "pure CDEFs", this is blank;  For event data sources, this is the Event file;  For data source templates this is XXXX.'),
-                                 li(b('RRA'), ': RRA selection for data sources'),
-                                 li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the data source'),
-                                 li(b('Name'), ': Data Source virtual name'),
-                                 li(b('Seq'), ': Sequence'),
-                                 li(b('Type'), 'Graph element type'),
-                                 li(b('Color'), 'Graph element color (if applicable)'),
-                                 li(b('Label / Format'), 'Legend label, or format'),
-                                 li(b('Additional GPRINTs'), 'For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF is defined) and added to the legend.'),
-                                 li(b('BR'), 'Whether or not to add a line break (in the legend area) after this element'))));
+                              &help_dsconfig));
             }
             &DSConfig;
             print hr;
@@ -1413,14 +1404,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         } else {
             print
                 p({-class=>'help'},
-                  table({-width=>'70%', -align=>'center'},
-                        'The first step in creating a graph is to choose which data to use.  The first table below has a list of all the database files made available (by configuration) to ', em('drraw'), ' from which you can choose individual data source(s) and the associated RRA(s).', br, br, 'Select at least one database file, and one RRA to proceed.', br, br, 'If you have too many files in the list making it cumbersome to find the ones you want, you may filter the list by using the "Filename filter regexp" field below.', br, 'Finally, if the file(s) you choose have many data sources and you onnly want some, you may restrict which are added by using a (perl) regular expression.')),
-                p({-class=>'help'},
-                  table({-width=>'70%', -align=>'center'},
-                        'The second table allows using event files as data source for your graphs.')),
-                p({-class=>'help'},
-                  table({-width=>'70%', -align=>'center'},
-                        b('You may only add data sources from one of these two tables at a time!')));
+                  table({-width=>'70%', -align=>'center'}, &help_graphfiles));
             }
         &DBChooser;
 
@@ -2862,3 +2846,107 @@ sub Error
                     Tr(td($_[0]))));
     }
 }
+
+#
+# Help
+#
+
+sub HELP
+{
+    my @toc = ( [ 'overview', 'Overview', &help_overview ],
+                [ 'terms', 'Terminology', &help_terms ],
+                [ 'gfiles', 'Graphs', &help_graphfiles ],
+                [ 'dsconfig', 'DS Configuration', &help_dsconfig ],
+                [ 'templates', 'Graph Templates', &help_templates ],
+                [ 'dbintro', 'Dashboard Overview', &help_dbintro ],
+                [ 'dbconfig', 'Dashboard Configuration', &help_dbconfig ] );
+    print h2('Table Of Contents'), start_ul;
+    my $i = 0;
+    while ($i < scalar(@toc) ) {
+        print li(a({-href=>self_url .'#'. $toc[$i][0]}, $toc[$i][1]));
+        $i += 1;
+    }
+    print end_ul, hr;
+    $i = 0;
+    while ($i < scalar(@toc) ) {
+        print a({-name=>$toc[$i][0]}, h2($toc[$i][1])), $toc[$i][2];
+        $i += 1;
+    }
+    print $drrawhome, end_html;
+}
+
+sub help_overview
+{
+    return
+        p(em('drraw'), 'is a simple web based presentation front-end for ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' that allows you to interactively build graphs of your own design.  The following pages provide help on how to use ', em('drraw'), ' but no help on how to use ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), '.  Indeed, such knowledge is a basic requirement to using ', em('drraw'), ' and making the most of out it and the following documentation.  It is however interesting to note that it takes very little knowledge to be able to "play" with ', em('drraw'), ' as it provides a convenient interface to experiment and learn how to create graphs based on RRD files.');
+}
+
+sub help_terms
+{
+    return
+        p('The following terms are used throughout this document and ', em('drraw'), '\'s edition pages.  Understanding what they mean is critical to understanding how to use ', em('drraw'),
+          ul(
+             li(b('RE'), ': Short for ', a({-href=>'http://www.perldoc.com/perl5.6/pod/perlre.html'}, '(perl) <b>R</b>egular <b>E</b>xpression')),
+             li(b('Database / DB'), ': RRD database file'),
+             li(b('Event File'), ': Event file'),
+             li(b('CDEF'), ': Virtual data source (based on a mathematical expression)'),
+             li(b('DS'), ': Data source'),
+             li(b('Graph'), ': Graphic representation of data sources from DB and event files'),
+             li(b('Template'), ': Graph definition with variable data sources'),
+             li(b('Dashboard'), ': Collection of graph previews'),
+             ));
+}
+
+sub help_graphfiles
+{
+    return
+        p('The first step in creating a graph is to choose which data to use.  This is done by selecting data sources from available databases and event files.', b('Only one type of data source (either database or event file) may be added at the same time.'));
+}
+
+sub help_dsconfig
+{
+    return
+        p('Data source configuration is contained into a single table which allows configuring graph elements from these data sources.  Each line typically allows configuring a single data source and/or CDEF:',
+          ul(li(b('DEL?'), ': Check to remove this line'),
+             li(b('Data Source'), ': For regular data source, this is the RRD File and Data Source defined;  For "pure CDEFs", this is blank;  For event data sources, this is the Event file;  For data source templates this is XXXX.'),
+             li(b('RRA'), ': RRA selection for data sources'),
+             li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the data source'),
+             li(b('Name'), ': Data Source virtual name'),
+             li(b('Seq'), ': Sequence'),
+             li(b('Type'), ': Graph element type'),
+             li(b('Color'), ': Graph element color (if applicable)'),
+             li(b('Label / Format'), ': Legend label, or format'),
+             li(b('Additional GPRINTs'), ': For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF is defined) and added to the legend.'),
+             li(b('BR'), ': Whether or not to add a line break (in the legend area) after this element')));
+}
+
+sub help_templates
+{
+    return
+        p('A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ',
+          ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have at least one subexpression. (see below)'),
+             li(b('Selection Expression'), ': If defined, this expression should contain references ($1, $2, ..) to subexpressions defined in the base regular expression.  The strings resulting from expanding these will be displayed to users as a list for choosing which graph to view.'),
+             li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base regular expression.  As for the selection expression, this should be done by using references ($1, $2, ..) to subexpressions defined by by the base regular expression.')),
+          'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red'));
+}
+
+sub help_dbintro
+{
+    return
+        p('A dashboard is a collection of graph previews.  Defining a dashboard is a simple matter of selecting which graphs and templates will appear on it.  There are two basic types of boards:',
+          ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates.'),
+             li(b('Grouped'), ': This special type may only be used with templates.  The number of columns is determined by the number of items defined by the configuration (below).  Rows are made up by the targets for which the templates are previewed.')));
+}
+    
+sub help_dbconfig
+{
+    return
+        p('The following table allows configuring the previews that will appear on the dashboard.  Each line configures a graph or template preview.  For templates, there are several display styles:',
+          ul(li(b('List'), ': The list of targets is manually configured/selected.'),
+             li(b('Regex'), ': The list of targets is defined by a (perl) regular expression'),
+             li(b('All'), ': Display all available targets'),
+             li(b('Base'), ': One target only, user selected')),
+          'For ', b('"standard" dashboards'), ', it is possible to define a "dashboard template" based on existing (graph) templates by using the "Base" display style (see above).  A (perl) regular expression may be entered in the "Template Base" column to (optionally) restrict the choices available for the already defined template.  The "Selection Regular Expression" column should be a (perl) regular expression to be applied to the (graph) template selections, it must cause subpatterns to be defined.  These will be presented to the user for selection.', br,
+          'For ', b('"grouped" dashboards'), ', the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.');
+}
+    
