@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.108 2004-01-25 22:04:36 kalt Exp $
+# $Id: drraw.cgi,v 1.109 2004-01-25 22:52:23 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -636,6 +636,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       start_form({-align=>'center', -method=>'GET'}),
                       '<input type=hidden name=View value=-1 />',
                       '<input type=hidden name=Dashboard value='. $board .' />',
+                      '<input type=hidden name=Base value="'. $base .'" />',
                       'Start: ', textfield(-name=>'Start'),
                       'End: ', textfield(-name=>'End'),
                       submit(-name=>'Mode', -value=>'view'),
@@ -3175,7 +3176,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.108 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.109 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
