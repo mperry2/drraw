@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.37 2003-03-06 12:43:10 kalt Exp $
+# $Id: drraw.cgi,v 1.38 2003-03-07 01:34:47 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1840,15 +1840,24 @@ sub DBAdd
         return;
     }
 
+    if ( scalar(param('db_FILES')) == 0 ) {
+        &Error('You must select at least one DB file to add data source(s) from!');
+        return;
+    }
+
     foreach $cf ( param('db_RRA') ) {
         foreach $file ( param('db_FILES') ) {
             my ($start, $step, $DSnames, $data)
                 = RRDs::fetch($file, $cf, '-s', 0, '-e', 0);
             my $ds;
-            foreach $ds ( @{$DSnames} ) {
-                my $filter = param('db_FILTER');
-                next if ( $ds !~ /$filter/ );
-                &DSNew($file, $ds, $cf);
+            if ( scalar(@{$DSnames}) > 0 ) {
+                foreach $ds ( @{$DSnames} ) {
+                    my $filter = param('db_FILTER');
+                    next if ( $ds !~ /$filter/ );
+                    &DSNew($file, $ds, $cf);
+                }
+            } else {
+                &Error("No data source for \"${cf}\" RRA found in file \"${file}\"!");
             }
         }
     }
@@ -1857,6 +1866,11 @@ sub DBAdd
 sub EVTAdd
 {
     my ( $cf, $file );
+
+    if ( scalar(param('evt_FILES')) == 0 ) {
+        &Error("You must select at least one event file to add!");
+        return;
+    }
 
     foreach $file ( param('evt_FILES') ) {
         my $new = &DSNew($file, '', '');
