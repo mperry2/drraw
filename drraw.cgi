@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.63 2003-07-19 22:28:16 kalt Exp $
+# $Id: drraw.cgi,v 1.64 2003-07-20 18:46:57 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -59,7 +59,9 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 # Configuration variable declarations, and default settings
 use vars qw ( %datadirs &mydatafnsort $dsfilter_def @rranames %rranames
               $vrefresh @dv_def @dv_name $overlay $maxtime $crefresh
-              $saved_dir $tmp_dir $level %guests );
+              $saved_dir $tmp_dir $level %guests
+              $icon_new $icon_closed $icon_open $icon_help $icon_bug $icon_link
+              $CSS );
 
 # *.rrd and *.evt file list sorting function
 sub datafnsort {
@@ -103,6 +105,38 @@ $level = 2;
 # Guest users (see above)
 %guests = ( 'guest' => 0 );
 
+# Icons used in the browser
+$icon_new = '/icons/generic.gif';
+$icon_closed = '/icons/folder.gif';
+$icon_open = '/icons/folder.open.gif';
+$icon_help = '/icons/unknown.gif';
+$icon_bug = '/icons/bomb.gif';
+$icon_link = '/icons/link.gif';
+
+# Style Sheet
+$CSS = <<END;
+<!--
+.small, TD {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    font-size: 10px;
+
+}
+.smallred {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    color: red;
+}
+.code {
+    font-family: Courier;
+    font-size: 10px;
+    background-color: silver;
+}
+.help {
+    color: Maroon;
+}
+-->
+END
+
 # This needs to be manually set for stupid stupid File::Find to work
 # in tainted mode.
 $ENV{'PATH'} = '/bin:/usr/bin';
@@ -128,29 +162,6 @@ if ( !defined(%datadirs) ) {
         end_html;
     exit 1;
 }
-
-my $CSS = <<END;
-<!--
-.small, TD {
-    font-family: Verdana, Arial, Helvetica, sans-serif;
-    font-size: 10px;
-
-}
-.smallred {
-    font-family: Verdana, Arial, Helvetica, sans-serif;
-    font-size: 10px;
-    color: red;
-}
-.code {
-    font-family: Courier;
-    font-size: 10px;
-    background-color: silver;
-}
-.help {
-    color: Maroon;
-}
--->
-END
 
 my $VERSION = '0.8b';
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
@@ -258,23 +269,21 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( $level > 0 ) {
         print
             a({-href=>MakeURL('USERSAID', 'New')},
-              img({-src=>'/icons/generic.gif', -border=>0}),
-              ' Create a new graph'), br;
+              img({-src=>$icon_new, -border=>0}), ' Create a new graph'), br;
     }
 
     &Indexes_Load;
     if ( $level > 0 ) {
         print
             a({-href=>MakeURL('USERSAID', 'New', 'Type', 'DB')},
-              img({-src=>'/icons/generic.gif', -border=>0}),
-              ' Define a new dashboard'), br
+              img({-src=>$icon_new, -border=>0}), ' Define a new dashboard'),br
               if ( scalar(keys(%GraphsById))+scalar(keys(%TemplatesById)) >0 );
     }
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
         print
             a({-href=>MakeURL('Browse','')},
-              img({-src=>'/icons/folder.open.gif', -border=>0}),
+              img({-src=>$icon_open, -border=>0}),
               ' All Graphs (' . scalar(keys(%GraphsById)) . ')'),
             '<blockquote>';
         my $gid;
@@ -306,14 +315,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     } else {
         print
             a({-href=>MakeURL('Browse', 'AllGraphs')},
-              img({-src=>'/icons/folder.gif', -border=>0}),
+              img({-src=>$icon_closed, -border=>0}),
               ' All Graphs (' . scalar(keys(%GraphsById)) . ')'), br;
     }
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllTemplates' ) {
         print
             a({-href=>MakeURL('Browse', '')},
-              img({-src=>'/icons/folder.open.gif', -border=>0}),
+              img({-src=>$icon_open, -border=>0}),
               ' All Templates (' . scalar(keys(%TemplatesById)) . ')'),
             '<blockquote>',
             start_table;
@@ -359,14 +368,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     } else {
         print
             a({-href=>MakeURL('Browse', 'AllTemplates')},
-              img({-src=>'/icons/folder.gif', -border=>0}),
+              img({-src=>$icon_closed, -border=>0}),
               ' All Templates (' . scalar(keys(%TemplatesById)) . ')'), br;
     }
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
         print
             a({-href=>MakeURL('Browse','')},
-              img({-src=>'/icons/folder.open.gif', -border=>0}),
+              img({-src=>$icon_open, -border=>0}),
               ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'),
             '<blockquote>',
             start_table;
@@ -415,22 +424,20 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     } else {
         print
             a({-href=>MakeURL('Browse', 'AllDashboards')},
-              img({-src=>'/icons/folder.gif', -border=>0}),
+              img({-src=>$icon_closed, -border=>0}),
               ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'), br;
     }
 
     if ( $level > 0 ) {
         print
             a({-href=>MakeURL('Browse', 'Help')},
-              img({-src=>'/icons/unknown.gif', -border=>0}),
-              ' Help'), br;
+              img({-src=>$icon_help, -border=>0}), ' Help'), br;
     }
 
     if ( $level > 1 ) {
         print
             a({-href=>MakeURL('Browse', 'Help') . '#contact'},
-              img({-src=>'/icons/bomb.gif', -border=>0}),
-              ' Report a bug, ...'), br;
+              img({-src=>$icon_bug, -border=>0}), ' Report a bug, ...'), br;
 
         $drraw_ID = param('Reported')
             if ( defined(param('Reported')) );
@@ -461,7 +468,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             print
                 a({-href=>"http://web.taranis.org/cgi-bin/drraw-report.pl?"
                        . $query->query_string()},
-                  img({-src=>'/icons/link.gif', -border=>0}),
+                  img({-src=>$icon_link, -border=>0}),
                   ' Add this installation to the compatibility report.'),
                 ' Status: '. $status
                 if ( defined($status) && scalar(keys(%GraphsById)) + scalar(keys(%TemplatesById)) > 5 );
