@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.19 2003-02-08 23:25:44 kalt Exp $
+# $Id: drraw.cgi,v 1.20 2003-02-09 19:40:32 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -821,6 +821,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         &Definition_Load($graph[0]);
         unlink "${tmp_dir}/$1" if ( $graph[0] =~ /^(\d+\.\d+)$/ ); # Untaint
         # The following were just lost
+        param(-name=>'Mode', -value=>'show'); # For &Error
         param(-name=>'Graph', -value=>$graph[0]) unless ( $graph[0] =~ /^t/ );
         param(-name=>'Template', -value=>$graph[0]) if ( $graph[0] =~ /^t/ );
         param(-name=>'Base', -value=>$graph[1]) if ( defined($graph[1]) );
@@ -2295,7 +2296,14 @@ sub Error
 {
     croak 'Error(text)' if ( scalar(@_) != 1 );
 
-    print
-        p(table({-align=>'center',-border=>1, -bgcolor=>'red'},
-                Tr(td($_[0]))));
+    if ( defined(param('Mode')) && param('Mode') eq 'show' ) {
+        carp 'Error while producing image: Mode=show, ' .
+            ( ( defined(param('Graph')) ) ? 'Graph=' . param('Graph')
+              : 'Template=' . param('Template') )
+            . ': ' . $_[0];
+    } else {
+        print
+            p(table({-align=>'center',-border=>1, -bgcolor=>'red'},
+                    Tr(td($_[0]))));
+    }
 }
