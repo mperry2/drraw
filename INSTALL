@@ -19,10 +19,19 @@ and the drraw.conf file should be copied to the same directory.
 
 While all the configurable options are located in the drraw.conf file, you
 will need to edit drraw.cgi if
-(a) /usr/local/bin/perl doesn't exist or isn't the perl you want to use,
-(b) you want to put the drraw.conf file somewhere else,
-(c) the RRDs.pm perl module was not installed in a directory mentioned
-    in your perl's @INC
+(a) you want to put the drraw.conf file somewhere else,
+(b) the RRDs.pm perl module was not installed in a directory mentioned
+    in your perl's @INC,
+(c) UNIX: /usr/local/bin/perl doesn't exist or isn't the perl you want to use
+    OTHERS: Typically, web servers running on non UNIX platforms will ignore
+            the first line of the script and are instead configured to use
+            Perl (for example).  Microsoft IIS is an example of such a server.
+            To get drraw working on such a server you have three choices:
+            (1) Remove the -T option on the first line.  !!!NOT RECOMMENDED!!!
+            (2) Configure the server to run Perl scripts with taint mode on.
+                (This will affect _all_ Perl scripts.)
+            (3) Work around the problem by creating a second special extension
+                such as tcgi or tgi which is associated with taint mode Perl.
 
 -- drraw security
 
@@ -55,4 +64,4 @@ Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.7 2003-07-16 01:57:34 kalt Exp $
+-- $Id: INSTALL,v 1.8 2003-08-02 22:04:27 kalt Exp $
