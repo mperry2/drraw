@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.70 2003-07-25 00:18:26 kalt Exp $
+# $Id: drraw.cgi,v 1.71 2003-07-25 00:27:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2718,6 +2718,13 @@ sub BoardConfig
             $tmpl = '';
         }
 
+        my $class = 'small';
+        if ( !defined(param("${item}_new"))
+             && !defined($pretty{param("${item}_dname")}) ) {
+            param(-name=>"${item}_DELETE", -value=>'Y');
+            $class = 'smallred';
+        }
+
         print
             '<tr>',
             td({-align=>'center'},
@@ -2726,7 +2733,7 @@ sub BoardConfig
                textfield(-name=>"${item}_Seq", -class=>'small',
                          -default=>param("${item}_Seq"),
                          -size=>3)),
-            td(popup_menu(-name=>"${item}_dname", -class=>'small',
+            td(popup_menu(-name=>"${item}_dname", -class=>$class,
                           -values=>[sort { $pretty{$a} cmp $pretty{$b} }
                                     (keys(%pretty))],
                           -labels=>\%pretty,
@@ -3028,7 +3035,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.70 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.71 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm'),
