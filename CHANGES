@@ -1,4 +1,10 @@
-$Id: CHANGES,v 1.13 2004-04-10 01:47:13 kalt Exp $
+$Id: CHANGES,v 1.14 2004-04-16 02:12:01 kalt Exp $
+
+Changes since 2.0b1 [2004/04/09]:
+
+- Fixed "Graph Title" validation for templates.
+- &DBFinder's die message was fairly useless, who knew it'd ever show up.
+- Successful drraw reporting needn't be logged.
 
 Changes since 1.2 [2004/01/05]:
 
