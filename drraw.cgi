@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.163 2004-08-13 23:53:34 kalt Exp $
+# $Id: drraw.cgi,v 1.164 2004-08-14 01:09:13 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -64,7 +64,7 @@ use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh
               @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
               $use_rcs $saved_dir $clean_cache $tmp_dir $level %guests
-              %Index $icon_new $icon_closed $icon_open $icon_text
+              %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               $CSS );
 
@@ -126,6 +126,7 @@ $level = 2;
 # Guest users (see above)
 %guests = ( 'guest' => 0 );
 
+my $IndexMax = 0;
 # Icons used in the browser
 $icon_new = '/icons/generic.gif';
 $icon_closed = '/icons/folder.gif';
@@ -2174,10 +2175,11 @@ sub TemplateIndex
                td(start_form(-method=>'GET'),
                   submit(-name=>'Mode', -value=>'view'),
                   '<input type=hidden name=Template value='. $tid ." />\n",
+                  ($IndexMax <= 0 || scalar(keys(%TMPL)) <= $IndexMax) ?
                   popup_menu(-name=>'Base',
                              -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
                                        keys(%TMPL)],
-                             -labels=>\%TMPL),
+                             -labels=>\%TMPL) : '',
                   end_form));
     }
 }
@@ -2197,9 +2199,11 @@ sub DashBoardIndex
             $extra[1] =
                 start_form(-method=>'GET') .
                 submit(-name=>'Mode', -value=>'view') .
-                '<input type=hidden name=Dashboard value='. $did ." />\n" .
-                popup_menu(-name=>'Base', -values=>[sort keys(%DBTMPL)]) .
-                end_form;
+                '<input type=hidden name=Dashboard value='. $did ." />\n";
+            $extra[1] .= popup_menu(-name=>'Base',
+                                    -values=>[sort keys(%DBTMPL)])
+                if ($IndexMax <= 0 || scalar(keys(%DBTMPL)) <= $IndexMax);
+            $extra[1] .= end_form;
         } else {
             $extra[0] = '';
             $extra[1] =
@@ -4240,7 +4244,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.163 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.164 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
