@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.80 2003-09-16 00:04:16 kalt Exp $
+# $Id: drraw.cgi,v 1.81 2003-09-16 00:27:51 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -116,7 +116,7 @@ $icon_link = '/icons/link.gif';
 # Style Sheet
 $CSS = <<END;
 <!--
-.small, TD {
+.small {
     font-family: Verdana, Arial, Helvetica, sans-serif;
     font-size: 10px;
 
@@ -124,6 +124,13 @@ $CSS = <<END;
 .smallred {
     font-family: Verdana, Arial, Helvetica, sans-serif;
     font-size: 10px;
+    color: red;
+}
+.normal {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+}
+.red {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
     color: red;
 }
 .code {
@@ -430,13 +437,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     if ( $level > 0 ) {
         print
-            a({-href=>MakeURL('Browse', 'Help')},
+            a({-target=>'drrawhelp', -href=>MakeURL('Browse', 'Help')},
               img({-src=>$icon_help, -border=>0}), ' Help'), br;
     }
 
     if ( $level > 1 ) {
         print
-            a({-href=>MakeURL('Browse', 'Help') . '#contact'},
+            a({-target=>'drrawhelp',
+               href=>MakeURL('Browse', 'Help') . '#contact'},
               img({-src=>$icon_bug, -border=>0}), ' Report a bug, ...'), br;
 
         $drraw_ID = param('Reported')
@@ -2045,7 +2053,7 @@ sub DSConfig
                     .br .'Element:'
                     .textfield(-name=>"${ds}_Element", -class=>'small',
                                -default=>param("${ds}_Element"))
-                    .br .'Formula:'
+                    .'Formula:'
                     .textfield(-name=>"${ds}_Formula", -class=>'small',
                                -default=>param("${ds}_Formula"));
                 $filecell .= hidden("${ds}_NEW", '');
@@ -2071,7 +2079,8 @@ sub DSConfig
                     .hidden("${ds}_DS", param("${ds}_DS"));
             }
             print
-                Tr(td({-align=>'center', -rowspan=>$rowcount},
+                Tr({-class=>'small'},
+                   td({-align=>'center', -rowspan=>$rowcount},
                       checkbox(-name=>"${ds}_DELETE",
                                -label=>'', -value=>'Y')),
                    td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
@@ -2104,7 +2113,8 @@ sub DSConfig
                    td({-align=>'center'},
                       checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y')));
             print
-                Tr(td({-align=>'center'}, 'N/A'),
+                Tr({-class=>'small'},
+                   td({-align=>'center'}, 'N/A'),
                    td(checkbox_group(-name=>"${ds}_tColors",
                                      -values=>[sort Sort_Colors keys(%colors)],
                                      -defaults=>param("${ds}_tColors"))),
@@ -2127,7 +2137,8 @@ sub DSConfig
                 if ( $rowcount == 2 );
         } elsif ( param("${ds}_File") =~ /\.evt$/ ) {
             print
-                Tr(td({-align=>'center'},
+                Tr({-class=>'small'},
+                   td({-align=>'center'},
                       checkbox(-name=>"${ds}_DELETE",
                                -label=>'', -value=>'Y')),
                    td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
@@ -2180,43 +2191,43 @@ sub GOptions
               Tr(th({-align=>'center'}, 'Options'),
                  th({-align=>'center'}, 'Values')),
               Tr(td('Graph Title'),
-                 td(textfield(-name=>'gTitle', -size=>20,
+                 td(textfield(-name=>'gTitle', -size=>30, -class=>'normal',
                               -default=>param('gTitle')))),
               Tr(td('Vertical Label'),
-                 td(textfield(-name=>'gVLabel', -size=>20,
+                 td(textfield(-name=>'gVLabel', -size=>30, -class=>'normal',
                               -default=>param('gVLabel')))),
               Tr(td('Base'),
                  td(popup_menu(-name=>'gBase',
                                -values=>['1000', '1024'],
                                -default=>param('gFormat')))),
               Tr(td('Graph Width'),
-                 td(textfield(-name=>'gWidth', -size=>20,
+                 td(textfield(-name=>'gWidth', -size=>30, -class=>'normal',
                               -default=>(param('gWidth') ? param('gWidth')
                                          : 500)))),
               Tr(td('Graph Height'),
-                 td(textfield(-name=>'gHeight', -size=>20,
+                 td(textfield(-name=>'gHeight', -size=>30, -class=>'normal',
                               -default=>(param('gHeight') ? param('gHeight')
                                          : 120)))),
               Tr(td('Upper Limit', br, br, 'Lower Limit', br, br, 'Rigid Boundaries'),
-                 td(textfield(-name=>'gYUp', -size=>20,
+                 td(textfield(-name=>'gYUp', -size=>30, -class=>'normal',
                               -default=>param('gYUp')), br,
-                    textfield(-name=>'gYLow', -size=>20,
+                    textfield(-name=>'gYLow', -size=>30, -class=>'normal',
                               -default=>param('gYLow')), br,
-                    checkbox(-name=>'gRigid', -label=>'',
+                    checkbox(-name=>'gRigid', -label=>'', -class=>'normal',
                              -default=>param('gRigid')))),
               Tr(td('Y Grid'),
-                 td(radio_group(-name=>'gYGrid',
+                 td(radio_group(-name=>'gYGrid', -class=>'normal',
                                 -values=>['Auto', 'None', 'Alternate', 'MRTG'],
                                 -default=>param('gYGrid')))),
               Tr(td('Alternate Autoscale'),
-                 td(radio_group(-name=>'gAuto',
+                 td(radio_group(-name=>'gAuto', -class=>'normal',
                                 -values=>['No', 'Yes', 'Max Only'],
                                 -default=>param('gAuto')))),
               Tr(td('Logarithmic Auto Scaling'),
-                 td(checkbox(-name=>'gLog', -label=>'',
+                 td(checkbox(-name=>'gLog', -label=>'', -class=>'normal',
                              -default=>param('gLog')))),
               Tr(td('Image Format'),
-                 td(popup_menu(-name=>'gFormat',
+                 td(popup_menu(-name=>'gFormat', -class=>'normal',
                                -values=>['PNG', 'GIF'],
                                -default=>param('gFormat'))))),
               p({-align=>'center'}, submit(-name=>'USERSAID',
@@ -2486,13 +2497,13 @@ sub TMPLConfig
         Tr(th({-align=>'center'}, 'Setting'),
            th({-align=>'center'}, 'Values')),
         Tr(td('Template Name'),
-           td(textfield(-name=>'tName', -size=>40, -class=>'small',
+           td(textfield(-name=>'tName', -size=>40, -class=>'normal',
                         -default=>param('tName')))),
         Tr(td('Base Regular Expression'),
-           td(textfield(-name=>'tRegex', -size=>40, -class=>'small',
+           td(textfield(-name=>'tRegex', -size=>40, -class=>'normal',
                         -default=>param('tRegex')))),
         Tr(td('Selection Regular Expression'),
-           td(textfield(-name=>'tNiceRegex', -size=>40, -class=>'small',
+           td(textfield(-name=>'tNiceRegex', -size=>40, -class=>'normal',
                         -default=>param('tNiceRegex'))));
 
     my ( %once, $ds, @subs );
@@ -2527,7 +2538,7 @@ sub TMPLConfig
         next if ( param("${ds}_File") eq '' );
         next if ( $once{$DS{$ds}} );
         $once{$DS{$ds}} = 1;
-        my $class = 'small';
+        my $class = 'normal';
         my $dbname;
         if ( !defined(param("${ds}_Formula")) ) {
             $dbname = substr(param("${ds}_File"),
@@ -2543,11 +2554,11 @@ sub TMPLConfig
                 $class = 'smallred' if ( $dbname ne &ExpandMatches(param("${ds}_Tmpl"), \@subs) );
             }
         } else {
-            $class = 'smallred';
+            $class = 'red';
         }
         print
-            Tr(td({-class=>$class}, $dbname),
-               td(textfield(-name=>"${ds}_Tmpl", -class=>'small', -size=>40,
+            Tr(td($dbname),
+               td(textfield(-name=>"${ds}_Tmpl", -class=>$class, -size=>40,
                             -default=>param("${ds}_Tmpl"))));
     }
 
@@ -2750,13 +2761,14 @@ sub BoardConfig
                                     (keys(%pretty))],
                           -labels=>\%pretty,
                           -default=>param("${item}_dname")) . $tmpl),
-            td(popup_menu(-name=>"${item}_type", -class=>'small',
+            td({-align=>'center'},
+               popup_menu(-name=>"${item}_type", -class=>'small',
                           -values=>\@tstyles));
         if ( ( defined(param("${item}_dname"))
                && param("${item}_dname") =~ /^g/ ) 
              || ( defined(param("${item}_type")) 
                   && param("${item}_type") eq 'All' ) ) {		
-            print td('N/A');
+            print td({-align=>'center', -class=>'small'}, 'N/A');
         } elsif ( defined(param("${item}_type"))
              && param("${item}_type") eq 'List' ) {
             my $tmpl = param("${item}_dname");
@@ -2786,7 +2798,7 @@ sub BoardConfig
                    textfield(-name=>"${item}_row", -class=>'small',
                              -default=>param("${item}_row")));
         } else {
-            print td('N/A');
+            print td({-align=>'center', -class=>'small'}, 'N/A');
         }
     }
 
@@ -3056,7 +3068,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.80 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.81 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
