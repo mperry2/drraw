@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.74 2003-07-25 12:16:53 kalt Exp $
+# $Id: drraw.cgi,v 1.75 2003-08-12 00:36:47 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1346,6 +1346,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 if ( &DRAW(0) ) {
                     Definition_Save($gname);
                     print
+                        table({-align=>'center', -cellpadding=>5, -border=>1},
+                              Tr(td({-align=>'center'},
+                                    b('rrdtool&nbsp;invocation'), br,
+                                    radio_group(-name=>'Code',
+                                                -values=>['Show', 'Hide'],
+                                                -default=>param('Code'))))),
                         p({-align=>'center'},
                           img({-src=>&GraphURL($gname, undef,
                                                param('Start'), param('End')),
@@ -1354,12 +1360,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 print
                     p({-align=>'center'},
                       'Start: ', textfield(-name=>'Start'),
-                      'End: ', textfield(-name=>'End')),
-                    p({-align=>'center'},
-                      'rrdtool invocation', br,
-                      radio_group(-name=>'Code',
-                                  -values=>['Show', 'Hide'],
-                                  -default=>param('Code')));
+                      'End: ', textfield(-name=>'End'));
             } elsif ( $old == 0 ) {
                 print p({-class=>'help'},
                         table({-width=>'70%', -align=>'center'},
@@ -2014,7 +2015,10 @@ sub DSConfig
                      small('Help')))),
         Tr({-bgcolor=>'silver'}, th(['DEL'. br .'?',
                                      'Name'. br .'Seq',
-                                     'Data Source',
+                                     'Data Source ('.
+                                     checkbox(-name=>'DSFList',
+                                              -label=>'Lists', -value=>'Y')
+                                     .')',
                                      'RRA'. br .'CDEF',
                                      'Type'. br .'Color', 'Label / Format',
                                      'Additional GPRINTs', 'BR']));
@@ -2051,13 +2055,19 @@ sub DSConfig
                 $filecell = 'CDEF&nbsp;Definition'. hidden("${ds}_File", '');
             } else {
                 # Regular DS
-                $filecell = popup_menu(-name=>"${ds}_File", -class=>'small',
-                                       -values=>[sort { &datafnsort($rrd{$a},
-                                                                    $rrd{$b}) }
-                                                 keys(%rrd)],
-                                       -labels=>\%rrd,
-                                       -default=>$DS{$ds})
-                    .br .b(param("${ds}_DS"))
+                if ( defined(param('DSFList')) && param('DSFList') eq 'Y' )
+                {
+                    $filecell = popup_menu(-name=>"${ds}_File",
+                                           -class=>'small',
+                                   -values=>[sort { &datafnsort($rrd{$a},
+                                                                $rrd{$b}) }
+                                             keys(%rrd)],
+                                           -labels=>\%rrd,
+                                           -default=>$DS{$ds});
+                } else {
+                    $filecell = hidden("${ds}_File") . $DS{$ds};
+                }
+                $filecell .= br .b(param("${ds}_DS"))
                     .hidden("${ds}_DS", param("${ds}_DS"));
             }
             print
@@ -2124,12 +2134,14 @@ sub DSConfig
                                                -class=>'small',
                                                -default=>param("${ds}_Seq"),
                                                -size=>2)),
-                   td(popup_menu(-name=>"${ds}_File", -class=>'small',
+                   td(( defined(param('DSFList')) && param('DSFList') eq 'Y' )?
+                      popup_menu(-name=>"${ds}_File", -class=>'small',
                                  -values=>[sort { &datafnsort($evt{$a},
                                                               $evt{$b}) }
                                            keys(%evt)],
                                  -labels=>\%evt,
-                                 -default=>$DS{$ds}),
+                                 -default=>$DS{$ds})
+                      : (hidden("${ds}_File") . $DS{$ds}),
                       br, 'Event Filter Regex: ',
                       textfield(-name=>"${ds}_EvtFilter", -class=>'small',
                                 -default=>param("${ds}_EvtFilter")),
@@ -2981,7 +2993,8 @@ sub help_dsconfig
                 ul(li(b('Regular Data Source'), ':, this is the RRD File and Data Source defined'),
                    li('"pure" ', b('CDEF'), ': this is blank'),
                    li(b('Event Data Sources'), ': this is the Event File'),
-                   li(b('Data Source template'), ': this is more complicated (and one needs to write more help).'))), # XXXX
+                   li(b('Data Source template'), ': this is more complicated (and one needs to write more help).')), # XXXX
+                'Checking the "Lists" option allows changing the Data Source file for Regular and Event Data Sources'),
              li(b('RRA'), ': RRA selection for Data Sources'),
              li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the Data Source.  The CDEF virtual name is the Data Source virtual name in uppercase (see below).'),
              li(b('Name'), ': Data Source virtual name.  This is the name that you can reference in CDEFs.'),
@@ -3040,7 +3053,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.74 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.75 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
