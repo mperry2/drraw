@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.10 2002-11-20 01:52:24 kalt Exp $
+# $Id: drraw.cgi,v 1.11 2002-12-19 00:35:22 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -281,7 +281,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 p('Sorry, the template you requested (' . param('Template') 
                   . ') does not appear in the index.');
         } elsif ( defined(param('Template')) && !defined(param('Base')) ) {
-            &Indexes_Load;
             &Cache_Load;
             &TMPLFind($TemplatesById{param('Template')}{'Filter'},
                       $TemplatesById{param('Template')}{'Display'});
@@ -291,7 +290,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 . $TemplatesById{param('Template')}{'Name'}}),
                 h1($TemplatesById{param('Template')}{'Name'}),
                 p({-align=>'center'},
-                start_form(-method=>'GET'),
+                  start_form({-align=>'center'}, -method=>'GET'),
                 '<input type=hidden name=Template value=' . param('Template') . " />\n",
                   popup_menu(-name=>'Base',
                              -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
@@ -320,9 +319,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             b('[Home]')),
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Graph', param('Graph'))},
-                            '[Edit]')));
+                            '[Edit]'))),
+                    end_table;
             } else {
-                &Indexes_Load;
                 &Cache_Load;
                 &TMPLFind($TemplatesById{param('Template')}{'Filter'},
                           $TemplatesById{param('Template')}{'Display'});
@@ -347,10 +346,18 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             b('[Home]')),
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Template', param('Template'))},
-                            '[Edit]')));
+                            '[Edit]'))),
+                    end_table,
+                    p({-align=>'center'},
+                      start_form({-align=>'center'}, -method=>'GET'),
+                      '<input type=hidden name=Template value=' . param('Template') . " />\n",
+                      popup_menu(-name=>'Base',
+                                 -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
+                                           keys(%TMPL)],
+                                 -labels=>\%TMPL),
+                      submit(-name=>'Mode', -value=>'view'),
+                      end_form);
             }
-            print
-                end_table;
 
             my $view = 0;
             print '<p align=center>' if ( defined(param('View')) );
