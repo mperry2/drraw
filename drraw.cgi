@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.170 2004-08-17 00:57:14 kalt Exp $
+# $Id: drraw.cgi,v 1.171 2004-08-18 01:21:46 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -159,6 +159,9 @@ $CSS = <<END;
 }
 .red {
     font-family: Verdana, Arial, Helvetica, sans-serif;
+    color: red;
+}
+.simplyred {
     color: red;
 }
 .code {
@@ -293,7 +296,7 @@ function ViewerCountdown(target) {
   elapsed = ( now - ViewerStart ) / 1000;
   if (elapsed > ViewerRefresh + 30) {
       if ((elapsed - ViewerRefresh) % 2 < 1) {
-          targetElement.innerHTML = "<b class=smallred>Refresh failed, hit Reload</b>";
+          targetElement.innerHTML = "<b class=simplyred>Refresh failed, hit Reload</b>";
       } else {
           targetElement.innerHTML = "<b>Refresh failed, hit Reload</b>";
       }
@@ -4257,7 +4260,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.170 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.171 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
