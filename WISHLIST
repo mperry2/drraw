@@ -1,25 +1,22 @@
 * Keep up with RRDTOOL:
 	- start/end/step parameters for DEF
-	- --no-minor (undocumented rrdgraph flag)
 	- new TICK/PART commands
 	- redefined PRINT/GPRINT
 	- STACK/HRULE deprecation
+	- ..?
 
-Miscellaneous enhancements:
-  * (Server side) graph cache
+* More JavaScript where possible and harmless to improve the interface.
 
-  * Detect duplicate DS to avoid having RRD pull the same data several times
+The following random ideas may be worth implementing, or not.
+At this point, it seems unlikely that they will be, so if you really care
+for one of these, you should either (1) write the code yourself and
+contribute it, or (2) consider sponsoring development:
 
-  * Presenting graphs as imagemaps for easy navigation
-
-  * Adding links to allow the user to dump the graphed data as CSV
-
-  * Allowing to filter grouped(?) dashboards
+  * Dashboard style display for templates & dashboards
+    (e.g. multiple base selections)
 
   * Allow events to be displayed using a set of colors
 
-  * Custom indexes
+  * Presenting graphs as imagemaps for easier navigation
 
-Consider the following enhancements:
-  * Dashboard style display for templates & dashboards
-    (e.g. multiple base selections)
+  * Adding links to allow the user to dump the graphed data as CSV

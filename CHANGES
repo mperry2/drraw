@@ -1,4 +1,24 @@
-$Id: CHANGES,v 1.16 2004-06-25 00:11:17 kalt Exp $
+$Id: CHANGES,v 1.17 2004-10-15 00:21:02 kalt Exp $
+
+Changes since 2.0 [2004/06/24]:
+
+- Authentication code improvements (courtesy of David Nolan).
+  NOTE: The $level and %guests configuration setting are now obsolete;
+  NOTE: Use %users instead.
+- warn() when unable to load Rcs.pm (courtesy of David Nolan).
+- Non standard views now include start and end dates.
+- Fixed spurious cloning when subsequently saving the same item in editor.
+- Use stricter regular expression when finding files in %datadirs.
+- Fixed handling of DashBoard filtering.
+- Minor HTML changes for Mozilla.
+- Added $IndexMax configuration setting.
+- Added "missing" Update button after Start/End fields in Graph/Template editor.
+- Added refresh countdown on display pages.
+- Enhanced Graph/Template/Dashboard editor using JavaScript.
+- Main page Graph/Template/Dashboard browser is now customizable.
+- Event timestamp format now depends on how long ago the first event occured.
+- Added time to pages with graphs.
+- Dashboard pages now have a dynamic refresh time.
 
 Changes since 2.0b3 [2004/04/27]:
 
