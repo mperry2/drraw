@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.69 2003-07-23 00:41:37 kalt Exp $
+# $Id: drraw.cgi,v 1.70 2003-07-25 00:18:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2920,7 +2920,8 @@ sub HELP
                 [ 'templates', 'Graph Templates', &help_templates ],
                 [ 'dbintro', 'Dashboard Overview', &help_dbintro ],
                 [ 'dbconfig', 'Dashboard Configuration', &help_dbconfig ],
-                [ 'contact', 'Contact information', &help_contact ] );
+                [ 'contact', 'Contact information', &help_contact ],
+                [ 'version', 'Version information', &help_version ] );
     print h2('Table Of Contents'), start_ul;
     my $i = 0;
     while ($i < scalar(@toc) ) {
@@ -2933,7 +2934,7 @@ sub HELP
         print a({-name=>$toc[$i][0]}, h2($toc[$i][1])), $toc[$i][2];
         $i += 1;
     }
-    print p(small(b('$Id: drraw.cgi,v 1.69 2003-07-23 00:41:37 kalt Exp $'))), $drrawhome, end_html;
+    print end_html;
 }
 
 sub help_overview
@@ -3021,4 +3022,17 @@ sub help_contact
         h4('Others') .
         p('Your feedback will help to make a better and more portable package.
 Consider documentation errors as bugs, and report them as such.  If you develop anything pertaining to ', em('drraw'), ' or have suggestions, share them by writing to ', a({-href=>'mailto:drraw@taranis.org'}, 'drraw@taranis.org'), '.');
+}
+
+sub help_version
+{
+    return table({-align=>'center', -cellpadding=>'5%', -border=>2},
+                 Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.70 $)')),
+                 Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
+                    td({-align=>'left', -width=>'50%'}, "$]")),
+                 Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm'),
+                    td({-align=>'left', -width=>'50%'}, "$CGI::VERSION")),
+                 Tr(td({-align=>'right', -width=>'50%'}, b('RRDs.pm'),
+                    td({-align=>'left', -width=>'50%'}, "$RRDs::VERSION")));
 }
