@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.175 2004-09-08 16:16:43 kalt Exp $
+# $Id: drraw.cgi,v 1.176 2004-09-12 14:35:05 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1454,6 +1454,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       a({-href=>MakeURL('Browse', 'AllDashboards')},
                         'return to the main page'),
                       '.');
+                param(-name=>'Dashboard', -value=>$dname);
             }
         }
         print hr;
@@ -1658,6 +1659,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       a({-href=>MakeURL('Browse', 'AllGraphs')},
                         'return to the main page'),
                       '.');
+                param(-name=>'Graph', -value=>$gname);
             }
         }
         Delete('tName'); # May have been cloned from a template
@@ -1690,6 +1692,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       a({-href=>MakeURL('Browse', 'AllTemplates')},
                         'return to the main page'),
                       '.');
+                param(-name=>'Template', -value=>$tname);
             }
         }
         print hr;
@@ -4261,7 +4264,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.175 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.176 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
