@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.11 2002-12-19 00:35:22 kalt Exp $
+# $Id: drraw.cgi,v 1.12 2002-12-19 00:41:52 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -156,6 +156,8 @@ my %TMPL = ();
 # Here's where the fun really starts.
 # However, most of the code is in subroutines below.
 #
+
+$| = 1;
 
 my $error = cgi_error;
 if ($error) {
