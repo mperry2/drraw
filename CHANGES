@@ -1,4 +1,14 @@
-$Id: CHANGES,v 1.6 2003-03-12 23:47:59 kalt Exp $
+$Id: CHANGES,v 1.7 2003-07-16 01:57:34 kalt Exp $
+
+Changes since 0.7a [2003/03/12]:
+
+- Code allowing old template definitions to work has been removed.
+  NOTE: Yes, this means that backward compatibility is no longer supported!
+- Added link to drraw compatibilty report page.
+- Moved option configuration to a separate file.
+- Fixed handling of template based graph cloning.
+- Fixed dashboard index corruption.
+- Improved online help (somewhat).
 
 Changes since 0.6a [2003/03/10]:
 

@@ -1,12 +1,3 @@
--- drraw status
-
-Here is the sixth public release of drraw, and quite possibly the last alpha
-release prior to version 1.0 as no new major features are expected to be added
-in the near future.
-
-Using drraw is fairly straight forward, especially if you are already familiar
-with RRDtool.
-
 -- drraw dependencies
 
 drraw requires:
@@ -22,9 +13,16 @@ drraw requires:
 
 -- drraw installation notes
 
-drraw is a single standalone CGI script.  All you need to do is edit the
-"CONFIGURATION" section found at the beginning of the file and to install the
-updated file as a CGI script for your web server.
+drraw is a standalone CGI script with a separate configuration file.
+The file drraw.cgi should be installed as a CGI script for your web server,
+and the drraw.conf file should be copied to the same directory.
+
+While all the configurable options are located in the drraw.conf file, you
+will need to edit drraw.cgi if
+(a) /usr/local/bin/perl doesn't exist or isn't the perl you want to use,
+(b) you want to put the drraw.conf file somewhere else,
+(c) the RRDs.pm perl module was not installed in a directory mentioned
+    in your perl's @INC
 
 -- drraw security
 
@@ -46,14 +44,15 @@ or simply visit the following web page:
 	http://web.taranis.org/mailman/listinfo/drraw-announce
 
 Send bug reports to `drraw-bugs@taranis.org'.  A bug report is an adequate
-description of the environment (versions of this package, the OS, fping and
-ssh) and of the problem: your input, what you expected, what you got, and why
-you believe it to be wrong.  Diffs are welcome, but they only describe a
-solution, from which the problem might be difficult to infer.
+description of the environment (versions of this package, the OS, Perl, the
+CGI module and RRDtool) and of the problem: your input, what you expected,
+what you got, and why you believe it to be wrong.  Diffs are welcome, but
+they only describe a solution, from which the problem might be difficult
+to infer.
 
 Your feedback will help to make a better and more portable package.
 Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.6 2003-03-12 23:47:59 kalt Exp $
+-- $Id: INSTALL,v 1.7 2003-07-16 01:57:34 kalt Exp $
