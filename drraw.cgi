@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.9 2004-09-14 00:46:55 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.10 2004-11-05 23:52:53 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -3042,6 +3042,7 @@ sub DRAW
     } elsif ( $mode > 0 && $out ne '-' ) {
         my $lm = &time2str((stat($out))[9]);
         open IMG, "< $out" or die "Failed to open cached file $out: $!\n";
+        binmode(IMG);
         if ( $out =~ /-$/ ) {
             # New cache file, let's rename it so that others can use it.
             rename $out, $out . ( time + $ttl );
@@ -3867,7 +3868,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.9 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.10 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
