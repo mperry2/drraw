@@ -1,4 +1,9 @@
-$Id: CHANGES,v 1.9 2003-09-16 22:56:17 kalt Exp $
+$Id: CHANGES,v 1.10 2003-11-01 00:28:17 kalt Exp $
+
+Changes since 0.11b [2003/09/16]:
+
+- Added a default overlay.
+- Pages that are refreshed must be GET'd, fixed couple typos related to this.
 
 Changes since 0.10b [2003/07/25]:
 
