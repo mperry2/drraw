@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.180 2004-09-20 00:58:19 kalt Exp $
+# $Id: drraw.cgi,v 1.181 2004-09-21 00:17:23 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -63,7 +63,7 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh
               @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
-              $use_rcs $saved_dir $clean_cache $tmp_dir $level %guests
+              $use_rcs $saved_dir $clean_cache $tmp_dir %users
               %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               $CSS );
@@ -121,10 +121,8 @@ $use_rcs = 0;
 # How often should the image cache be purged?
 $clean_cache = 21600;
 
-# Security Level
-$level = 2;
-# Guest users (see above)
-%guests = ( 'guest' => 0 );
+# Users
+%users = ( 'guest' => 2 );
 
 my $IndexMax = 0;
 # Icons used in the browser
@@ -222,7 +220,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.0';
-my $REVISION = '$Revision: 1.180 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.181 $';  $REVISION =~ s/[^.0-9]+//g;
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq '1.17' );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
@@ -465,13 +463,23 @@ if ( $clean_cache ) {
 }
 
 # Is this for an authenticated user?
-if ( defined($ENV{'REMOTE_USER'}) || defined(&mygetuser) ) {
-    my $user;
-    $user = &mygetuser if ( defined(&mygetuser) );
-    $user = $ENV{'REMOTE_USER'} if ( !defined($user)
-                                     && defined($ENV{'REMOTE_USER'}) );
-    $level = $guests{$user} if ( defined($user) );
-    $level = 2 if ( !defined($user) || !defined($level) );
+my $user;
+$user = &mygetuser
+    if ( defined(&mygetuser) );
+$user = $ENV{'REMOTE_USER'}
+    if ( !defined($user) && defined($ENV{'REMOTE_USER'}) );
+$user = 'guest'  if ( !defined($user) ); # Nope, let's default to "guest"
+
+# Ok, we now have a username, what access should they get?
+my $level;
+if ( defined($users{$user}) ) {
+    # User with custom level, including guest.
+    $level = $users{$user};
+} else {
+    # Authenticated user defaults level 2 access
+    $level = 2;
+    # But let's bomb out if stupidity seems to be involved!
+    die "SECURITY ALERT: 'guest' user entry is missing from %users configuration!\n" if ( $user eq 'guest' );
 }
 
 # Setup alarm timer to catch endless loops and other such problems
@@ -1396,7 +1404,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
              && param('Dashboard') =~ /^(\d+\.\d+)$/ ) {
             if ($level == 0
                 || ( $level == 1
-                     && $ENV{'REMOTE_USER'} ne $BoardsById{$1}{'Owner'} ) ) {
+                     && $user ne $BoardsById{$1}{'Owner'} ) ) {
                 print
                     header,
                     start_html(-style=>{-code=>$CSS},
@@ -1511,7 +1519,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 || ( $level == 1
                      && ( !defined(param('Dashboard'))
                           || ( defined($BoardsById{param('Dashboard')}{'Owner'})
-                               && $ENV{'REMOTE_USER'} eq $BoardsById{param('Dashboard')}{'Owner'} ) ) ) ) ?
+                               && $user eq $BoardsById{param('Dashboard')}{'Owner'} ) ) ) ) ?
               textfield(-name=>'RCS',
                       -default=>'Describe your change(s) here before saving..',
                         -size=>80,
@@ -1567,7 +1575,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         if ( defined(param('Graph')) && param('Graph') =~ /^(\d+\.\d+)$/ ) {
             if ($level == 0
                 || ( $level == 1
-                     && $ENV{'REMOTE_USER'} ne $GraphsById{$1}{'Owner'} ) ) {
+                     && $user ne $GraphsById{$1}{'Owner'} ) ) {
                 print
                     header,
                     start_html(-style=>{-code=>$CSS},
@@ -1595,7 +1603,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   && param('Template') =~ /^(\d+\.\d+)$/ ) {
             if ($level == 0
                 || ( $level == 1
-                     && $ENV{'REMOTE_USER'} ne $TemplatesById{$1}{'Owner'} ) ){
+                     && $user ne $TemplatesById{$1}{'Owner'} ) ){
                 print
                     header,
                     start_html(-style=>{-code=>$CSS},
@@ -1796,7 +1804,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         || ( $level == 1
                              && ( !defined(param('Template'))
                                   || ( defined($TemplatesById{param('Template')}{'Owner'})
-                                       && $ENV{'REMOTE_USER'} eq $TemplatesById{param('Template')}{'Owner'} ) ) ) ) ?
+                                       && $user eq $TemplatesById{param('Template')}{'Owner'} ) ) ) ) ?
                       textfield(-name=>'RCS',
                       -default=>'Describe your change(s) here before saving..',
                                 -size=>80,
@@ -1830,7 +1838,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         || ( $level == 1
                              && ( !defined(param('Graph'))
                                   || ( defined($GraphsById{param('Graph')}{'Owner'})
-                                       && $ENV{'REMOTE_USER'} eq $GraphsById{param('Graph')}{'Owner'} ) ) ) ) ?
+                                       && $user eq $GraphsById{param('Graph')}{'Owner'} ) ) ) ) ?
                       textfield(-name=>'RCS',
                 -default=>'Describe your change(s) here before saving..',
                                 -size=>80,
@@ -2047,7 +2055,8 @@ sub Indexes_Save
     }
     if ( $type ne 'drraw' ) {
         print LOG time ."|". $type . $idx ."|";
-        print LOG $ENV{'REMOTE_USER'} if ( defined($ENV{'REMOTE_USER'}) );
+        print LOG $user;
+        print LOG " [$ENV{REMOTE_ADDR}]" if ($user eq 'guest');
         print LOG "|$name\n";
         close LOG;
     }
@@ -2060,8 +2069,8 @@ sub Indexes_Save
 
     if ( $type eq 'g' ) {
         $GraphsById{$idx}{'Name'} = $name;
-        if ( $level == 1 && defined($ENV{'REMOTE_USER'}) ) {
-            $GraphsById{$idx}{'Owner'} = $ENV{'REMOTE_USER'};
+        if ( $level == 1 ) {
+            $GraphsById{$idx}{'Owner'} = $user;
         } else {
             delete($GraphsById{$idx}{'Owner'});
         }
@@ -2075,8 +2084,8 @@ sub Indexes_Save
         $TemplatesById{$idx}{'Name'} = $name;
         $TemplatesById{$idx}{'Filter'} = $regex;
         $TemplatesById{$idx}{'Display'} = $niceregex;
-        if ( $level == 1 && defined($ENV{'REMOTE_USER'}) ) {
-            $TemplatesById{$idx}{'Owner'} = $ENV{'REMOTE_USER'};
+        if ( $level == 1 ) {
+            $TemplatesById{$idx}{'Owner'} = $user;
         } else {
             delete($TemplatesById{$idx}{'Owner'});
         }
@@ -2103,8 +2112,8 @@ sub Indexes_Save
                 }
             }
         }
-        if ( $level == 1 && defined($ENV{'REMOTE_USER'}) ) {
-            $BoardsById{$idx}{'Owner'} = $ENV{'REMOTE_USER'};
+        if ( $level == 1 ) {
+            $BoardsById{$idx}{'Owner'} = $user;
         } else {
             delete($BoardsById{$idx}{'Owner'});
         }
@@ -2154,7 +2163,7 @@ sub GraphIndex
                   ( $level > 0 ) ?
                   ( $level == 2
                     || ( defined($GraphsById{$gid}{'Owner'})
-                         && $ENV{'REMOTE_USER'} eq $GraphsById{$gid}{'Owner'} ) ) ?
+                         && $user eq $GraphsById{$gid}{'Owner'} ) ) ?
                   a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
                     '[Edit/Clone]') .' '.
                   a({-href=>MakeURL('USERSAID', 'Delete', 'Graph',$gid)},
@@ -2186,7 +2195,7 @@ sub TemplateIndex
                   ( $level > 0 ) ?
                   ( $level == 2
                     || ( defined($TemplatesById{$tid}{'Owner'})
-                         && $ENV{'REMOTE_USER'} eq $TemplatesById{$tid}{'Owner'} ) ) ?
+                         && $user eq $TemplatesById{$tid}{'Owner'} ) ) ?
                   a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
                     '[Edit/Clone]') .' '.
                   a({-href=>MakeURL('USERSAID', 'Delete',
@@ -2247,7 +2256,7 @@ sub DashBoardIndex
                   ( $level > 0 ) ?
                   ( $level == 2
                     || ( defined($BoardsById{$did}{'Owner'})
-                         && $ENV{'REMOTE_USER'} eq $BoardsById{$did}{'Owner'} ) ) ?
+                         && $user eq $BoardsById{$did}{'Owner'} ) ) ?
                   a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
                                     'Dashboard', $did)},
                     '[Edit/Clone]') .' '.
@@ -2373,7 +2382,12 @@ sub Definition_Save
     my ( $file, $log ) = ( @_ );
 
     my $rcsuser;
-    $rcsuser = '-w'. $ENV{'REMOTE_USER'} if ( defined($ENV{'REMOTE_USER'}) );
+    if ( $user ne 'guest' ) {
+        $rcsuser = '-w'. $user;
+    } else {
+        $rcsuser = "-wguest[$ENV{REMOTE_ADDR}]";
+    }
+
     my $rcs;
 
     if ( $file =~ /^([dgt])(\d+\.\d+)/ ) {
@@ -2384,7 +2398,7 @@ sub Definition_Save
         $owner = $BoardsById{$2}{'Owner'} if ( $1 eq 'd' );
         if ( $level == 0
              || ( $level == 1 && -f "${file}"
-                  && ( !defined($owner) || $owner ne $ENV{'REMOTE_USER'} ) ) ){
+                  && ( !defined($owner) || $owner ne $user ) ) ){
             print h1('Permission Denied');
             return 0;
         }
