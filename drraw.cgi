@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.145 2004-04-24 00:38:29 kalt Exp $
+# $Id: drraw.cgi,v 1.146 2004-04-28 00:57:57 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2675,6 +2675,8 @@ sub DRAW_Element
     my @ELEM = ();
     my $gp = scalar(@xtras) - 1;
 
+    $label =~ s/:/\\:/g;
+
     if ( $type eq 'COMMENT' ) {
         push @ELEM, join(':', $type, $label . (( $gp == -1 ) ? $br : ''));
     } elsif ( $type =~ /PRINT$/ ) {
@@ -2838,10 +2840,10 @@ sub DRAW
                     my $re = param("${ds}_EvtFilter");
                     $msg = '['. localtime($1) .'] '. $msg;
                     next unless ( $re eq '' || $msg =~ /$re/ );
-                    $msg =~ s/:/\\:/g;
                     $msg = param("${ds}_Label")
                         if ( defined(param("${ds}_Label"))
                              && param("${ds}_Label") ne '' );
+                    $msg =~ s/:/\\:/g;
                     $msg .= '\n' if ( defined(param("${ds}_BR")) );
                     push @ELEM, join(':', 'VRULE',
                                      $ts . $colors{param("${ds}_Color")},$msg);
@@ -3867,7 +3869,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.145 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.146 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
