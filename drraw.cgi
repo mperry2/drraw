@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.52 2003-04-23 00:20:16 kalt Exp $
+# $Id: drraw.cgi,v 1.53 2003-06-06 00:23:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -39,88 +39,95 @@ use File::Find;
 use CGI qw(:standard :html3 *table *ul -no_xhtml);
 use CGI::Carp qw(fatalsToBrowser);
 
-###############################################################################
-### CONFIGURATION SECTION
-###############################################################################
-
 # The following line is needed if "RRDs.pm" was not installed in a
 # directory mentioned in your perl's @INC.
 #use lib '/usr/local/rrdtool/lib/perl';
+use RRDs;
 
-# Directories where Round Robin Databases may be found
-# They will be searched recursively for files matching *.rrd (Round Robin
-# Database files) and *.evt (Event files).
-my %datadirs = ('/here/are/some/files'	=> '[Label1] ',
-                '/here/are/other/files'	=> '[Label2] ',
-                );
+# The configuration file is expected to be found in the same directory
+# as drraw itself.  You may customize this to be elsewhere.
+my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 
-# This function is used to sort *.rrd and *.evt filenames before displaying
-# them for the user to choose from.  It is passed the two arguments that
-# need to be compared.
-sub datafnsort { return $_[0] cmp $_[1]; }
+###############################################################################
+##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
+##                                                                           ##
+##      There should be no need for you to change any of what is below!      ##
+##                                                                           ##
+##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
+###############################################################################
+
+# Configuration variable declarations, and default settings
+use vars qw ( %datadirs &mydatafnsort $dsfilter_def @rranames %rranames
+              $vrefresh @dv_def @dv_name $overlay $maxtime $crefresh
+              $saved_dir $tmp_dir $level %guests );
+
+# *.rrd and *.evt file list sorting function
+sub datafnsort {
+    if ( defined(\&mydatafnsort) ) {
+        &mydatafnsort;
+    } else {
+        return $_[0] cmp $_[1];
+    }
+}
 
 # Default DS filter when adding graph data sources from RRD files
-my $dsfilter_def = '';
+$dsfilter_def = '';
 
 # Names of defined RRAs and the names to use on the graphs
-my @rranames = ( 'MIN', 'AVERAGE', 'MAX', 'LAST' );
-my %rranames = ( 'MIN'		=> 'Min',
-                 'AVERAGE'	=> 'Avg',
-                 'MAX'		=> 'Max',
-                 'LAST',	=> 'Last'
-                 );
+@rranames = ( 'MIN', 'AVERAGE', 'MAX', 'LAST' );
+%rranames = ( 'MIN'	=> 'Min',
+              'AVERAGE'	=> 'Avg',
+              'MAX'	=> 'Max',
+              'LAST',	=> 'Last'
+              );
 
 # Viewer automatic refresh timer (seconds)
-my $vrefresh = '300';
+$vrefresh = '900';
 
 # Default Views and their names
-my @dv_def  = ( 'end - 28 hours', 'end - 1 week', 'end - 1 month', 'end - 1 year' );
-my @dv_name = ( 'Past 28 Hours', 'Past Week', 'Past Month', 'Past Year' );
-
-# Graph Overlay (Requires RRDtool 1.0.36 or later)
-my $overlay = '/somewhere/logo.gd';
+@dv_def  = ( 'end - 28 hours', 'end - 1 week', 'end - 1 month', 'end - 1 year' );
+@dv_name = ( 'Past 28 Hours', 'Past Week', 'Past Month', 'Past Year' );
 
 # Maximum time (seconds) CGI processes may be running (0 to disable)
-my $maxtime = 60;
+$maxtime = 60;
 
 # Cache refresh time (seconds)
-my $crefresh = 3600;
+$crefresh = 3600;
 
 # Where to save data and store temporary files
-# These directories MUST EXIST and the user running CGI scripts must have
-# read AND write access to them.  It is entirely safe to delete any content
-# found in the temporary directory.
-my $saved_dir = '/somwhere/drraw/saved';
-my $tmp_dir = '/somewhere/drraw/tmp';
+$saved_dir = '/somewhere/drraw/saved';
+$tmp_dir = '/somewhere/drraw/tmp';
 
-# Security Levels:
-#	0 : Read-Only (e.g. graph viewing only)
-#	1 : Limited Read-Write (guests can define/save new graphs,
-#                               and delete saved graphs they saved)
-#	2 : Read-Write
-# User authentication/validation handling is left up to the web server.  In
-# other words, for things to work, you will need to change the web server
-# configuration.  If you don't, nothing will happen :-)
-#
-# Authenticated users automatically set the level to 2 unless the username
-# is found in %guests (below) in which case the level is set accordingly to
-# what is defined.
-#
-# If you don't care for authentication, set the default level to 2.
-# Note that this default is ignored if user authentication is available.
-my $level = 2;
+# Security Level
+$level = 2;
 # Guest users (see above)
-my %guests = ( 'guest' => 0 );
+%guests = ( 'guest' => 0 );
 
 # This needs to be manually set for stupid stupid File::Find to work
 # in tainted mode.
 $ENV{'PATH'} = '/bin:/usr/bin';
 
-###############################################################################
-### END OF CONFIGURATION SECTION
-###############################################################################
+# Now load the user configuration
+unless ( do $config ) {
+    my $err = ( $@ ne '' ) ? "$@" : "$!";
+    print
+        header(-status=>500),
+        start_html('500 Internal error'),
+        h2("Error loading configuration file: $config"),
+        p($err),
+        end_html;
+    exit 1;
+}
 
-use RRDs;
+# Make sure that %datadirs is defined
+if ( !defined(%datadirs) ) {
+    print
+        header(-status=>500),
+        start_html('500 Internal error'),
+        h2("Invalid configuration: $config"),
+        end_html;
+    exit 1;
+}
 
 my $CSS = <<END;
 <!--
