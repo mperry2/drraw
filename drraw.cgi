@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.95 2003-11-01 22:47:54 kalt Exp $
+# $Id: drraw.cgi,v 1.96 2003-11-04 00:10:13 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2311,6 +2311,7 @@ sub DRAW
                 foreach $file ( sort(@rrdfiles) ) {
                     next unless ( $file =~ /\.rrd$/ );
                     if ( $file =~ /$re/ ) {
+                        $file =~ s/:/\\:/g;
                         push @DEF, join(':', 'DEF',
                                         $ds . $count .'='. $file,
                                         param("${ds}_DS"), param("${ds}_RRA"));
@@ -2361,8 +2362,9 @@ sub DRAW
                 push @CDEF, join(':', 'CDEF', $ds .'='. $dsdef)
                     unless ( param("${ds}_Formula") eq '' );
             } else {
-                push @DEF, join(':', 'DEF',
-                                $ds . '=' . param("${ds}_File"),
+                my $file = param("${ds}_File");
+                $file =~ s/:/\\:/g;
+                push @DEF, join(':', 'DEF', $ds .'='. $file,
                                 param("${ds}_DS"), param("${ds}_RRA"))
                     unless ( param("${ds}_File") eq '' );
             }
@@ -3160,7 +3162,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.95 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.96 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
