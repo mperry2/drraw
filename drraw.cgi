@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.176 2004-09-12 14:35:05 kalt Exp $
+# $Id: drraw.cgi,v 1.177 2004-09-13 00:43:37 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -807,8 +807,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1($BoardsById{$board}{'Name'})),
                        td({-align=>'right', -valign=>'top'},
-                          a({-href=>&MakeURL('Browse', 'AllDashboards')},
-                            b('[Home]')),
+                          a({-href=>&MakeURL()}, b('[Home]')),
                           ( $level > 0 ) ? 
                           a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
                                              'Dashboard', $board)},
@@ -1095,8 +1094,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                                 'Graph', param('Graph'))},
                                $GraphsById{param('Graph')}{'Name'}))),
                        td({-align=>'right', -valign=>'top'},
-                          a({-href=>&MakeURL('Browse', 'AllGraphs')},
-                            b('[Home]')),
+                          a({-href=>&MakeURL()}, b('[Home]')),
                           ( $level > 0 ) ?
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Graph', param('Graph'))},
@@ -1136,8 +1134,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                                 'Base', param('Base'))},
                                $TMPL{param('Base')}))),
                        td({-align=>'right', -valign=>'top'},
-                          a({-href=>&MakeURL('Browse', 'AllTemplates')},
-                            b('[Home]')),
+                          a({-href=>&MakeURL()}, b('[Home]')),
                           ( $level > 0 ) ?
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Template', param('Template'))},
@@ -4264,7 +4261,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.176 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.177 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
