@@ -27,12 +27,13 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.96 2003-11-04 00:10:13 kalt Exp $
+# $Id: drraw.cgi,v 1.97 2003-11-04 01:04:15 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
 
 use strict;
+use Config;
 use Fcntl;
 use File::Basename;
 use File::Find;
@@ -2505,7 +2506,15 @@ sub DRAW
     push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
     push @Options, split(/ /, param('gRaw')) if ( defined(param('gRaw')) );
 
-    RRDs::graph(($mode > 0) ? '-' : '/dev/null', @Options, @DEF, @CDEF, @ELEM);
+    my $out;
+    if ( $mode > 0 ) {
+        $out = '-';
+    } elsif ( $Config{'osname'} eq 'MSWin32' ) {
+        $out = 'NUL:';
+    } else {
+        $out = '/dev/null';
+    }
+    RRDs::graph($out, @Options, @DEF, @CDEF, @ELEM);
     if ( defined(RRDs::error) ) {
         if ( $mode == 0 ) {
             &Error(RRDs::error);
@@ -3162,7 +3171,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.96 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.97 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
