@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.116 2004-02-02 00:10:08 kalt Exp $
+# $Id: drraw.cgi,v 1.117 2004-02-02 00:11:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -285,7 +285,7 @@ if ( defined($ENV{'REMOTE_USER'}) ) {
     $level = 2 if ( !defined($level) );
 }
 
-$SIG{'ALRM'} = sub { die "Ran out of time, aborting!  (Consider raising \$maxtime [$maxtime])"; };
+$SIG{'ALRM'} = sub { croak "Ran out of time, aborting!  (Consider raising \$maxtime [$maxtime])"; };
 alarm($maxtime);
 
 my @pnames = param();
@@ -3377,7 +3377,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.116 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.117 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
