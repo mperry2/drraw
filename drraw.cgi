@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.138 2004-04-10 01:47:13 kalt Exp $
+# $Id: drraw.cgi,v 1.139 2004-04-13 23:18:00 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1886,7 +1886,7 @@ sub Indexes_Save
     close LOCK;
     # We try, but force the lock if necessary..
 
-    if ( !open(LOG, ">> ${saved_dir}/log") ) {
+    if ( $type ne 'drraw' && !open(LOG, ">> ${saved_dir}/log") ) {
         &Error("Could not append log entry: $!\n");
         unlink "${saved_dir}/LCK.index";
         return 0;
@@ -1897,14 +1897,17 @@ sub Indexes_Save
         if ( !open(INDEX, "> ${saved_dir}/index") ) {
             &Error("Could not save index: $!\n");
             unlink "${saved_dir}/LCK.index";
-            close LOG;
+            close LOG unless ( $type eq 'drraw' );
             return 0;
         }
     }
-    print LOG time ."|". $type . $idx ."|";
-    print LOG $ENV{'REMOTE_USER'} if ( defined($ENV{'REMOTE_USER'}) );
-    print LOG "|$name\n";
-    close LOG;
+    if ( $type ne 'drraw' ) {
+        print LOG time ."|". $type . $idx ."|";
+        print LOG $ENV{'REMOTE_USER'} if ( defined($ENV{'REMOTE_USER'}) );
+        print LOG "|$name\n";
+        close LOG;
+    }
+
     if ( $name eq '' ) {
         unlink "${saved_dir}/LCK.index";
         # No name means something was deleted
@@ -3864,7 +3867,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.138 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.139 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
