@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.112 2004-01-26 00:22:55 kalt Exp $
+# $Id: drraw.cgi,v 1.113 2004-01-29 01:42:48 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -60,7 +60,7 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 # Configuration variable declarations, and default settings
 use vars qw ( $title %datadirs $dsfilter_def @rranames %rranames $vrefresh
               @dv_def @dv_name $gformat $overlay $maxtime $crefresh
-              $saved_dir $tmp_dir $level %guests
+              $use_rcs $saved_dir $tmp_dir $level %guests
               $icon_new $icon_closed $icon_open $icon_help $icon_bug $icon_link
               $CSS );
 
@@ -109,6 +109,8 @@ $crefresh = 3600;
 # Where to save data and store temporary files
 $saved_dir = '/somewhere/drraw/saved';
 $tmp_dir = '/somewhere/drraw/tmp';
+# Whether or not RCS will be used
+$use_rcs = 1;
 
 # Security Level
 $level = 2;
@@ -256,6 +258,16 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
         p("The directories ${tmp_dir} and ${saved_dir} MUST exist and be writable by the CGI user!"),
         end_html;
     exit 1;
+}
+if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
+    if ( $use_rcs == 1) {
+        eval { require Rcs; import Rcs qw(nonFatal); };
+    } else {
+        eval { require Rcs; import Rcs qw(nonFatal Verbose); };
+    }
+    $use_rcs = 0 if $@;
+} else {
+    $use_rcs = 0;
 }
 
 if ( defined($ENV{'REMOTE_USER'}) ) {
@@ -1120,7 +1132,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             $dname = param('Dashboard')
                 if ( defined(param('Dashboard'))
                      && param('USERSAID') eq 'Save Dashboard' );
-            if (Definition_Save('d' . $dname)
+            my $msg = 'oink.';
+            $msg = param('RCS') if ( defined(param('RCS')) );
+            $msg = 'Cloned from '. param('Dashboard')
+                if ( param('USERSAID') eq 'Clone Dashboard' );
+            if (Definition_Save('d' . $dname, $msg)
                 && Indexes_Save('d', $dname, param('dTitle'))) {
                 print
                     h1('Dashboard Saved!'),
@@ -1168,6 +1184,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                      && ( !defined(param('Dashboard'))
                           || ( defined($BoardsById{param('Dashboard')}{'Owner'})
                                && $ENV{'REMOTE_USER'} eq $BoardsById{param('Dashboard')}{'Owner'} ) ) ) ) ?
+              textfield(-name=>'RCS',
+                      -default=>'Describe your change(s) here before saving..',
+                        -size=>80,
+                        -override=>1) . '<br>' .
               submit(-name=>'USERSAID', -value=>'Save Dashboard')
               : '',
               ( $level > 0 && defined(param('Dashboard')) ) ?
@@ -1297,8 +1317,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             $gname = param('Graph')
                 if ( defined(param('Graph'))
                      && param('USERSAID') eq 'Save Graph' );
+            my $msg = 'oink.';
+            $msg = param('RCS') if ( defined(param('RCS')) );
+            $msg = 'Cloned from '. param('Graph')
+                if ( param('USERSAID') eq 'Clone Graph' );
             &DSLoad;
-            if (Definition_Save('g' . $gname)
+            if (Definition_Save('g' . $gname, $msg)
                 && Indexes_Save('g', $gname, param('gTitle'))) {
                 print
                     h1('Graph Saved!'),
@@ -1323,7 +1347,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             $tname = param('Template')
                 if ( defined(param('Template'))
                      && param('USERSAID') eq 'Save Template' );
-            if (Definition_Save('t' . $tname)
+            my $msg = 'oink.';
+            $msg = param('RCS') if ( defined(param('RCS')) );
+            $msg = 'Cloned from '. param('Template')
+                if ( param('USERSAID') eq 'Clone Template' );
+            if (Definition_Save('t' . $tname, $msg)
                 && Indexes_Save('t', $tname, param('tName'), param('tRegex'),
                                 param('tNiceRegex'))) {
                 print
@@ -1366,7 +1394,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( param('USERSAID') !~ /^Add .*to data sources$/ ) {
                 my $gname = time . "." . $$;
                 if ( &DRAW(0) ) {
-                    Definition_Save($gname);
+                    Definition_Save($gname, 'Temporary file');
                     print
                         table({-align=>'center', -cellpadding=>5, -border=>1},
                               Tr(td({-align=>'center'},
@@ -1420,6 +1448,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                              && ( !defined(param('Template'))
                                   || ( defined($TemplatesById{param('Template')}{'Owner'})
                                        && $ENV{'REMOTE_USER'} eq $TemplatesById{param('Template')}{'Owner'} ) ) ) ) ?
+                      textfield(-name=>'RCS',
+                      -default=>'Describe your change(s) here before saving..',
+                                -size=>80,
+                                -override=>1) . '<br>' .
                       submit(-name=>'USERSAID', -value=>'Save Template')
                       : '',
                       ( $level > 0 && defined(param('Template')) ) ?
@@ -1443,6 +1475,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                              && ( !defined(param('Graph'))
                                   || ( defined($GraphsById{param('Graph')}{'Owner'})
                                        && $ENV{'REMOTE_USER'} eq $GraphsById{param('Graph')}{'Owner'} ) ) ) ) ?
+                      textfield(-name=>'RCS',
+                -default=>'Describe your change(s) here before saving..',
+                                -size=>80,
+                                -override=>1) . '<br>' .
                       submit(-name=>'USERSAID', -value=>'Save Graph')
                       : '',
                       ( $level > 0 && defined(param('Graph')) ) ?
@@ -1753,8 +1789,12 @@ sub Definition_Load
 
 sub Definition_Save
 {
-    croak 'Definition_Save(file)' if ( scalar(@_) != 1);
-    my ( $file ) = ( @_ );
+    croak 'Definition_Save(file, msg)' if ( scalar(@_) != 2);
+    my ( $file, $log ) = ( @_ );
+
+    my $rcsuser;
+    $rcsuser = '-w'. $ENV{'REMOTE_USER'} if ( defined($ENV{'REMOTE_USER'}) );
+    my $rcs;
 
     if ( $file =~ /^([dgt])(\d+\.\d+)/ ) {
         $file = $saved_dir . '/' . $1 . $2; # Untaint
@@ -1768,18 +1808,44 @@ sub Definition_Save
             print h1('Permission Denied');
             return 0;
         }		  
+        if ( $use_rcs ) {
+            $rcs = new Rcs;
+            $rcs->file($1 . $2);
+            $rcs->workdir($saved_dir);
+            $rcs->rcsdir($saved_dir .'/RCS');
+            if ( -f $saved_dir .'/RCS/'. $1 . $2 .',v' ) {
+                if ( $rcs->co('-l') != 1 ) {
+                    &Error("Failed to check out $file");
+                    return 0;
+                }
+            }
+        }
     } else {
         $file = $tmp_dir . '/' . $file;
     }
 
+    my $ok = 0;
     if ( open(FILE, "> ${file}") ) {
         save_parameters(\*FILE);
         close FILE;
-        return 1;
+        $ok = 1;
     } else {
         &Error("Could not save definition: $!");
-        return 0;
     }
+
+    if ( $use_rcs && defined($rcs) ) {
+        if ( $ok ) {
+            if ( $rcs->ci('-u', '-m'. $log, $rcsuser) != 1 ) {
+                &Error("Failed to check in $file");
+                $ok = 0;
+            }
+        } else {
+            if ( $rcs->co('-u', '-f') != 1 ) {
+                &Error("Failed to unlock $file");
+            }
+        }
+    }
+    return $ok;
 }
 
 # Finding RRD files
@@ -3187,7 +3253,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.112 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.113 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
