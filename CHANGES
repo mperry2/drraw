@@ -1,8 +1,14 @@
-$Id: CHANGES,v 1.15 2004-04-28 01:05:15 kalt Exp $
+$Id: CHANGES,v 1.16 2004-06-25 00:11:17 kalt Exp $
+
+Changes since 2.0b3 [2004/04/27]:
+
+- Quieted harmless Perl warning related to cache purging.
+- Fixed typo resulting in occasional deletion of cache files being generated.
 
 Changes since 2.0b2 [2004/04/15]:
 
 - ':' characters in all labels are now escaped prior to calling RRDs::graph().
+  NOTE: This will break graph definitions where ':' were manually escaped.
 - Fixed ':' characters escaping for events prior to calling RRDs::graph().
 - BR setting was ignored for events (courtesy of Jesper Dangaard Brouer).
 - Fixed labeled event filtering.
