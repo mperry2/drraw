@@ -1,4 +1,18 @@
-$Id: CHANGES,v 1.8 2003-07-25 00:44:34 kalt Exp $
+$Id: CHANGES,v 1.9 2003-09-16 22:56:17 kalt Exp $
+
+Changes since 0.10b [2003/07/25]:
+
+- Added default icons to the distribution.
+- Suppressed spurious warnings related to $overlay (reported by Edgar Whipple).
+- Fixed handling of "Formula" DS Templates graph.
+- STACKing of DS Templates is now properly configurable.
+- Cleaned up use of styles.
+- Help links now have a (non blank) "target".
+- Improved documentation of dashboard configuration options.
+- Fixed handling of grouped dashboards when using default "Row Name".
+- Finally (briefly) documented DS Templates.
+- DS Configuration drop down lists are now optional to avoid massive forms
+  (reported by Didier Colin).
 
 Changes since 0.8b [2003/07/15]:
 
@@ -14,7 +28,7 @@ Changes since 0.7a [2003/03/12]:
 
 - Code allowing old template definitions to work has been removed.
   NOTE: Yes, this means that backward compatibility is no longer supported!
-- Added link to drraw compatibilty report page.
+- Added link to drraw compatibility report page.
 - Moved option configuration to a separate file.
 - Fixed handling of template based graph cloning.
 - Fixed dashboard index corruption.
