@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.28 2003-02-17 18:03:07 kalt Exp $
+# $Id: drraw.cgi,v 1.29 2003-02-17 18:16:08 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -76,7 +76,7 @@ my $overlay = '/somewhere/logo.gd';
 my $maxtime = 60;
 
 # Cache refresh time (seconds)
-$crefresh = 3600;
+my $crefresh = 3600;
 
 # Where to save data and store temporary files
 # These directories MUST EXIST and the user running CGI scripts must have
@@ -208,7 +208,7 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
         start_html(-title=>'DRRAW'),
         h1({-align=>'center'}, a({-href=>&MakeURL},
                                  'Draw Round Robin Archives on the Web')),
-        h3('Configuration problem!')
+        h3('Configuration problem!'),
         p("The directories ${tmp_dir} and ${saved_dir} MUST exist and be writable by the CGI user!"),
         end_html;
     exit 1;
