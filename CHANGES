@@ -1,4 +1,16 @@
-$Id: CHANGES,v 1.17 2004-10-15 00:21:02 kalt Exp $
+$Id: CHANGES,v 1.17.2.1 2004-11-13 21:59:48 kalt Exp $
+
+Changes since 2.1 [2004/10/14]:
+
+- Added $drefresh configuration setting.
+- Win32's inability to rename opened files broke caching (reported by Patrick
+  Varney).
+- The cache was unlikely to ever be thoroughly purged, fixed logic.
+- Addition of $ERRLOG configuration setting.
+- Fixed relaying of cached images for portability (reported by Patrick Varney).
+- More error checking (and logging) about some cache operations.
+- Fixed regular expression used for finding files in %datadirs (reported
+  by John Milton).
 
 Changes since 2.0 [2004/06/24]:
 
