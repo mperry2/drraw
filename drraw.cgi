@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.12 2002-12-19 00:41:52 kalt Exp $
+# $Id: drraw.cgi,v 1.13 2002-12-23 01:31:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -149,6 +149,7 @@ my $drrawhome =	hr . p({-align=>'right'}, 'Brought to you by ',
 my @rrdfiles = ();
 my %GraphsById = ();
 my %TemplatesById = ();
+my %BoardsById = ();
 my %DS = ();
 my %TMPL = ();
 
@@ -185,6 +186,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
           ' Create a new graph'), br;
 
     &Indexes_Load;
+    print
+        a({-href=>MakeURL('USERSAID', 'New', 'Type', 'DB')},
+          img({-src=>'/icons/generic.gif', -border=>0}),
+          ' Define a new dashboard'), br
+          if ( scalar(keys(%GraphsById)) + scalar(keys(%TemplatesById)) > 0 );
+
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
         print
             a({-href=>MakeURL('Browse','')},
@@ -256,13 +263,42 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               ' All Templates (' . scalar(keys(%TemplatesById)) . ')'), br;
     }
 
+    if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
+        print
+            a({-href=>MakeURL('Browse','')},
+              img({-src=>'/icons/folder.open.gif', -border=>0}),
+              ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'),
+            '<blockquote>';
+        my $did;
+        foreach $did ( sort { $BoardsById{$a} cmp $BoardsById{$b} }
+                       keys(%BoardsById) ) {
+            print
+                a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
+                  '[View]'), ' ',
+                a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                  'Dashboard', $did)},
+                  '[Edit/Clone]'), ' ',
+                a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
+                                  'Dashboard', $did)},
+                  '[Delete]'), ' ',
+                b($BoardsById{$did}), br;
+        }
+        print '</blockquote>';
+    } else {
+        print
+            a({-href=>MakeURL('Browse', 'AllDashboards')},
+              img({-src=>'/icons/folder.gif', -border=>0}),
+              ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'), br;
+    }
+
+
     print
         $drrawhome,
         end_html;
-} elsif ( (defined(param('Graph')) || defined(param('Template')) )
-          && defined(param('Mode')) ) {
+} elsif ( (defined(param('Graph')) || defined(param('Template'))
+            || defined(param('Dashboard')) ) && defined(param('Mode')) ) {
     #
-    # Graph Displaying, without any editing..
+    # Displaying, without any editing..
     #
     if ( param('Mode') eq 'view' ) {
         &Indexes_Load;
@@ -300,7 +336,261 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                              -labels=>\%TMPL),
                   submit(-name=>'Mode', -value=>'view'),
                   end_form);
+        } elsif ( defined(param('Dashboard')) ) {
+            #
+            # Dashboard display page
+            #
+            if ( !defined($BoardsById{param('Dashboard')}) ) {
+                print
+                    header,
+                    start_html({-title=>'DRRAW'}),
+                    h1('Invalid Request.'),
+                    p('Sorry, the dashboard you requested (' .
+                      param('Dashboard') . ') does not appear in the index.');
+            } else {
+                &Cache_Load;
+
+                # Header
+                print
+                    header,
+                    start_html({-title=>'DRRAW - '
+                                    . $BoardsById{param('Dashboard')},
+                                    -head=>meta({-http_equiv=>'Refresh',
+                                                 -content=>$vrefresh,
+                                                 -url=>self_url()})}),
+                    start_table({-width=>'100%', -border=>0}),
+                    Tr(td(h1($BoardsById{param('Dashboard')})),
+                       td({-align=>'right', -valign=>'top'},
+                          a({-href=>&MakeURL('Browse', 'AllDashboards')},
+                            b('[Home]')),
+                          a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                             'Dashboard', param('Dashboard'))},
+                            '[Edit]'))),
+                    end_table,
+                    '<p align=center>';
+
+                # Save what we need later on
+                my $board = param('Dashboard');
+                my $view = param('View');
+                my $start = param('Start');
+                my $end = param('End');
+
+                # Load dashboard definition
+                &Definition_Load('d' . param('Dashboard'));
+
+                # Find out which view to use
+                if ( !defined($view) ) {
+                    $view = 0;
+                    while ( $view < scalar(@dv_name) ) {
+                        last if ( $dv_name[$view] eq param('dView') );
+                        $view += 1;
+                    }
+                    $view = 0 if ( $view >= scalar(@dv_name) );
+                }
+                param(-name=>'View', -value=>$view);
+                if ( !defined($start) || !defined($end) ) {
+                    param(-name=>'Start', -value=>$dv_def[$view]);
+                    param(-name=>'End', -value=>'now');
+                } else {
+                    param(-name=>'Start', -value=>$start);
+                    param(-name=>'End', -value=>$end);
+                    $view = -1;
+                }
+
+                # Display the view chooser
+                $view = 0;
+                while ( $view < scalar(@dv_name) ) {
+                    if ( $view == param('View') ) {
+                        print
+                            ' [' . $dv_name[$view] . '] ';
+                    } else {
+                        print
+                            a({-href=>&MakeURL('Mode', 'view',
+                                               'Dashboard', $board,
+                                               'View', $view)},
+                              ' [' . $dv_name[$view] . '] ');
+                    }
+                    $view += 1;
+                }
+
+                # Display custom view entry fields, start dashboard table
+                print
+                    '</p>',
+                    p({-align=>'center'},
+                      start_form({-align=>'center'}),
+                      '<input type=hidden name=View value=-1 />',
+                      '<input type=hidden name=Dashboard value='. $board .' />',
+                      'Start: ', textfield(-name=>'Start'),
+                      'End: ', textfield(-name=>'End'),
+                      submit(-name=>'Mode', -value=>'view'),
+                      end_form),
+                    '<p>',
+                    start_table({-border=>0,-align=>'center'});
+
+                if ( !defined(param('dGrouped')) ) {
+                    # Standard dashboard layout algorithm
+                    print '<tr>';
+                    my $col = 1;
+                    my $item;
+                    foreach $item ( sort { param($a) <=> param($b) }
+                                    grep(/^[a-z]+_Seq$/, param()) ) {
+                        $item =~ s/_Seq//;
+                        next if ( defined(param("${item}_DELETE")) );
+                        if ( param("${item}_dname") =~ /^g/ ) {
+                            print
+                                td(a({-href=>MakeURL('Mode', 'view',
+                                                     'Graph', substr(param("${item}_dname"), 1))},
+                                     img({-src=>&GraphURL(param("${item}_dname"),
+                                                          undef,
+                                                          param('Start'),
+                                                          param('End'),
+                                                          param('dWidth'),
+                                                          param('dHeight'),
+                                                          ( param('dNoLegend') eq 'On' ) ? 1 : undef),
+                                          -align=>'center', -border=>0})));
+                        } elsif ( param("${item}_dname") =~ /^t/ ) {
+                            my $titem = param("${item}_dname");
+                            $titem =~ s/^t//;
+                            my @list = ();
+                            if ( param("${item}_type") eq 'List' ) {
+                                @list = param("${item}_list");
+                            } elsif ( param("${item}_type") eq 'Regex' ) {
+                                &TMPLFind($TemplatesById{$titem}{'Filter'},
+                                          $TemplatesById{$titem}{'Display'});
+                                my $rx = param("${item}_regex");
+                                foreach ( keys(%TMPL) ) {
+                                    push @list, $_
+                                        if ( $TMPL{$_} =~ /$rx/ );
+                                }
+                            } elsif ( param("${item}_type") eq 'All' ) {
+                                &TMPLFind($TemplatesById{$titem}{'Filter'},
+                                          $TemplatesById{$titem}{'Display'});
+                                @list = sort { $TMPL{$a} cmp $TMPL{$b} }
+                                    keys(%TMPL);
+                            } else {
+                                print
+                                    td({-align=>'center'},
+                                       em('Error in dashboard definition'));
+                                $col += 1;
+                            }
+                            
+                            while ( scalar(@list) > 0 ) {
+                                print
+                                    td(a({-href=>MakeURL('Mode', 'view',
+                                                         'Template', $titem,
+                                                         'Base', $list[0])},
+                                         img({-src=>&GraphURL(param("${item}_dname"),
+                                                              $list[0],
+                                                              param('Start'),
+                                                              param('End'),
+                                                              param('dWidth'),
+                                                              param('dHeight'),
+                                                              ( param('dNoLegend') eq 'On' ) ? 1 : undef),
+                                              -align=>'center', -border=>0})));
+                                shift @list;
+                                $col += 1;
+                                if ( $col > param('dCols') ) {
+                                    print '</tr><tr>';
+                                    $col = 1;
+                                }
+                            }
+                            $col -= 1;
+                        } else {
+                            print
+                                td({-align=>'center'},
+                                   em('Error in dashboard definition'));
+                        }
+                        $col += 1;
+                        if ( $col > param('dCols') ) {
+                            print '</tr><tr>';
+                            $col = 1;
+                        }
+                    }
+                    print '</tr>';
+                } else {
+                    # Dashboard 'Grouped' layout algorithm
+                    my ( %Rows, @cols );
+                    my $item;
+                    my $titem;
+                    foreach $item ( sort { param($a) <=> param($b) }
+                                    grep(/^[a-z]+_Seq$/, param()) ) {
+                        $item =~ s/_Seq//;
+                        next if ( defined(param("${item}_DELETE")) );
+                        my @list = ();
+                        if ( param("${item}_dname") =~ /^t/ ) {
+                            $titem = param("${item}_dname");
+                            $titem =~ s/^t//;
+                            &TMPLFind($TemplatesById{$titem}{'Filter'},
+                                      $TemplatesById{$titem}{'Display'});
+                            if ( param("${item}_type") eq 'List' ) {
+                                @list = param("${item}_list");
+                            } elsif ( param("${item}_type") eq 'Regex' ) {
+                                my $rx = param("${item}_regex");
+                                foreach ( keys(%TMPL) ) {
+                                    push @list, $_
+                                        if ( $TMPL{$_} =~ /$rx/ );
+                                }
+                            } elsif ( param("${item}_type") eq 'All' ) {
+                                @list = keys(%TMPL);
+                            } else {
+                                &Error('Error in dashboard definition');
+                            }
+                        } else {
+                            &Error('Error in dashboard definition');
+                            next;
+                        }
+
+                        push @cols, $titem;
+
+                        foreach ( @list ) {
+                            my $nex = param("${item}_row");
+                            my $row;
+                            if ( $nex eq '' ) {
+                                $row = $_;
+                            } else {
+                                # Why ' - ' ?  Is it okay?
+                                $row = join(' - ', ($TMPL{$_} =~ /$nex/));
+                            }
+                            $Rows{$row}[scalar(@cols)-1] = $_;
+                        }
+                    }
+
+                    my $row;
+                    foreach $row ( sort(keys(%Rows)) ) {
+                        print '<tr>';
+                        my $col = 0;
+                        while ( $col < scalar(@cols) ) {
+                            print '<td>';
+                            if ( defined($Rows{$row}[$col]) ) {
+                                print
+                                    td(a({-href=>MakeURL('Mode', 'view',
+                                                         'Template',
+                                                         $cols[$col],
+                                                         'Base',
+                                                         $Rows{$row}[$col])},
+                                         img({-src=>&GraphURL('t'. $cols[$col],
+                                                             $Rows{$row}[$col],
+                                                              param('Start'),
+                                                              param('End'),
+                                                              param('dWidth'),
+                                                              param('dHeight'),
+                                                              ( param('dNoLegend') eq 'On' ) ? 1 : undef),
+                                              -align=>'center', -border=>0})));
+                            } else {
+                                print td('N/A');
+                            }
+                            $col += 1;
+                        }
+                        print '</tr>';
+                    }
+                }
+                print
+                    end_table;
+            }
         } else {
+            #
+            # Graph/template display page
+            #
             print
                 header;
             my $id;
@@ -366,10 +656,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             while ( $view < scalar(@dv_def) ) {
                 if ( defined(param('View')) ) {
                     if ( $view == param('View') ) {
-                        $view += 1;
-                        next;
-                    }
-                    if ( defined(param('Graph')) ) {
+                        print
+                            ' [' . $dv_name[$view] . '] ';
+                    } elsif ( defined(param('Graph')) ) {
                         print
                             a({-href=>&MakeURL('Mode', 'view',
                                                'Graph', param('Graph'),
@@ -457,8 +746,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         my @graph = ( ( defined(param('Graph')) ) ? param('Graph')
                       : param('Template'),
                       ( defined(param('Base')) ) ? param('Base') : undef,
-                      param('Start'), param('End') );
-        &Graph_Load($graph[0]);
+                      ( defined(param('Start')) ) ? param('Start') : undef,
+                      ( defined(param('End')) ) ? param('End') : undef,
+                      ( defined(param('Width')) ) ? param('Width') : undef,
+                      ( defined(param('Height')) ) ? param('Height') : undef,
+                      ( defined(param('NoLegend')) ) ? param('NoLegend') : undef);
+
+        &Definition_Load($graph[0]);
         unlink "${tmp_dir}/${graph[0]}" if ( $graph[0] =~ /^\d+\.\d+$/ );
         # The following were just lost
         param(-name=>'Graph', -value=>$graph[0]) unless ( $graph[0] =~ /^t/ );
@@ -466,6 +760,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         param(-name=>'Base', -value=>$graph[1]) if ( defined($graph[1]) );
         param(-name=>'Start', -value=>$graph[2]);
         param(-name=>'End', -value=>$graph[3]);
+        param(-name=>'gWidth', -value=>$graph[4]) if ( defined($graph[4]) );
+        param(-name=>'gHeight', -value=>$graph[5]) if ( defined($graph[5]) );
+        param(-name=>'gNoLegend', -value=>1) if ( defined($graph[6]) );
         &DSLoad;
         if ( $graph[0] =~ /^t/ ) {
             my %tDB;
@@ -484,6 +781,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     param("${ds}_File", $tDB{param("${ds}_File")});
                 }
             }
+
+            &Cache_Load;
+            &TMPLFind(param('tRegex'), param('tNiceRegex'));
+
+            param(-name=>'gTitle', -value=>param('gTitle')
+                  .': '. $TMPL{param('Base')});
         }
         print header('image/' . lc(param('gFormat')));
         &DRAW(1);
@@ -494,10 +797,139 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             h1('Invalid Request.'),
             end_html;
     }
+} elsif ( defined(param('Type')) && param('Type') eq 'DB' ) {
+    #
+    # DashBoard editing pages
+    #
+    &Indexes_Load;
+    &Cache_Load;
+    print
+        header,
+        start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+        h1({-align=>'center'}, a({-href=>&MakeURL},
+                                 'Draw Round Robin Archives on the Web')),
+        hr;
+
+    # It's all a big form..
+    print
+        start_form(-method=>'POST'),
+        '<input type=hidden name=Type value=DB>';
+
+    # Validate graph name here so that we can stay in editing mode..
+    if ( param('USERSAID') eq 'Save Dashboard' ) {
+        if ( param('dTitle') !~ /^(\S| )+$/ ) {
+            &Error('Invalid Dashboard Name: ' . param('dTitle'));
+            Delete('USERSAID');
+        } elsif ( !defined(param('dGrouped')) && param('dCols') < 1 ) {
+            &Error('Invalid Number of Columns: ' . param('dCols'));
+            Delete('USERSAID');
+        }
+    }
+
+    # Avoids having to check whether it's defined below..
+    param('USERSAID', 'New') unless ( defined(param('USERSAID')) );
+
+    # New editing session based on an existing graph?
+    if ( param('USERSAID') eq 'Edit' ) {
+        my ( $user, $board ) = ( param('USERSAID'), param('Dashboard') );
+        &Definition_Load('d' . $board);
+        param('USERSAID', $user);
+        param('Dashboard', $board);
+    }
+
+    # Deleting a saved definition
+    if ( param('USERSAID') eq 'Delete' ) {
+        if ( defined(param('Dashboard'))
+             && param('Dashboard') =~ /^\d+\.\d+$/ ) {
+            unlink "${saved_dir}/d" . param('Dashboard');
+            print
+                h1('Board Deleted!');
+        } else {
+            &Error('Deletion failed.');
+        }
+    } elsif ( param('USERSAID') eq 'Save Dashboard'
+              || param('USERSAID') eq 'Clone Dashboard' ) {
+        # Saving/Cloning a definition
+        my $dname = time . '.' . $$;
+        $dname = param('Dashboard')
+            if ( defined(param('Dashboard'))
+                 && param('USERSAID') eq 'Save Dashboard' );
+        Definition_Save('d' . $dname);
+        if (Indexes_Save('d', $dname, param('dTitle'))) {
+            print
+                h1('Dashboard Saved!'),
+                p('The graph you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
+                  a({-href=>MakeURL('Mode', 'view', 'Dashboard', $dname)},
+                    MakeURL('Mode', 'view', 'Dashboard', $dname))),
+                p(a({-href=>MakeURL('Browse', 'AllDashboards')},
+                    'Click here to return to the main page'),
+                  '.');
+        }
+    } else {
+        # Finally, edition pages
+        print p({-class=>'help'},
+                table({-width=>'70%', -align=>'center'},
+                      'A dashboard is a collection of graph previews.  Defining a dashboard is a simple matter of selecting which graphs and templates will appear on it.  There are two basic types of boards:',
+                      ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates'),
+                         li(b('Grouped'), ': This special type may only be used with templates.  The number of columns is determined by the number of items defined by the configuration (below).  Rows are made up by the targets for which the templates are previewed.'))))
+            unless ( scalar(grep(/_Seq/, param())) > 0 );
+        
+        print
+            '<input type=hidden name=Dashboard value='
+            . param('Dashboard') . " />\n"
+            if ( defined(param('Dashboard')) );
+
+        if ( param('USERSAID') eq 'Switch' ) {
+            if ( defined(param('dGrouped')) ) {
+                Delete('dGrouped');
+            } else {
+                param(-name=>'dGrouped', -value=>'Yes');
+            }
+        }
+        print '<input type=hidden name=dGrouped value=Yes>'
+            if ( defined(param('dGrouped')) );
+
+        &BoardOptions;
+        
+        print
+            p({-class=>'help'},
+              table({-width=>'70%', -align=>'center'},
+                    'The following table allows configuring the previews that will appear on the dashboard.  Each line configures a graph or template preview.  For templates, there are several display styles:',
+                    ul(li(b('List'), ': The list of targets is manually configured/selected.'),
+                       li(b('Regex'), ': The list of targets is defined by a (perl) regular expression'),
+                       li(b('All'), ': Display all available targets')),
+                    'For "grouped" dashboards, the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes $1 to be defined which will be used as row name.'))
+            unless ( scalar(grep(/_Seq/, param())) > 0
+                     && param('USERSAID') ne 'Switch' );
+
+        print
+            p({-align=>'center'},
+              submit(-name=>'USERSAID', -value=>'Save Dashboard'),
+              ( defined(param('Dashboard')) ) ?
+              submit(-name=>'USERSAID', -value=>'Clone Dashboard') :""),
+              p({-align=>'center'}, submit(-name=>'USERSAID',
+                                           -value=>'Update'));
+        
+        &BoardConfig;
+
+        print
+            end_form,
+            $drrawhome;
+        
+        if ( $DEBUG ) {
+            print
+                hr,
+                &Dump;
+        }
+
+        print
+            end_html;
+    }
 } else {
     #
     # Editing pages
     #
+    # XXX -- The Type should really be set and checked here...
     print
         header,
         start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
@@ -528,14 +960,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( param('USERSAID') eq 'Edit' ) {
         my ( $user, $graph ) = ( param('USERSAID'), param('Graph') );
         my $template = param('Template');
-        &Graph_Load('g' . $graph) if ( defined($graph) );
-        &Graph_Load('t' . $template) if ( defined($template) );
+        &Definition_Load('g' . $graph) if ( defined($graph) );
+        &Definition_Load('t' . $template) if ( defined($template) );
         param('USERSAID', $user);
         param('Graph', $graph) if ( defined($graph) );
         param('Template', $template) if ( defined($template) );
     }
 
-    # Deleting a saved graph
+    # Deleting a saved definition
     if ( param('USERSAID') eq 'Delete' ) {
         if ( defined(param('Graph')) && param('Graph') =~ /^\d+\.\d+$/ ) {
             unlink "${saved_dir}/g" . param('Graph');
@@ -557,7 +989,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( defined(param('Graph'))
                  && param('USERSAID') eq 'Save Graph' );
         &DSLoad;
-        Graph_Save('g' . $gname);
+        Definition_Save('g' . $gname);
         if (Indexes_Save('g', $gname, param('gTitle'))) {
             print
                 h1('Graph Saved!'),
@@ -575,7 +1007,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         $tname = param('Template')
             if ( defined(param('Template'))
                  && param('USERSAID') eq 'Save Template' );
-        Graph_Save('t' . $tname);
+        Definition_Save('t' . $tname);
         if (Indexes_Save('t', $tname, param('tName'), param('tRegex'),
                          param('tNiceRegex'))) {
             print
@@ -605,7 +1037,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             param('Code', 'Show') if ( !defined(param('Code')) );
             if ( param('USERSAID') ne 'Add to data sources' ) {
                 my $gname = time . "." . $$;
-                Graph_Save($gname);
+                Definition_Save($gname);
                 &DRAW(0);
                 print
                     p({-align=>'center'},
@@ -790,6 +1222,8 @@ sub Indexes_Load
             } elsif ( /^tdr(\d+\.\d+):(.+)$/ ) {
                 $TemplatesById{$1}{'Display'} = $2
                     if ( -f "${saved_dir}/t${1}" );
+            } elsif ( /^d(\d+\.\d+):(.+)$/ ) {
+                $BoardsById{$1} = $2 if ( -f "${saved_dir}/d${1}" );
             } else {
                 &Error("Bad index entry: $_\n");
             }
@@ -834,6 +1268,10 @@ sub Indexes_Save
         print INDEX 'tfr' . $idx . ':' . $TemplatesById{$idx}{'Filter'} . "\n";
         print INDEX 'tdr' . $idx . ':' . $TemplatesById{$idx}{'Display'} ."\n";
     }
+    $BoardsById{$idx} = $name if ( $type eq 'd' );
+    foreach $idx ( keys(%BoardsById) ) {
+        print INDEX 'd' . $idx . ':' . $BoardsById{$idx} . "\n";
+    }
     close INDEX;
 
     unlink "${saved_dir}/LCK.index";
@@ -842,51 +1280,51 @@ sub Indexes_Save
 
 # Loading and Saving a Graph (or Template) definition
 
-sub Graph_Load
+sub Definition_Load
 {
-    croak 'Graph_Load(file)' if ( scalar(@_) != 1);
-    my ( $graph ) = ( @_ );
+    croak 'Definition_Load(file)' if ( scalar(@_) != 1);
+    my ( $file ) = ( @_ );
 
-    die "Invalid Request: $graph\n" unless ( $graph =~ /^(g|t)*\d+\.\d+$/ );
+    die "Invalid Request: $file\n" unless ( $file =~ /^(g|t|d)*\d+\.\d+$/ );
 
-    if ( $graph =~ /^(g|t)/ ) {
-        $graph = $saved_dir . '/' . $graph;
+    if ( $file =~ /^(g|t|d)/ ) {
+        $file = $saved_dir . '/' . $file;
     } else {
-        $graph = $tmp_dir . '/' . $graph;
+        $file = $tmp_dir . '/' . $file;
     }
 
-    open(GRAPH, "< ${graph}")
-        or die "Could not open graph file \"$graph\": $!\n";;
-    restore_parameters(\*GRAPH);
-    close GRAPH;
+    open(FILE, "< ${file}")
+        or die "Could not open definition file \"$file\": $!\n";;
+    restore_parameters(\*FILE);
+    close FILE;
 
     my @plist = param();
     while ( scalar(@plist) > 0) {
         Delete($plist[0]) if ( $plist[0] ne 'DS'
                                && $plist[0] !~ /^[a-z]+_/
-                               && $plist[0] !~ /^(g|t)/ );
+                               && $plist[0] !~ /^(g|t|d)/ ); # XXX Too vague..
         shift @plist;
     }
 
     param('Code', 'Hide');
 }
 
-sub Graph_Save
+sub Definition_Save
 {
-    croak 'Graph_Save(file)' if ( scalar(@_) != 1);
-    my ( $graph ) = ( @_ );
+    croak 'Definition_Save(file)' if ( scalar(@_) != 1);
+    my ( $file ) = ( @_ );
 
-    if ( $graph =~ /^(g|t)/ ) {
-        $graph = $saved_dir . '/' . $graph;
+    if ( $file =~ /^(g|t|d)/ ) {
+        $file = $saved_dir . '/' . $file;
     } else {
-        $graph = $tmp_dir . '/' . $graph;
+        $file = $tmp_dir . '/' . $file;
     }
 
-    if ( open(GRAPH, "> ${graph}") ) {
-        save_parameters(\*GRAPH);
-        close GRAPH;
+    if ( open(FILE, "> ${file}") ) {
+        save_parameters(\*FILE);
+        close FILE;
     } else {
-        &Error("Could not save Graph: $!");
+        &Error("Could not save definition: $!");
     }
 }
 
@@ -1238,6 +1676,7 @@ sub DRAW
     push @Options, '--logarithmic' if ( defined(param('gLog')) );
     push @Options, '--interlaced';
     push @Options, '--overlay=' . $overlay;
+    push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
 
     if ( $img ) {
         RRDs::graph('-', @Options, @DEF, @CDEF, @ELEM);
@@ -1254,9 +1693,9 @@ sub DRAW
 # GraphURL: Return a graph URL
 sub GraphURL
 {
-    croak 'GraphURL(name, base, [start [, end]])'
-        if ( scalar(@_) < 2 || scalar(@_) > 4 );
-    my ( $name, $base, $start, $end ) = ( @_ );
+    croak 'GraphURL(name, base, [start [, end, [width, height, nolegend]]])'
+        if ( scalar(@_) < 2 || scalar(@_) > 7 );
+    my ( $name, $base, $start, $end, $width, $height, $nolegend ) = ( @_ );
 
     my $query = new CGI;
 
@@ -1270,6 +1709,9 @@ sub GraphURL
     }
     $query->param('Start', $start) if ( defined($start) );
     $query->param('End', $end) if ( defined($end) );
+    $query->param('Width', $width) if ( defined($width) );
+    $query->param('Height', $height) if ( defined($height) );
+    $query->param('NoLegend', 1) if ( defined($nolegend) );
 
     return $query->self_url();
 }
@@ -1377,6 +1819,157 @@ sub TMPLConfig
 
         }
     }
+}
+
+sub BoardOptions
+{
+    print
+        table({-border=>1,-align=>'center'},
+              caption(em(b('Dashboard Options'))),
+              '<COLGROUP width="50%" align=right>',
+              '<COLGROUP width="50%" align=center>',
+              Tr(th({-align=>'center'}, 'Options'),
+                 th({-align=>'center'}, 'Values')),
+              Tr(td('Dashboard Title'),
+                 td(textfield(-name=>'dTitle', -size=>20,
+                              -default=>param('dTitle')))),
+              Tr(td('Type'),
+                 ( !defined(param('dGrouped')) ) ?
+                 td(b('Standard'), submit(-name=>'USERSAID', -value=>'Switch'))
+                 : td(b('Grouped'),
+                      submit(-name=>'USERSAID', -value=>'Switch'))),
+              ( defined(param('dGrouped')) ) ? ''
+              : Tr(td('Columns'),
+                   td(textfield(-name=>'dCols', -size=>20,
+                                -default=>(param('dCols') ? param('dCols')
+                                           : 2)))),
+              Tr(td('Preview Width'),
+                 td(textfield(-name=>'dWidth', -size=>20,
+                              -default=>(param('dWidth') ? param('dWidth')
+                                         : 300)))),
+              Tr(td('Preview Height'),
+                 td(textfield(-name=>'dHeight', -size=>20,
+                              -default=>(param('dHeight') ? param('dHeight')
+                                         : 100)))),
+              Tr(td('Suppress Legends'),
+                 td(radio_group(-name=>'dNoLegend',
+                                -values=>['On', 'Off'],
+                                -default=>param('dNoLegend')))),
+              Tr(td('Default View'),
+                 td(popup_menu(-name=>'dView',
+                               -values=>[@dv_name]))));
+}
+
+sub BoardConfig
+{
+    my $item;
+
+    # First add 10 more rows
+    my $seq = 1;
+    $item = 'a';
+    while ( $seq++ < 10 ) {
+        while ( defined(param("${item}_Seq")) ) {
+            if ( $item =~ /(z+)$/ ) {
+                my $zzz = $1;
+                $zzz =~ s/z/a/g;
+                substr($item, length($item)-length($zzz)) = $zzz;
+                if ( length($zzz) < length($item) ) {
+                    my $chr = substr($item, length($item)-length($zzz)-1, 1);
+                    substr($item, length($item)-length($zzz)-1, 1) = chr(ord($chr) + 1);
+                } else {
+                    $item .= 'a';
+                }
+            } else {
+                my $chr = substr($item, length($item)-1, 1);
+                substr($item, length($item)-1) = chr(ord($chr) + 1);
+            }
+        }
+        param("${item}_DELETE", 'Y');
+        param("${item}_Seq", 99999);
+        param("${item}_new", 1);
+    }
+
+    # Second, get the labels ready
+    my %pretty;
+    if ( !defined(param('dGrouped')) ) {
+        foreach ( keys(%GraphsById) ) {
+            $pretty{'g' . $_} = $GraphsById{$_} .' (Graph)';
+        }
+    }
+    foreach ( keys(%TemplatesById) ) {
+        $pretty{'t' . $_} = $TemplatesById{$_}{'Name'} . ' (Template)';
+    }
+
+    print
+        start_table({-border=>1, -align=>'center'}),
+        caption(b(em('Dashboard Configuration'))),
+        Tr(th(['DEL ?', 'Seq', 'Graph / Template', 'Template Style',
+               'Template Base', 'Row Name']));
+
+    $seq = 1;
+    foreach $item ( sort { param($a) <=> param($b) }
+                    grep(/^[a-z]+_Seq$/, param()) ) {
+        $item =~ s/_Seq//;
+        next if ( defined(param("${item}_DELETE"))
+                  && !defined(param("${item}_new")) );
+        next if ( defined(param('dGrouped'))
+                  && defined(param("${item}_dname"))
+                  && param("${item}_dname") !~ /^t/ );
+        param("${item}_Seq", $seq); $seq += 1; # Automatic resequencing
+        print
+            '<tr>',
+            td({-align=>'center'},
+               checkbox(-name=>"${item}_DELETE", -label=>'', -value=>'Y')),
+            td({-align=>'center'},
+               textfield(-name=>"${item}_Seq", -class=>'small',
+                         -default=>param("${item}_Seq"),
+                         -size=>3)),
+            td(popup_menu(-name=>"${item}_dname", -class=>'small',
+                          -values=>[sort { $pretty{$a} cmp $pretty{$b} }
+                                    (keys(%pretty))],
+                          -labels=>\%pretty,
+                          -default=>param("${item}_dname"))),
+            td(popup_menu(-name=>"${item}_type", -class=>'small',
+                          -values=>['List', 'Regex', 'All']));
+        if ( ( defined(param("${item}_dname"))
+               && param("${item}_dname") =~ /^g/ ) 
+             || ( defined(param("${item}_type")) 
+                  && param("${item}_type") eq 'All' ) ) {		
+            print td('N/A');
+        } elsif ( defined(param("${item}_type"))
+             && param("${item}_type") eq 'List' ) {
+            my $tmpl = param("${item}_dname");
+            $tmpl =~ s/^t//;
+            &TMPLFind($TemplatesById{$tmpl}{'Filter'},
+                      $TemplatesById{$tmpl}{'Display'});
+            print
+                td({-align=>'center'},
+                   scrolling_list(-name=>"${item}_list", -class=>'small',
+                                  -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
+                                            keys(%TMPL)],
+                                  -labels=>\%TMPL,
+                                  -size=>5,
+                                  -multiple=>'true'));
+        } else {
+            print
+                td({-align=>'center'},
+                   textfield(-name=>"${item}_regex", -class=>'small',
+                             -default=>param("${item}_regex")));
+        }
+        if ( defined(param('dGrouped')) ) {
+            print
+                td({-align=>'center'},
+                   textfield(-name=>"${item}_row", -class=>'small',
+                             -default=>param("${item}_row")));
+        } else {
+            print td('N/A');
+        }
+    }
+
+    print
+        end_table,
+        p({-align=>'center'}, submit(-name=>'USERSAID',
+                                     -value=>'Update'));
 }
 
 #
