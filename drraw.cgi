@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.65 2003-07-20 18:47:57 kalt Exp $
+# $Id: drraw.cgi,v 1.66 2003-07-22 00:10:50 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -282,7 +282,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
         print
-            a({-href=>MakeURL('Browse','')},
+            a({-href=>MakeURL('Browse', '')},
               img({-src=>$icon_open, -border=>0}),
               ' All Graphs (' . scalar(keys(%GraphsById)) . ')'),
             '<blockquote>';
@@ -374,7 +374,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
         print
-            a({-href=>MakeURL('Browse','')},
+            a({-href=>MakeURL('Browse', '')},
               img({-src=>$icon_open, -border=>0}),
               ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'),
             '<blockquote>',
@@ -603,20 +603,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         print
                             ' [' . $dv_name[$view] . '] ';
                     } else {
-                        if ( defined($base) ) {
-                            print
-                                a({-href=>&MakeURL('Mode', 'view',
-                                                   'Dashboard', $board,
-                                                   'Base', $base,
-                                                   'View', $view)},
-                                  ' [' . $dv_name[$view] . '] ');
-                        } else {
-                            print
-                                a({-href=>&MakeURL('Mode', 'view',
-                                                   'Dashboard', $board,
-                                                   'View', $view)},
-                                  ' [' . $dv_name[$view] . '] ');
-                        }
+                        print
+                            a({-href=>&MakeURL('Mode', 'view',
+                                               'Dashboard', $board,
+                                               'Base', $base,
+                                               'View', $view)},
+                              ' [' . $dv_name[$view] . '] ');
                     }
                     $view += 1;
                 }
@@ -2801,7 +2793,11 @@ sub MakeURL
     my $query = new CGI;
     $query->delete_all;
     while ( scalar(@_) > 0 ) {
-        $query->param(shift @_, shift @_);
+        if ( defined($_[1]) ) {
+            $query->param(shift @_, shift @_);
+        } else {
+            shift @_; shift @_;
+        }
     }
     return $query->self_url();
 }
