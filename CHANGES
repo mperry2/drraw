@@ -1,4 +1,11 @@
-$Id: CHANGES,v 1.16.2.2 2004-09-14 00:46:55 kalt Exp $
+$Id: CHANGES,v 1.16.2.3 2004-11-12 01:22:19 kalt Exp $
+
+Changes since 2.0.2 [2004/09/13]:
+
+- Win32's inability to rename opened files broke caching (reported by Patrick
+  Varney).
+- The cache was unlikely to ever be thoroughly purged, fixed logic.
+- Fixed relaying of cached images for portability (reported by Patrick Varney).
 
 Changes since 2.0.1 [2004/08/19]:
 
