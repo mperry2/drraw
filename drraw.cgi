@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.5 2002-11-20 00:44:02 kalt Exp $
+# $Id: drraw.cgi,v 1.6 2002-11-20 00:56:49 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -391,6 +391,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 }
                 $view += 1;
             }
+
             if ( defined(param('View')) ) {
                 print '</p>';
 
@@ -398,23 +399,25 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     param('Start', $dv_def[param('View')]);
                     param('End', 'now');
                 }
+            }
 
-                print
-                    p({-align=>'center'},
-                      start_form({-align=>'center'}),
-                      '<input type=hidden name=View value=-1 />',
-                      ( defined(param('Graph')) ) ?
-                      '<input type=hidden name=Graph value='
-                      . param('Graph') . ' />'
-                      : '<input type=hidden name=Template value='
-                      . param('Template') . ' />'
-                      . '<input type=hidden name=Base value='
-                      . param('Base') . ' />',
-                      'Start: ', textfield(-name=>'Start'),
-                      'End: ', textfield(-name=>'End'),
-                      submit(-name=>'Mode', -value=>'view'),
-                      end_form);
-                    
+            print
+                p({-align=>'center'},
+                  start_form({-align=>'center'}),
+                  '<input type=hidden name=View value=-1 />',
+                  ( defined(param('Graph')) ) ?
+                  '<input type=hidden name=Graph value='
+                  . param('Graph') . ' />'
+                  : '<input type=hidden name=Template value='
+                  . param('Template') . ' />'
+                  . '<input type=hidden name=Base value='
+                  . param('Base') . ' />',
+                  'Start: ', textfield(-name=>'Start'),
+                  'End: ', textfield(-name=>'End'),
+                  submit(-name=>'Mode', -value=>'view'),
+                  end_form);
+
+            if ( defined(param('View')) ) {
                 print
                     '<p align=center>',
                     img({src=>&GraphURL($id,
