@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.83 2003-09-16 01:02:26 kalt Exp $
+# $Id: drraw.cgi,v 1.84 2003-09-16 01:05:15 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1950,7 +1950,6 @@ sub DSLoad
             $fre =~ s!/+!/!g;
             param(-name=>"${ds}_File", -value=>$fre);
             $DS{$ds} = param("${ds}_File");
-            param(-name=>"${ds}_Type", -value=>'-Nothing-');
         } elsif ( param("${ds}_File") ne '' ) {
             if ( param("${ds}_File") =~ /^(.+)\/\/(.+).(rrd|evt)$/ ) {
                 $DS{$ds} = $datadirs{$1} . " " . $2;
@@ -3073,7 +3072,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.83 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.84 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
