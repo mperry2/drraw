@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.27 2003-02-14 02:52:44 kalt Exp $
+# $Id: drraw.cgi,v 1.28 2003-02-17 18:03:07 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1278,7 +1278,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         &EVTAdd if ( param('USERSAID') eq 'Add to data sources' );
         if ( scalar(keys(%DS)) > 0 ) {
             param('Code', 'Show') if ( !defined(param('Code')) );
-            if ( param('USERSAID') ne 'Add to data sources' ) {
+            if ( param('USERSAID') !~ /^Add .*to data sources$/ ) {
                 my $gname = time . "." . $$;
                 Definition_Save($gname);
                 &DRAW(0);
