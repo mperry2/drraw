@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.190 2004-11-10 01:32:36 kalt Exp $
+# $Id: drraw.cgi,v 1.191 2004-11-10 01:35:15 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -226,7 +226,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.190 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.191 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3461,7 +3461,7 @@ sub DRAW
             &Error(RRDs::error);
         } else {
             if ( $mode == 2 ) {
-                print STDERR 'Failed to produce graph: ' . RRDs::error . "\n";
+                warn 'Failed to produce graph: ' . RRDs::error . "\n";
             }
             unlink $out # Wipe out whatever may have been created on disk
                 unless ( $out eq '-' );
@@ -3473,7 +3473,7 @@ sub DRAW
         if ( $out =~ /-$/ ) {
             # New cache file, let's rename it so that others can use it.
             if ( !rename($out, $out . ( time + $ttl )) ) {
-                print STDERR 'Failed to rename temporary cache file "'.
+                warn 'Failed to rename temporary cache file "'.
                     $out .'": '. "$!\n";
             }
             $out = time + $ttl;
@@ -3493,7 +3493,7 @@ sub DRAW
                          -expires=>&time2str($out), -last_modified=>$lm);
         }
         if ( !close(IMG) ) {
-            print STDERR "Problems while sending cached file: $!\n";
+            warn "Problems while sending cached file: $!\n";
         }
 
         if ( ( ! -e "${tmp_dir}/purged"
