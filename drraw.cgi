@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.168 2004-08-17 00:45:01 kalt Exp $
+# $Id: drraw.cgi,v 1.169 2004-08-17 00:52:52 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2910,7 +2910,8 @@ sub DSConfig
                 Tr({-class=>'small'},
                    td({-align=>'center'},
                       checkbox(-name=>"${ds}_DELETE",
-                               -label=>'', -value=>'Y')),
+                               -label=>'', -value=>'Y',
+                               -onclick=>"DisableToggle(\"${ds}\")")),
                    td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
                                                -class=>'small',
                                                -default=>param("${ds}_Seq"),
@@ -4254,7 +4255,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.168 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.169 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
