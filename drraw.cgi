@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.121 2004-02-19 02:19:58 kalt Exp $
+# $Id: drraw.cgi,v 1.122 2004-02-19 02:38:18 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -287,9 +287,13 @@ if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
     $use_rcs = 0;
 }
 
-if ( defined($ENV{'REMOTE_USER'}) ) {
-    $level = $guests{$ENV{'REMOTE_USER'}};
-    $level = 2 if ( !defined($level) );
+if ( defined($ENV{'REMOTE_USER'}) || defined(&mygetuser) ) {
+    my $user;
+    $user = &mygetuser if ( defined(&mygetuser) );
+    $user = $ENV{'REMOTE_USER'} if ( !defined($user)
+                                     && defined($ENV{'REMOTE_USER'}) );
+    $level = $guests{$user} if ( defined($user) );
+    $level = 2 if ( !defined($user) || !defined($level) );
 }
 
 $SIG{'ALRM'} = sub { croak "Ran out of time, aborting!  (Consider raising \$maxtime [$maxtime])"; };
@@ -3412,7 +3416,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.121 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.122 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
