@@ -1,4 +1,11 @@
-$Id: CHANGES,v 1.14 2004-04-16 02:12:01 kalt Exp $
+$Id: CHANGES,v 1.15 2004-04-28 01:05:15 kalt Exp $
+
+Changes since 2.0b2 [2004/04/15]:
+
+- ':' characters in all labels are now escaped prior to calling RRDs::graph().
+- Fixed ':' characters escaping for events prior to calling RRDs::graph().
+- BR setting was ignored for events (courtesy of Jesper Dangaard Brouer).
+- Fixed labeled event filtering.
 
 Changes since 2.0b1 [2004/04/09]:
 
