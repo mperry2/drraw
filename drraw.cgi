@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.40 2003-03-08 22:04:26 kalt Exp $
+# $Id: drraw.cgi,v 1.41 2003-03-11 02:41:40 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -171,7 +171,7 @@ my %colorsidx = ();
 
 # Additions require changes to &DRAW()
 my @graphtypes = ( 'LINE1', 'LINE2', 'LINE3', 'AREA', 'STACK',
-                   'GPRINT', 'COMMENT', 'HRULE', 'VRULE' );
+                   'GPRINT', 'COMMENT', 'HRULE', 'VRULE', '-Nothing-' );
 
 my %goptions = ( 'gTitle'   => '--title',
                  'gVLabel'  => '--vertical-label',
@@ -900,6 +900,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         param(-name=>'gHeight', -value=>$graph[5]) if ( defined($graph[5]) );
         param(-name=>'gNoLegend', -value=>1) if ( defined($graph[6]) );
         &DSLoad;
+        &Cache_Load;
+        &Sort_Colors_Init;
         if ( $graph[0] =~ /^t/ ) {
             my %tDB;
             my ( $ds, @subs );
@@ -910,8 +912,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 } else {
                     die "Bad Template [${ds}]\n"
                         unless ( defined(param("${ds}_Tmpl")));
-                    $tDB{param("${ds}_File")} = param("${ds}_File");
-                    $tDB{param("${ds}_File")} =~ s/\/\/.*$/\/\//;
+                    if ( !defined(param("${ds}_Formula")) ) {
+                        $tDB{param("${ds}_File")} = param("${ds}_File");
+                        $tDB{param("${ds}_File")} =~ s/\/\/.*$/\/\//;
+                    } else {
+                        $tDB{param("${ds}_File")} = '';
+                    }
                     if ( param("${ds}_Tmpl") !~ /\*/ ) {
                         if ( scalar(@subs) == 0 ) {
                             my $dbname = param('Base');
@@ -927,11 +933,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         $base = dirname($graph[1]) if ( $tDB{param("${ds}_File")} =~ /\*\*/ );
                         $tDB{param("${ds}_File")} =~ s/\*+/$base/;
                     }
-                    param("${ds}_File", $tDB{param("${ds}_File")});
+                    param(-name=>"${ds}_File",
+                          -value=>$tDB{param("${ds}_File")});
                 }
             }
 
-            &Cache_Load;
             &TMPLFind(param('tRegex'), param('tNiceRegex'));
 
             param(-name=>'gTitle', -value=>param('gTitle')
@@ -1387,7 +1393,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         table({-width=>'70%', -align=>'center'},
                               'The following table allows configuring graph elements from the data sources you have selected.  Each line allows configuring a single data source and/or CDEF:',
                               ul(li(b('DEL?'), ': Check to remove this line'),
-                                 li(b('RRD File / DS'), ': Display the RRD File and Data Source defined.  For "pure CDEFs", this is blank.'),
+                                 li(b('Data Source'), ': For regular data source, this is the RRD File and Data Source defined;  For "pure CDEFs", this is blank;  For event data sources, this is the Event file;  For data source templates this is XXXX.'),
                                  li(b('RRA'), ': RRA selection for data sources'),
                                  li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the data source'),
                                  li(b('Name'), ': Data Source virtual name'),
@@ -1840,7 +1846,8 @@ sub DBAdd
         return;
     }
 
-    if ( scalar(param('db_FILES')) == 0 ) {
+    my @dbs = param('db_FILES');
+    if ( scalar(@dbs) == 0 ) {
         &Error('You must select at least one DB file to add data source(s) from!');
         return;
     }
@@ -1867,7 +1874,8 @@ sub EVTAdd
 {
     my ( $cf, $file );
 
-    if ( scalar(param('evt_FILES')) == 0 ) {
+    my @evts = param('evt_FILES');
+    if ( scalar(@evts) == 0 ) {
         &Error("You must select at least one event file to add!");
         return;
     }
@@ -1889,10 +1897,20 @@ sub DSLoad
             &Error("Discarded duplicate DS definition: $ds");
             next;
         }
-        next if ( defined(param("${ds}_DELETE")) );
+        if ( defined(param("${ds}_DELETE")) ) {
+            foreach ( grep(/^${ds}_/, param()) ) {
+                Delete($_);
+            }
+            next;
+        }
         # Automatically deduplicate Sequence numbers to be more friendly
         param("${ds}_Seq", $seq++);
-        if ( param("${ds}_File") ne '' ) {
+        if ( defined(param("${ds}_Formula")) ) {
+            my $fre = param("${ds}_File");
+            $fre =~ s!/+!/!g;
+            param(-name=>"${ds}_File", -value=>$fre);
+            $DS{$ds} = param("${ds}_File");
+        } elsif ( param("${ds}_File") ne '' ) {
             if ( param("${ds}_File") =~ /^(.+)\/\/(.+).(rrd|evt)$/ ) {
                 $DS{$ds} = $datadirs{$1} . " " . $2;
             } else {
@@ -1908,6 +1926,7 @@ sub DSLoad
         param("${ds}_Color", 'White')
             if ( param("${ds}_Type") =~ /(PRINT|COMMENT)/ );
     }
+    param(-name=>'DS', -value=>[keys(%DS)]);
 }
 
 # DS Config: Lists chosen DS for the user to configure
@@ -1959,31 +1978,62 @@ sub DSConfig
                                      -value=>'Update')),
         start_table({-border=>1,-width=>'100%'}),
         caption(b(em('Data Source Configuration'))),
-        Tr(th(['DEL' . br . '?',
-               'RRD File' . br . 'DS',
-               'RRA' . br . 'CDEF',
-               'Name' . br . 'Seq',
-               'Type', 'Color', 'Label / Format',
-               'Additional GPRINTs', 'BR']));
+        Tr({-bgcolor=>'silver'}, th(['DEL'. br .'?',
+                                     'Name'. br .'Seq',
+                                     'Data Source',
+                                     'RRA'. br .'CDEF',
+                                     'Type'. br .'Color', 'Label / Format',
+                                     'Additional GPRINTs', 'BR']));
 
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
         Delete("${ds}_DELETE") unless ( $ds eq $new );
-        if ( param("${ds}_File") =~ /\.rrd$/ || param("${ds}_File") eq '' ) {
+        if ( $ds eq $new ) {
             print
-                Tr(td({-align=>'center'},
+                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to add a new CDEF to the graph, or to define a DS based on a perl regular expression.'));
+        }
+        if ( param("${ds}_File") =~ /\.rrd$/ || param("${ds}_File") eq ''
+             || defined(param("${ds}_Formula")) ) {
+            my $rowcount = 1;
+            my $filecell;
+            if ( ( defined(param("${ds}_Formula"))
+                   && ( param("${ds}_File") ne ''
+                        || param("${ds}_Formula") ne '' ) )
+                 || $ds eq $new ) {
+                # CDEF Template
+                $filecell = br .'File&nbsp;RE:'
+                    .textfield(-name=>"${ds}_File", -class=>'small',
+                               -default=>param("${ds}_File"), -size=>40)
+                    .br .'DS:'
+                    .textfield(-name=>"${ds}_DS", -class=>'small',
+                               -default=>param("${ds}_DS"))
+                    .br .'CDEF&nbsp;Formula:'
+                    .textfield(-name=>"${ds}_Formula", -class=>'small',
+                               -default=>param("${ds}_Formula"));
+                $rowcount = 2 unless ( $ds eq $new );
+            } elsif ( param("${ds}_File") eq '' ) {
+                # Pure CDEF
+                $filecell = 'CDEF&nbsp;Definition'. hidden("${ds}_File", '');
+            } else {
+                # Regular DS
+                $filecell = popup_menu(-name=>"${ds}_File", -class=>'small',
+                                       -values=>[sort { &datafnsort($rrd{$a},
+                                                                    $rrd{$b}) }
+                                                 keys(%rrd)],
+                                       -labels=>\%rrd,
+                                       -default=>$DS{$ds})
+                    .br .b(param("${ds}_DS"))
+                    .hidden("${ds}_DS", param("${ds}_DS"));
+            }
+            print
+                Tr(td({-align=>'center', -rowspan=>$rowcount},
                       checkbox(-name=>"${ds}_DELETE",
                                -label=>'', -value=>'Y')),
-                   td((param("${ds}_File") eq '' ) ?
-                      hidden("${ds}_File", '') :
-                      popup_menu(-name=>"${ds}_File", -class=>'small',
-                                 -values=>[sort { &datafnsort($rrd{$a},
-                                                              $rrd{$b}) }
-                                           keys(%rrd)],
-                                 -labels=>\%rrd,
-                                 -default=>$DS{$ds}),
-                      br, b(param("${ds}_DS")),
-                      hidden("${ds}_DS", param("${ds}_DS"))),
+                   td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
+                                               -class=>'small',
+                                               -default=>param("${ds}_Seq"),
+                                               -size=>2)),
+                   td($filecell),
                    td(( $DS{$ds} ne '' ) ?
                       popup_menu(-name=>"${ds}_RRA", -class=>'small',
                                  -values=>[@rranames],
@@ -1992,14 +2042,10 @@ sub DSConfig
                       textfield(-name=>"${ds}_CDEF", -class=>'small',
                                 -default=>param("${ds}_CDEF"),
                                 -size=>11)),
-                   td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
-                                               -class=>'small',
-                                               -default=>param("${ds}_Seq"),
-                                               -size=>2)),
-                   td(popup_menu(-name=>"${ds}_Type", -class=>'small',
-                                 -values=>[@graphtypes],
-                                 -default=>param("${ds}_Type"))),
                    td({-bgcolor=>$colors{param("${ds}_Color")}},
+                      popup_menu(-name=>"${ds}_Type", -class=>'small',
+                                 -values=>[@graphtypes],
+                                 -default=>param("${ds}_Type")),
                       popup_menu(-name=>"${ds}_Color", -class=>'small',
                                  -values=>[sort Sort_Colors keys(%colors)],
                                  -default=>param("${ds}_Color"))),
@@ -2012,30 +2058,52 @@ sub DSConfig
                                      -defaults=>param("${ds}_XTRAS"))),
                    td({-align=>'center'},
                       checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y')));
+            print
+                Tr(td({-align=>'center'}, 'N/A'),
+                   td(checkbox_group(-name=>"${ds}_tColors",
+                                     -values=>[sort Sort_Colors keys(%colors)],
+                                     -defaults=>param("${ds}_tColors"))),
+                   td($rranames{param("${ds}_RRA")}, br,
+                      textfield(-name=>"${ds}_tCDEF", -class=>'small',
+                                -size=>11,
+                                -default=>param("${ds}_tCDEF"))),
+                   td(popup_menu(-name=>"${ds}_tType", -class=>'small',
+                                 -values=>[grep(!/RULE/, @graphtypes)],
+                                 -default=>param("${ds}_tType"))),
+                   td(textfield(-name=>"${ds}_tLabel", -class=>'small',
+                                -size=>15,
+                                -default=>param("${ds}_tLabel"))),
+                   td(checkbox_group(-name=>"${ds}_tXTRAS",
+                                     -values=>[@rranames],
+                                     -labels=>\%rranames,
+                                     -defaults=>param("${ds}_tXTRAS"))),
+                   td({-align=>'center'},
+                      checkbox(-name=>"${ds}_tBR", -label=>'', -value=>'Y')))
+                if ( $rowcount == 2 );
         } elsif ( param("${ds}_File") =~ /\.evt$/ ) {
             print
                 Tr(td({-align=>'center'},
                       checkbox(-name=>"${ds}_DELETE",
                                -label=>'', -value=>'Y')),
+                   td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
+                                               -class=>'small',
+                                               -default=>param("${ds}_Seq"),
+                                               -size=>2)),
                    td(popup_menu(-name=>"${ds}_File", -class=>'small',
                                  -values=>[sort { &datafnsort($evt{$a},
                                                               $evt{$b}) }
                                            keys(%evt)],
                                  -labels=>\%evt,
                                  -default=>$DS{$ds}),
-                      br, 'Event Regex: ',
-                      textfield(-name=>"${ds}_DS", -class=>'small',
-                                -default=>param("${ds}_DS")),
+                      br, 'Event Filter Regex: ',
+                      textfield(-name=>"${ds}_EvtFilter", -class=>'small',
+                                -default=>param("${ds}_EvtFilter")),
                       hidden("${ds}_File", param("${ds}_File"))),
                    td({-align=>'center'}, 'N/A'),
-                   td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
-                                               -class=>'small',
-                                               -default=>param("${ds}_Seq"),
-                                               -size=>2)),
-                   td(popup_menu(-name=>"${ds}_Type", -class=>'small',
-                                 -values=>['VRULE'],
-                                 -default=>param("${ds}_Type"))),
                    td({-bgcolor=>$colors{param("${ds}_Color")}},
+                      popup_menu(-name=>"${ds}_Type", -class=>'small',
+                                 -values=>['VRULE'],
+                                 -default=>param("${ds}_Type")),
                       popup_menu(-name=>"${ds}_Color", -class=>'small',
                                  -values=>[sort Sort_Colors keys(%colors)],
                                  -default=>param("${ds}_Color"))),
@@ -2108,6 +2176,41 @@ sub GOptions
                                            -value=>'Update'));
 }
 
+sub DRAW_Element
+{
+    my ( $ds, $rra, $cdef, $type, $color, $label, $br, @xtras ) = ( @_ );
+
+    return () if ( $type eq '-Nothing-' );
+
+    my @ELEM = ();
+    my $gp = scalar(@xtras) - 1;
+
+    if ( $type eq 'COMMENT' ) {
+        push @ELEM, join(':', $type, $label . (( $gp == -1 ) ? $br : ''));
+    } elsif ( $type =~ /PRINT$/ ) {
+        push @ELEM, join(':', $type, $ds, $rra,
+                         $label . (( $gp == -1 ) ? $br : ''));
+    } elsif ( $type =~ /RULE$/ ) {
+        push @ELEM, join(':', $type, $cdef . $colors{$color},
+                         $label . (( $gp == -1 ) ? $br : ''));
+    } else {
+        push @ELEM, join(':', $type,
+                         (( $cdef eq '' ) ? $ds : uc($ds)) . $colors{$color},
+                         $label . (( $gp == -1 ) ? $br : ''));
+    }
+
+    my $i = 0;
+    while ( $i <= $gp ) {
+        push @ELEM, join(':', 'GPRINT',
+                         (( $cdef eq '' ) ? $ds : uc($ds) ), $xtras[$i],
+                         $rranames{$xtras[$i]}
+                         . "\\: %8.2lf%s" . (( $i == $gp ) ? $br : ''));
+        $i += 1;
+    }
+
+    return @ELEM;
+}
+
 # DRAW: Build "rrdtool graph" arguments, and either call it or display them
 sub DRAW
 {
@@ -2119,51 +2222,67 @@ sub DRAW
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
         if ( param("${ds}_File") !~ /\.evt$/ ) {
-            push @DEF, join(':', 'DEF',
-                            $ds . '=' . param("${ds}_File"),
-                            param("${ds}_DS"), param("${ds}_RRA"))
-                unless ( param("${ds}_File") eq '' );
+            if ( defined(param("${ds}_Formula")) ) {
+                my $file;
+                my $re = param("${ds}_File");
+                my $count = 0;
+                my @colors = param("${ds}_tColors");
+                my $dsdef = '';
+                foreach $file ( sort(@rrdfiles) ) {
+                    if ( $file =~ /$re/ ) {
+                        push @DEF, join(':', 'DEF',
+                                        $ds . $count .'='. $file,
+                                        param("${ds}_DS"), param("${ds}_RRA"));
+                        if ( $dsdef eq '' ) {
+                            $dsdef = $ds . $count;
+                        } else {
+                            $dsdef .= ','. $ds . $count
+                                .','. param("${ds}_Formula");
+                        }
+
+                        push @CDEF, join(':', 'CDEF',
+                                         uc($ds . $count) .'='
+                                         . param("${ds}_tCDEF"))
+                            if ( param("${ds}_tCDEF") ne '' );
+
+                        my $label = param("${ds}_tLabel");
+                        my @subs = ( $file =~ /$re/ );
+                        $label = &ExpandMatches($label, \@subs);
+                        push @ELEM, &DRAW_Element($ds . $count,
+                                                  param("${ds}_RRA"),
+                                                  param("${ds}_tCDEF"),
+                                                  param("${ds}_tType"),
+                                                  ( scalar(@colors) == 0 ) ?
+                                                  param("${ds}_Color") :
+                                          $colors[$count%scalar(@colors)],
+                                                  $label,
+                                                  defined(param("${ds}_tBR")) ?
+                                                  '\n' : '',
+                                                  param("${ds}_tXTRAS"));
+
+                        $count += 1;
+                    }
+                }
+                push @CDEF, join(':', 'CDEF',
+                                 $ds .'='. $dsdef);
+            } else {
+                push @DEF, join(':', 'DEF',
+                                $ds . '=' . param("${ds}_File"),
+                                param("${ds}_DS"), param("${ds}_RRA"))
+                    unless ( param("${ds}_File") eq '' );
+            }
             push @CDEF, join(':', 'CDEF',
                              uc($ds) . '=' . param("${ds}_CDEF"))
                 if ( param("${ds}_CDEF") ne ''
                      && param("${ds}_Type") !~ /RULE$/ );
-            
-            my @xtras = param("${ds}_XTRAS");
-            my $gp = scalar(@xtras) - 1;
-            my $br = ( defined(param("${ds}_BR")) ) ? '\n' : '';
-            
-            if ( param("${ds}_Type") eq 'COMMENT' ) {
-                push @ELEM, join(':', param("${ds}_Type"),
-                                 param("${ds}_Label")
-                                 . (( $gp == -1 ) ? $br : ''));
-            } elsif ( param("${ds}_Type") =~ /PRINT$/ ) {
-                push @ELEM, join(':', param("${ds}_Type"),
-                                 $ds, param("${ds}_RRA"),
-                                 param("${ds}_Label")
-                                 . (( $gp == -1 ) ? $br : ''));
-            } elsif ( param("${ds}_Type") =~ /RULE$/ ) {
-                push @ELEM, join(':', param("${ds}_Type"),
-                                 param("${ds}_CDEF")
-                                 . $colors{param("${ds}_Color")},
-                                 param("${ds}_Label")
-                                 . (( $gp == -1 ) ? $br : ''));
-            } else {
-                push @ELEM, join(':', param("${ds}_Type"),
-                                 (( param("${ds}_CDEF") eq '' ) ? $ds :uc($ds))
-                                 . $colors{param("${ds}_Color")},
-                                 param("${ds}_Label")
-                                 . (( $gp == -1 ) ? $br : ''));
-            }
 
-            my $i = 0;
-            while ( $i <= $gp ) {
-                push @ELEM, join(':', 'GPRINT',
-                                 (( param("${ds}_CDEF") eq '' ) ?$ds:uc($ds) ),
-                                 (param("${ds}_XTRAS"))[$i],
-                                 $rranames{(param("${ds}_XTRAS"))[$i]}
-                                 . "\\: %8.2lf%s" . (( $i == $gp ) ? $br :''));
-                $i += 1;
-            }
+            push @ELEM, &DRAW_Element($ds, param("${ds}_RRA"),
+                                      param("${ds}_CDEF"),
+                                      param("${ds}_Type"),
+                                      param("${ds}_Color"),
+                                      param("${ds}_Label"),
+                                      defined(param("${ds}_BR")) ? '\n' : '',
+                                      param("${ds}_XTRAS"));
         } else {
             open EVENTS, "< " . param("${ds}_File")
                 or &Error("Failed to open ". param("${ds}_File") . ": $!\n");
@@ -2172,7 +2291,7 @@ sub DRAW
                 next if ( /^\#/ );
                 if ( /^(\d+)\s+(.+)$/ ) {
                     my ( $ts, $msg ) = ( $1, $2 );
-                    my $re = param("${ds}_DS");
+                    my $re = param("${ds}_EvtFilter");
                     $msg = '['. localtime($1) .'] '. $msg;
                     $msg =~ s/:/\\:/g;
                     $msg = param("${ds}_Label")
@@ -2317,6 +2436,7 @@ sub TMPLConfig
         # It'd work better with two passes, but this should be enough
         foreach $ds ( sort keys(%DS) ) {
             next if ( param("${ds}_File") eq '' );
+            next if ( defined(param("${ds}_Formula")) );
             my $ex = param('tRegex');
             my $dbname = substr(param("${ds}_File"),
                                 2+index(param("${ds}_File"), '//'));
@@ -2341,9 +2461,14 @@ sub TMPLConfig
         next if ( param("${ds}_File") eq '' );
         next if ( $once{$DS{$ds}} );
         $once{$DS{$ds}} = 1;
-        my $dbname = substr(param("${ds}_File"),
-                            2+index(param("${ds}_File"),'//'));
         my $class = 'small';
+        my $dbname;
+        if ( !defined(param("${ds}_Formula")) ) {
+            $dbname = substr(param("${ds}_File"),
+                             2+index(param("${ds}_File"),'//'));
+        } else {
+            $dbname = param("${ds}_File");
+        }
         if ( scalar(@subs) > 0 ) {
             if ( param("${ds}_Tmpl") eq '' ) {
                 param(-name=>"${ds}_Tmpl",
@@ -2657,7 +2782,7 @@ sub DSNew
     }
     param("${name}_DS", $DSname);
     param("${name}_RRA", $CFname);
-    param("${name}_Seq", scalar(keys(%DS)));
+    param("${name}_Seq", scalar(keys(%DS))+1);
     param("${name}_Label", "$DSname $CFname");
     param("${name}_CDEF", '');
     param("${name}_Type", 'LINE1');
