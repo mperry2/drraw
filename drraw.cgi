@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.57 2003-07-15 01:10:36 kalt Exp $
+# $Id: drraw.cgi,v 1.58 2003-07-15 23:36:18 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -434,6 +434,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         $query->delete_all;
         $query->param('drrawver', "$VERSION");
         $query->param('perlver', "$]");
+        $query->param('cgiver', "$CGI::VERSION");
         $query->param('rrdver', "$RRDs::VERSION");
         $query->param('osname', "$^O");
         $query->param('websvr', $ENV{'SERVER_SOFTWARE'});
