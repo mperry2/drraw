@@ -27,13 +27,14 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.24 2003-02-13 02:43:51 kalt Exp $
+# $Id: drraw.cgi,v 1.25 2003-02-14 02:45:08 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
 
 use strict;
 use Fcntl;
+use File::Basename;
 use File::Find;
 use CGI qw(:standard :html3 *table -no_xhtml);
 use CGI::Carp qw(fatalsToBrowser);
@@ -48,9 +49,7 @@ use CGI::Carp qw(fatalsToBrowser);
 
 # Directories where Round Robin Databases may be found
 # They will be searched recursively for files matching *.rrd (Round Robin
-# Database files) and *.evt (Event files).  That latter are a simple way
-# to add VRULE elements to a graph.  
-# Event files must contain one event per line: <timestamp> <description>
+# Database files) and *.evt (Event files).
 my %rrddirs = ('/here/are/some/files'	=> '[Label1] ',
                '/here/are/other/files'	=> '[Label2] ',
                );
@@ -889,7 +888,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     $tDB{param("${ds}_File")} = param("${ds}_File");
                     $tDB{param("${ds}_File")} =~ s/\/\/.*$/\/\//;
                     $tDB{param("${ds}_File")} .= param("${ds}_Tmpl");
-                    $tDB{param("${ds}_File")} =~ s/\*/$graph[1]/;
+                    my $base = $graph[1];
+                    $base = dirname($graph[1]) if ( $base =~ /\*\*/ );
+                    $tDB{param("${ds}_File")} =~ s/\*+/$base/;
                     param("${ds}_File", $tDB{param("${ds}_File")});
                 }
             }
@@ -1315,7 +1316,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 if ( param('USERSAID') eq 'Make Template' ) {
                     print p({-class=>'help'},
                             table({-width=>'70%', -align=>'center'},
-                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have a subpattern causing "$1" to be defined (see below)'), li(b('Selection Regular Expression'), ': If defined, this (perl) regular expression is applied to "$1" (result of the base expression).  The resulting subpattern(s) will be displayed to users as a list for choosing which graph to view.'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base expression.  The * character will be replaced by "$1" (result of the base expression)')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
+                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have a subpattern causing "$1" to be defined (see below)'), li(b('Selection Regular Expression'), ': If defined, this (perl) regular expression is applied to "$1" (result of the base expression).  The resulting subpattern(s) will be displayed to users as a list for choosing which graph to view.'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base expression.  To do this you may use either the * character which will be replaced by "$1" (result of the base expression), or the ** string which will be replaced by dirname($1).')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
                 }
 
                 &TMPLFind(param('tRegex'), param('tNiceRegex'));
@@ -1806,7 +1807,8 @@ sub EVTAdd
     my ( $cf, $file );
 
     foreach $file ( param('evt_FILES') ) {
-        &DSNew($file, '', '');
+        my $new = &DSNew($file, '', '');
+        param(-name=>"${new}_Label", -value=>'');
     }
 }
 
@@ -2070,7 +2072,6 @@ sub DRAW
             }
         } else {
             open EVENTS, "< " . param("${ds}_File")
-                # XXX This isn't fatal, yet it'll screw the output :/
                 or &Error("Failed to open ". param("${ds}_File") . ": $!\n");
             while (<EVENTS>) {
                 chomp;
@@ -2078,7 +2079,11 @@ sub DRAW
                 if ( /^(\d+)\s+(.+)$/ ) {
                     my ( $ts, $msg ) = ( $1, $2 );
                     my $re = param("${ds}_DS");
+                    $msg = '['. localtime($1) .'] '. $msg;
                     $msg =~ s/:/\\:/g;
+                    $msg = param("${ds}_Label")
+                        if ( defined(param("${ds}_Label"))
+                             && param("${ds}_Label") ne '' );
                     push @ELEM, join(':', 'VRULE',
                                      $ts . $colors{param("${ds}_Color")},
                                      $msg)				     
@@ -2229,10 +2234,17 @@ sub TMPLConfig
                     }
                 } else {
                     my $test = param("${ds}_Tmpl");
-                    $test =~ s/\*/$base/;
-                    $class = 'smallred'
-                        unless ( $test eq $dbname
-                                 && $test ne param("${ds}_Tmpl") );
+                    $base = dirname($base) if ( $test =~ /\*\*/ );
+                    $test =~ s/\*+/$base/;
+                    if ( $test ne $dbname || $test eq param("${ds}_Tmpl") ) {
+                        my ( @a, @b, $prefix );
+                        $prefix = param("${ds}_File");
+                        $prefix =~ s/\/\/.*$/\//;
+                        @a = stat($prefix . $test);
+                        @b = stat($prefix . $dbname);
+                        $class = 'smallred'
+                            unless ( $a[0] == $b[0] && $a[1] == $b[1] );
+                    }
                 }
             } else {
                 $class = 'smallred';
