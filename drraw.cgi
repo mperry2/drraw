@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151 2004-06-25 00:11:17 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.1 2004-08-17 01:05:08 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -618,17 +618,17 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 . $TemplatesById{param('Template')}{'Name'}}),
                 $header,
                 h1($TemplatesById{param('Template')}{'Name'}),
-                p({-align=>'center'},
-                  start_form({-align=>'center', -method=>'GET'}),
+                start_form({-align=>'center', -method=>'GET'}),
                 '<input type=hidden name=Template value=' . param('Template') . " />\n",
+                p({-align=>'center'},
                   scrolling_list(-name=>'Base',
                                  -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
                                            keys(%TMPL)],
                                  -labels=>\%TMPL,
                                  -size=>(scalar(keys(%TMPL)) < 25) ?
                                  scalar(keys(%TMPL)) : 25),
-                  submit(-name=>'Mode', -value=>'view', -valign=>'center'),
-                  end_form);
+                  submit(-name=>'Mode', -value=>'view', -valign=>'center')),
+                end_form;
         } elsif ( defined(param('Dashboard'))
                   && !defined($BoardsById{param('Dashboard')}) ) {
             print
@@ -739,8 +739,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Display custom view entry fields
                 print
                     '</p>',
-                    '<p align="center">',
                     start_form({-align=>'center', -method=>'GET'}),
+                    '<p align="center">',
                     '<input type=hidden name=View value=-1 />',
                     '<input type=hidden name=Dashboard value='. $board .' />',
                     'Start: ', textfield(-name=>'Start'),
@@ -757,7 +757,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 }
                 print
                     submit(-name=>'Mode', -value=>'view'),
-                    '</p>';
+                    '</p>',
+                    end_form;
 
                 # Validate Start/End times
                 if ( defined(&RRDs::times) ) {
@@ -1029,14 +1030,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                               '[RCS Log]') : '' )),
                     end_table,
                     p({-align=>'center'},
-                      start_form({-align=>'center'}, -method=>'GET'),
-                      '<input type=hidden name=Template value=' . param('Template') . " />\n",
                       popup_menu(-name=>'Base',
                                  -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
                                            keys(%TMPL)],
                                  -labels=>\%TMPL),
-                      submit(-name=>'Mode', -value=>'view'),
-                      end_form);
+                      submit(-name=>'Mode', -value=>'view')),
+                    end_form;
             }
 
             # Display the view chooser
@@ -1093,20 +1092,20 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
             # Display the custom view entry fields
             print
+                start_form({-align=>'center', -method=>'GET'}),
+                '<input type=hidden name=View value=-1 />',
+                ( defined(param('Graph')) ) ?
+                '<input type=hidden name=Graph value='
+                . param('Graph') . ' />'
+                : '<input type=hidden name=Template value='
+                . param('Template') . ' />'
+                . '<input type=hidden name=Base value="'
+                . param('Base') . '" />',
                 p({-align=>'center'},
-                  start_form({-align=>'center', -method=>'GET'}),
-                  '<input type=hidden name=View value=-1 />',
-                  ( defined(param('Graph')) ) ?
-                  '<input type=hidden name=Graph value='
-                  . param('Graph') . ' />'
-                  : '<input type=hidden name=Template value='
-                  . param('Template') . ' />'
-                  . '<input type=hidden name=Base value="'
-                  . param('Base') . '" />',
                   'Start: ', textfield(-name=>'Start'),
                   'End: ', textfield(-name=>'End'),
-                  submit(-name=>'Mode', -value=>'view'),
-                  end_form);
+                  submit(-name=>'Mode', -value=>'view')),
+                end_form;
 
             # Validate Start/End times
             if ( defined(&RRDs::times) ) {
@@ -3870,7 +3869,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.1 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
