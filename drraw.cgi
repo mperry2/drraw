@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.56 2003-07-15 01:08:41 kalt Exp $
+# $Id: drraw.cgi,v 1.57 2003-07-15 01:10:36 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -974,21 +974,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     } else {
                         $tDB{param("${ds}_File")} = '';
                     }
-                    if ( param("${ds}_Tmpl") !~ /\*/ ) {
-                        if ( scalar(@subs) == 0 ) {
-                            my $dbname = param('Base');
-                            $dbname =~ s/^.*\/\///;
-                            my $ex = param('tRegex');
-                            @subs = ( $dbname =~ /$ex/ );
-                        }
-                        $tDB{param("${ds}_File")} .= &ExpandMatches(param("${ds}_Tmpl"), \@subs );
-                    } else {
-                        # Backward compatibility
-                        $tDB{param("${ds}_File")} .= param("${ds}_Tmpl");
-                        my $base = $graph[1];
-                        $base = dirname($graph[1]) if ( $tDB{param("${ds}_File")} =~ /\*\*/ );
-                        $tDB{param("${ds}_File")} =~ s/\*+/$base/;
+                    if ( scalar(@subs) == 0 ) {
+                        my $dbname = param('Base');
+                        $dbname =~ s/^.*\/\///;
+                        my $ex = param('tRegex');
+                        @subs = ( $dbname =~ /$ex/ );
                     }
+                    $tDB{param("${ds}_File")} .= &ExpandMatches(param("${ds}_Tmpl"), \@subs );
                     param(-name=>"${ds}_File",
                           -value=>$tDB{param("${ds}_File")});
                 }
@@ -2445,13 +2437,7 @@ sub TMPLFind
         my @subs = ( $label =~ $ex );
         next unless ( scalar(@subs) > 0 );
         if ( defined($nex) && $nex ne '' ) {
-            if ( $nex =~ /\$/ ) {
-                $label = &ExpandMatches($nex, \@subs);
-            } else {
-                # For backward compatibilty
-                $label = join(' - ', ($subs[0] =~ /$nex/ ));
-                $base = $subs[0];
-            }
+            $label = &ExpandMatches($nex, \@subs);
         } else {
             $label = join(' - ', ($label =~ /$ex/));
         }
