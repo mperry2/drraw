@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.76 2003-08-12 01:29:24 kalt Exp $
+# $Id: drraw.cgi,v 1.77 2003-09-09 00:51:22 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -748,7 +748,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             my $nex = param("${item}_row");
                             my $row;
                             if ( $nex eq '' ) {
-                                $row = $_;
+                                $row = $TMPL{$_};
                             } else {
                                 # Why ' - ' ?  Is it okay?
                                 $row = join(' - ', ($TMPL{$_} =~ /$nex/));
@@ -3053,7 +3053,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.76 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.77 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
