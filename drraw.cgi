@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.174 2004-09-08 01:16:29 kalt Exp $
+# $Id: drraw.cgi,v 1.175 2004-09-08 16:16:43 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2433,7 +2433,7 @@ sub DBFinder
         my $dir = $File::Find::dir;
         my $start;
         foreach $start ( keys(%datadirs) ) {
-            $dir =~ s/^${start}\/*//;
+            $dir =~ s/^${start}\///;
             if ( $dir ne $File::Find::dir ) {
                 $dir .= '/' unless ( $dir eq '' );
                 if ( $_ =~ /\.rrd$/ ) {
@@ -4261,7 +4261,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.174 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.175 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
