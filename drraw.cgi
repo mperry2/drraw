@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.114 2004-02-01 01:18:44 kalt Exp $
+# $Id: drraw.cgi,v 1.115 2004-02-01 01:33:35 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -149,9 +149,19 @@ $CSS = <<END;
     font-family: Courier;
     font-size: 10px;
     background-color: silver;
+    border: 1pt black solid;
+    padding: 5pt;
+}
+.error {
+    font-weight: bold;
+    background-color: red;
+    border: 1pt black solid;
+    padding: 5pt;
 }
 .help {
     color: Maroon;
+    border: 1pt black solid;
+    padding: 5pt;
 }
 -->
 END
@@ -3214,8 +3224,7 @@ sub Error
             . ': ' . $_[0];
     } else {
         print
-            p(table({-align=>'center',-border=>1, -bgcolor=>'red'},
-                    Tr(td($_[0]))));
+            p({-class=>'error', -align=>'center'}, $_[0]);
     }
 }
 
@@ -3350,7 +3359,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.114 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.115 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
