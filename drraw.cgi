@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.105 2003-11-28 20:12:27 kalt Exp $
+# $Id: drraw.cgi,v 1.106 2004-01-03 01:44:00 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -408,7 +408,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_form(-method=>'GET') .
                     submit(-name=>'Mode', -value=>'view') .
                     '<input type=hidden name=Dashboard value='. $did ." />\n" .
-                    popup_menu(-name=>'Base', -values=>[keys(%DBTMPL)]) .
+                    popup_menu(-name=>'Base', -values=>[sort keys(%DBTMPL)]) .
                     end_form;
             }
             print
@@ -556,7 +556,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     p({-align=>'center'},
                       start_form({-align=>'center'}, -method=>'GET'),
       '<input type=hidden name=Dashboard value='. param('Dashboard') ." />\n",
-                      popup_menu(-name=>'Base', -values=>[keys(%DBTMPL)]),
+                      popup_menu(-name=>'Base', -values=>[sort keys(%DBTMPL)]),
                       submit(-name=>'Mode', -value=>'view'),
                       end_form);
             } else {
@@ -3175,7 +3175,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.105 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.106 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
