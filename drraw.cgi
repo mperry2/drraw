@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.134 2004-04-09 23:42:23 kalt Exp $
+# $Id: drraw.cgi,v 1.135 2004-04-10 01:27:13 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -62,7 +62,8 @@ use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh
               @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
               $use_rcs $saved_dir $enable_cache $tmp_dir $level %guests
-              $icon_new $icon_closed $icon_open $icon_help $icon_bug $icon_link
+              $icon_new $icon_closed $icon_open $icon_text
+              $icon_help $icon_bug $icon_link
               $CSS );
 
 # Default title
@@ -127,6 +128,7 @@ $level = 2;
 $icon_new = '/icons/generic.gif';
 $icon_closed = '/icons/folder.gif';
 $icon_open = '/icons/folder.open.gif';
+$icon_text = '/icons/text.gif';
 $icon_help = '/icons/unknown.gif';
 $icon_bug = '/icons/bomb.gif';
 $icon_link = '/icons/link.gif';
@@ -332,6 +334,18 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         exit 0;
     }
 
+    # Browse=Log -> Display log page
+    if ( defined(param('Browse')) && param('Browse') eq 'Log' ) {
+        &ShowLog;
+        exit 0;
+    }
+
+    # Browse=Rcs -> Display RCS log page
+    if ( defined(param('Browse')) && param('Browse') eq 'Rcs' ) {
+        &ShowRcsLog;
+        exit 0;
+    }
+
     if ( $level > 0 ) {
         print
             a({-href=>MakeURL('USERSAID', 'New')},
@@ -507,6 +521,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     if ( $level > 0 ) {
+        # Link to log page
+        print
+            a({-href=>MakeURL('Browse', 'Log')},
+              img({-src=>$icon_text, -border=>0}), ' ChangeLog'), br;
         # Link to help page
         print
             a({-target=>'drrawhelp', -href=>MakeURL('Browse', 'Help')},
@@ -662,7 +680,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ( $level > 0 ) ? 
                           a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
                                              'Dashboard', param('Dashboard'))},
-                            '[Edit]') : '')),
+                            '[Edit]') : '',
+                          ( -e $saved_dir .'/RCS/d'. param('Dashboard') .',v' )
+                          ? a({-href=>MakeURL('Browse', 'Rcs',
+                                              'Id', 'd'. param('Dashboard'))},
+                              '[RCS Log]') : '' )),
                     end_table,
                     '<p align=center>';
 
@@ -967,7 +989,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ( $level > 0 ) ?
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Graph', param('Graph'))},
-                            '[Edit]') : '')),
+                            '[Edit]') : '',
+                          ( -e $saved_dir .'/RCS/g'. param('Graph') .',v' )
+                          ? a({-href=>MakeURL('Browse', 'Rcs',
+                                              'Id', 'g'. param('Graph'))},
+                              '[RCS Log]') : '' )),
                     end_table;
             } else {
                 # Template header
@@ -996,7 +1022,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ( $level > 0 ) ?
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Template', param('Template'))},
-                            '[Edit]') : '')),
+                            '[Edit]') : '',
+                          ( -e $saved_dir .'/RCS/t'. param('Template') .',v' )
+                          ? a({-href=>MakeURL('Browse', 'Rcs',
+                                              'Id', 't'. param('Template'))},
+                              '[RCS Log]') : '' )),
                     end_table,
                     p({-align=>'center'},
                       start_form({-align=>'center'}, -method=>'GET'),
@@ -1338,7 +1368,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               textfield(-name=>'RCS',
                       -default=>'Describe your change(s) here before saving..',
                         -size=>80,
-                        -override=>1) . '<br>' .
+                        -override=>1) .
+              ( ( defined(param('Dashboard'))
+                && -e $saved_dir .'/RCS/d'. param('Dashboard') .',v' )
+              ? a({-href=>MakeURL('Browse', 'Rcs',
+                                  'Id', 'd'. param('Dashboard'))},
+                  img({-src=>$icon_text, -border=>0}))
+              : '' )
+              .'<br>'.
               submit(-name=>'USERSAID', -value=>'Save Dashboard')
               : '',
               ( $level > 0 && defined(param('Dashboard')) ) ?
@@ -1612,7 +1649,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       textfield(-name=>'RCS',
                       -default=>'Describe your change(s) here before saving..',
                                 -size=>80,
-                                -override=>1) . '<br>' .
+                                -override=>1) .
+                      ( ( defined(param('Template'))
+                          && -e $saved_dir .'/RCS/t'. param('Template') .',v' )
+                        ? a({-href=>MakeURL('Browse', 'Rcs',
+                                            'Id', 't'. param('Template'))},
+                            img({-src=>$icon_text, -border=>0}))
+                        : '' )
+                      .'<br>'.
                       submit(-name=>'USERSAID', -value=>'Save Template')
                       : '',
                       ( $level > 0 && defined(param('Template')) ) ?
@@ -1639,7 +1683,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       textfield(-name=>'RCS',
                 -default=>'Describe your change(s) here before saving..',
                                 -size=>80,
-                                -override=>1) . '<br>' .
+                                -override=>1) .
+                      ( ( defined(param('Graph'))
+                          && -e $saved_dir .'/RCS/g'. param('Graph') .',v' )
+                        ? a({-href=>MakeURL('Browse', 'Rcs',
+                                            'Id', 'g'. param('Graph'))},
+                            img({-src=>$icon_text, -border=>0}))
+                        : '' )
+                      .'<br>'.
                       submit(-name=>'USERSAID', -value=>'Save Graph')
                       : '',
                       ( $level > 0 && defined(param('Graph')) ) ?
@@ -3400,6 +3451,107 @@ sub BoardConfig
 }
 
 #
+# Log related functions
+#
+sub ShowLog
+{
+    print h2('ChangeLog');
+
+    if ( !open(LOG, "< ${saved_dir}/log") ) {
+        print "No log available: $!";
+    } else {
+        my ( %titles, @entry );
+        my $page = ( defined(param('Page')) ) ? param('Page') : 0;
+        print '<p align=center>';
+        print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page - 1)}, 'Next')
+            if ( $page > 0 );
+        while (<LOG>) {
+            chomp;
+            my ( $ts, $id, $who, $title ) = split(/\|/);
+            unshift @entry, ( $ts, $id, $who, $title, $titles{$id} );
+            $titles{$id} = $title;
+        }
+        close LOG;
+            
+        print ' ';
+        print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page + 1)},
+                'Previous')
+            if ( scalar(@entry) > 250 );
+        print
+            '</p>',
+            start_table({-border=>1, -align=>'center'}),
+            Tr(th(['Date', 'Item', 'Title', 'Updated By', 'Old Title']));
+
+        $page *= 50;
+        while ( scalar(@entry) > 0 ) {
+            my ( $ts, $id, $who, $title, $old ) =
+                ( shift @entry, shift @entry, shift @entry,
+                  shift @entry, shift @entry );
+            next unless ( $page-- <= 0 );
+            my $url = &MakeURL('Mode', 'view',
+                               ( $id =~ /^g/ ) ? 'Graph'
+                               : ( $id =~ /^t/ ) ? 'Template'
+                               : 'Dashboard', substr($id, 1));
+            print
+                Tr(td(localtime($ts) .''),
+                   td((-e "$saved_dir/RCS/$id,v") ? 
+                      a({-href=>MakeURL('Browse', 'Rcs', 'Id', $id)},
+                        img({-src=>$icon_text, -border=>0})) : '',
+                      (-e "$saved_dir/$id") ? a({-href=>$url}, $id) : $id),
+                   td((-e "$saved_dir/$id") ? a({-href=>$url}, $title):$title),
+                   td(( $who ne '' ) ? $who : '&nbsp;'),
+                   td(( defined($old) && $title ne $old ) ? $old : '&nbsp;'));
+            last if ( $page == -50 );
+        }
+        print
+            end_table, p;
+    }
+    print
+        $drrawhome,
+        $footer,
+        end_html;
+}
+
+sub ShowRcsLog
+{
+    print h2('RCS Log');
+
+    if ( ! $use_rcs ) {
+        &Error("Rcs module is missing.");
+    } elsif ( !defined(param('Id')) || param('Id') !~ /^([tgd]\d+\.\d+)$/ ) {
+        &Error("Invalid Request");
+    } else {
+        my $rcs = new Rcs;
+        $rcs->file($1);
+        $rcs->workdir($saved_dir);
+        $rcs->rcsdir($saved_dir .'/RCS');
+        my @rlog = $rcs->rlog;
+
+        my $show = 0;
+        print start_ul;
+        while ( scalar(@rlog) > 0 ) {
+            $_ = shift @rlog;
+            chomp;
+            $show = 1 if ( /^revision / );
+            next unless ( $show );
+            next if ( /^[-=]+$/ );
+            if ( /^revision (\S+)$/ ) {
+                print '<li> revision '. b($1);
+            } elsif ( /^date: ([^;]+); +author: ([^;]+);/ ) {
+                print ' on '. b($1) .' by '. b($2) .'<br>';
+            } else {
+                print;
+            }
+        }
+        print end_ul;
+    }
+    print
+        $drrawhome,
+        $footer,
+        end_html;
+}
+
+#
 # Utility functions
 #
 
@@ -3686,7 +3838,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.134 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.135 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
