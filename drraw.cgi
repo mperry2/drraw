@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.171 2004-08-18 01:21:46 kalt Exp $
+# $Id: drraw.cgi,v 1.172 2004-08-19 00:13:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -179,6 +179,7 @@ $CSS = <<END;
 }
 .help {
     color: Maroon;
+    background: #E0E0E0;
     border: 1pt black solid;
     padding: 5pt;
 }
@@ -1750,15 +1751,15 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       'End: ', textfield(-name=>'End'),
                       submit(-name=>'USERSAID', -value=>'Update'));
             } elsif ( $old == 0 ) {
-                print p({-class=>'help'},
-                        table({-width=>'70%', -align=>'center'},
-                              'From here on, you may do the following:',
-                              ul(li('Add more data sources to the graph'),
-                                 li('Define graph options'),
-                                 li('Configure data sources'),
-                                 li('Create a template based on this graph definition'),
-                                 li('Save this graph')),
-                              'Click any "Update" button to update the graph preview after making changes to the graph options and/or data source configuration.'));
+                print p(table({-width=>'70%', -align=>'center'},
+                              Tr(td({-class=>'help'},
+                                    'From here on, you may do the following:',
+                                    ul(li('Add more data sources to the graph'),
+                                       li('Define graph options'),
+                                       li('Configure data sources'),
+                                       li('Create a template based on this graph definition'),
+                                       li('Save this graph')),
+                                    'Click any "Update" button to update the graph preview after making changes to the graph options and/or data source configuration.'))));
             }
 
             if ( ( defined(param('tName')) && !defined(param('Graph')) )
@@ -1834,9 +1835,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             }
 
             if ( $old == 0 ) {
-                print p({-class=>'help'},
-                        table({-width=>'70%', -align=>'center'},
-                              &help_dsconfig));
+                print p(table({-width=>'70%', -align=>'center'},
+                              Tr(td({-class=>'help'}, &help_dsconfig))));
             }
             &DSConfig;
             print hr;
@@ -1844,8 +1844,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             print hr;
         } else {
             print
-                p({-class=>'help'},
-                  table({-width=>'70%', -align=>'center'}, &help_graphfiles));
+                p(table({-width=>'70%', -align=>'center'},
+                        Tr(td({-class=>'help'}, &help_graphfiles))));
         }
         &DBChooser;
         &DBInfo if ( param('USERSAID') eq 'RRD Info for selected DB' );
@@ -3543,8 +3543,8 @@ sub TMPLFind
 
 sub TMPLConfig
 {
-    print p({-class=>'help'},
-            table({-width=>'70%', -align=>'center'}, &help_templates))
+    print p(table({-width=>'70%', -align=>'center'},
+                  Tr(td({-class=>'help'}, &help_templates))))
         if ( param('USERSAID') eq 'Make Template' );
 
     print
@@ -3674,8 +3674,8 @@ sub BoardFind
 
 sub BoardOptions
 {
-    print p({-class=>'help'},
-            table({-width=>'70%', -align=>'center'}, &help_dbintro))
+    print p(table({-width=>'70%', -align=>'center'},
+                  Tr(td({-class=>'help'}, &help_dbintro))))
         unless ( scalar(grep(/_Seq/, param())) > 0 );
         
     print
@@ -3758,8 +3758,8 @@ sub BoardConfig
     }
 
     print
-        p({-class=>'help'},
-          table({-width=>'70%', -align=>'center'}, &help_dbconfig))
+        p(table({-width=>'70%', -align=>'center'},
+                Tr(td({-class=>'help'}, &help_dbconfig))))
         unless ( scalar(grep(/_Seq/, param())) > 0
                  && param('USERSAID') ne 'Switch' );
 
@@ -4260,7 +4260,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.171 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.172 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
