@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.50 2003-04-03 01:35:55 kalt Exp $
+# $Id: drraw.cgi,v 1.51 2003-04-07 23:39:31 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1616,6 +1616,7 @@ sub Indexes_Save
                 $item =~ s/_Seq//;
                 if ( param("${item}_type") eq 'Base' ) {
                     $BoardsById{$idx}{'Filters'}{$item}{'Template'} = param("${item}_dname");
+                    $BoardsById{$idx}{'Filters'}{$item}{'Template'} =~ s/^t//;
                     $BoardsById{$idx}{'Filters'}{$item}{'Filter'} = param("${item}_regex");
                     $BoardsById{$idx}{'Filters'}{$item}{'Display'} = param("${item}_row");
                 }
@@ -1632,7 +1633,7 @@ sub Indexes_Save
         if ( defined($BoardsById{$idx}{'Filters'}) ) {
             my $item;
             foreach $item ( sort keys(%{$BoardsById{$idx}{'Filters'}}) ) {
-                print INDEX "dtn${idx}:${item}:"
+                print INDEX "dtn${idx}:${item}:t"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Template'} . "\n";
                 print INDEX "dfr${idx}:${item}:"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Filter'} . "\n";
