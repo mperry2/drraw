@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.55 2003-07-15 01:07:13 kalt Exp $
+# $Id: drraw.cgi,v 1.56 2003-07-15 01:08:41 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2969,7 +2969,7 @@ sub help_dsconfig
     return
         p('Data source configuration is contained into a single table which allows configuring graph elements from these data sources.  Each line typically allows configuring a single data source and/or CDEF:',
           ul(li(b('DEL?'), ': Check to remove this line'),
-             li(b('Data Source'), ': For regular data source, this is the RRD File and Data Source defined;  For "pure CDEFs", this is blank;  For event data sources, this is the Event file;  For data source templates this is XXXX.'),
+             li(b('Data Source'), ': For regular data source, this is the RRD File and Data Source defined;  For "pure CDEFs", this is blank;  For event data sources, this is the Event file;  For data source templates this is complicated (and one needs to write more help).'), # XXXX
              li(b('RRA'), ': RRA selection for data sources'),
              li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the data source'),
              li(b('Name'), ': Data Source virtual name'),
