@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.36 2003-03-05 02:01:11 kalt Exp $
+# $Id: drraw.cgi,v 1.37 2003-03-06 12:43:10 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1403,10 +1403,17 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             &GOptions;
             print hr;
         } else {
-            print p({-class=>'help'},
-                    table({-width=>'70%', -align=>'center'},
-                          'The first step in creating a graph is to choose which data to use.  The table below has a list of all the database files made available (by configuration) to ', em('drraw'), ' from which you can choose individual data source(s) and the associated RRA(s).', br, br, 'Select at least one database file, and one RRA to proceed.'));
-        }
+            print
+                p({-class=>'help'},
+                  table({-width=>'70%', -align=>'center'},
+                        'The first step in creating a graph is to choose which data to use.  The first table below has a list of all the database files made available (by configuration) to ', em('drraw'), ' from which you can choose individual data source(s) and the associated RRA(s).', br, br, 'Select at least one database file, and one RRA to proceed.', br, br, 'If you have too many files in the list making it cumbersome to find the ones you want, you may filter the list by using the "Filename filter regexp" field below.', br, 'Finally, if the file(s) you choose have many data sources and you onnly want some, you may restrict which are added by using a (perl) regular expression.')),
+                p({-class=>'help'},
+                  table({-width=>'70%', -align=>'center'},
+                        'The second table allows using event files as data source for your graphs.')),
+                p({-class=>'help'},
+                  table({-width=>'70%', -align=>'center'},
+                        b('You may only add data sources from one of these two tables at a time!')));
+            }
         &DBChooser;
 
         print
