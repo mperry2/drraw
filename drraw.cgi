@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.99 2003-11-11 00:32:47 kalt Exp $
+# $Id: drraw.cgi,v 1.100 2003-11-12 03:51:34 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -220,7 +220,7 @@ my %goptions = ( 'gTitle'   => '--title',
                  'gFormat'  => '--imgformat');
 
 my $drrawhome =	hr . p({-align=>'right'}, 'Brought to you by ',
-                      a({-href=>'http://web.taranis.org/drraw/'}, em('DRRAW')),
+                      a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
                        '(version ' . $VERSION . ')');
                 
 my ( @rrdfiles, @evtfiles ) = ( (), () );
@@ -250,7 +250,7 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
      || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
     print
         header,
-        start_html(-title=>'DRRAW - '. $title),
+        start_html(-title=>'drraw - '. $title),
         h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
         h3('Configuration problem!'),
         p("The directories ${tmp_dir} and ${saved_dir} MUST exist and be writable by the CGI user!"),
@@ -273,7 +273,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     #
     print
         header,
-        start_html(-title=>'DRRAW - '. $title),
+        start_html(-title=>'drraw - '. $title),
         h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
         hr;
 
@@ -506,7 +506,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
              && !defined($GraphsById{param('Graph')}) ) {
             print
                 header,
-                start_html({-title=>'DRRAW - '. $title}),
+                start_html({-title=>'drraw - '. $title}),
                 h1('Invalid Request.'),
                 p('Sorry, the graph you requested (' . param('Graph') 
                   . ') does not appear in the index.');
@@ -514,7 +514,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   && !defined($TemplatesById{param('Template')}) ) {
             print
                 header,
-                start_html({-title=>'DRRAW - '. $title}),
+                start_html({-title=>'drraw - '. $title}),
                 h1('Invalid Request.'),
                 p('Sorry, the template you requested (' . param('Template') 
                   . ') does not appear in the index.');
@@ -524,7 +524,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       $TemplatesById{param('Template')}{'Display'});
             print
                 header,
-                start_html({-title=>'DRRAW - '
+                start_html({-title=>'drraw - '
                                 . $TemplatesById{param('Template')}{'Name'}}),
                 h1($TemplatesById{param('Template')}{'Name'}),
                 p({-align=>'center'},
@@ -540,7 +540,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   && !defined($BoardsById{param('Dashboard')}) ) {
             print
                 header,
-                start_html({-title=>'DRRAW - '. $title}),
+                start_html({-title=>'drraw - '. $title}),
                 h1('Invalid Request.'),
                 p('Sorry, the dashboard you requested (' .
                   param('Dashboard') . ') does not appear in the index.');
@@ -550,7 +550,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( scalar(keys(%DBTMPL)) > 0 && !defined(param('Base')) ) {
                 print
                     header,
-                    start_html({-title=>'DRRAW - '
+                    start_html({-title=>'drraw - '
                             . $BoardsById{param('Dashboard')}{'Name'}}),
                     h1($BoardsById{param('Dashboard')}{'Name'}),
                     p({-align=>'center'},
@@ -567,7 +567,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Header
                 print
                     header,
-                    start_html({-title=>'DRRAW - '
+                    start_html({-title=>'drraw - '
                                     . $BoardsById{param('Dashboard')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh})}),
@@ -816,7 +816,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( defined(param('Graph')) ) {
                 $id = 'g' . param('Graph');
                 print
-                    start_html({-title=>'DRRAW - '
+                    start_html({-title=>'drraw - '
                                     . $GraphsById{param('Graph')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh})}),
@@ -838,7 +838,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           $TemplatesById{param('Template')}{'Display'});
                 $id = 't' . param('Template');
                 print
-                    start_html({-title=>'DRRAW - '
+                    start_html({-title=>'drraw - '
                             . $TemplatesById{param('Template')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh})}),
@@ -1022,7 +1022,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     } else {
         print
             header,
-            start_html({-title=>'DRRAW - '. $title}),
+            start_html({-title=>'drraw - '. $title}),
             h1('Invalid Request.'),
             end_html;
     }
@@ -1055,7 +1055,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 print
                     header,
                     start_html(-style=>{-code=>$CSS},
-                               -title=>'DRRAW - '. $title),
+                               -title=>'drraw - '. $title),
                     h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Permission Denied!');
@@ -1063,7 +1063,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 unlink "${saved_dir}/d" . $1; # Untaint
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '.$title,
+                    start_html(-style=>{-code=>$CSS}, -title=>'drraw - '.$title,
                                -head=>meta({-http_equiv=>'refresh',
                                             -content=>'1;URL=' .
                                                 &MakeURL('Browse',
@@ -1075,7 +1075,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         } else {
             print
                 header,
-                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+                start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
                 h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                 hr,
                 &Error('Deletion failed.');
@@ -1083,7 +1083,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     } else {
         print
             header,
-            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+            start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
             h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
             hr;
     }
@@ -1206,7 +1206,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 print
                     header,
                     start_html(-style=>{-code=>$CSS},
-                               -title=>'DRRAW - '. $title),
+                               -title=>'drraw - '. $title),
                     h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Permission Denied!');
@@ -1214,7 +1214,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 unlink "${saved_dir}/g" . $1; # Untaint
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '.$title,
+                    start_html(-style=>{-code=>$CSS}, -title=>'drraw - '.$title,
                                -head=>meta({-http_equiv=>'refresh',
                                             -content=>'1;URL=' .
                                                 &MakeURL('Browse',
@@ -1231,7 +1231,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 print
                     header,
                     start_html(-style=>{-code=>$CSS},
-                               -title=>'DRRAW - '. $title),
+                               -title=>'drraw - '. $title),
                     h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Permission Denied!');
@@ -1239,7 +1239,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 unlink "${saved_dir}/t" . $1;
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '.$title,
+                    start_html(-style=>{-code=>$CSS}, -title=>'drraw - '.$title,
                                -head=>meta({-http_equiv=>'refresh',
                                             -content=>'1;URL=' .
                                                 &MakeURL('Browse',
@@ -1251,7 +1251,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         } else {
             print
                 header,
-                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+                start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
                 h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                 hr,
             &Error('Deletion failed.');
@@ -1259,7 +1259,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     } else {
         print
             header,
-            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+            start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
             h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
             hr;
     }
@@ -3173,7 +3173,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.99 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.100 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
