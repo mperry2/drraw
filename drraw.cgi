@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.153 2004-06-29 00:21:54 kalt Exp $
+# $Id: drraw.cgi,v 1.154 2004-06-29 00:24:23 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -758,7 +758,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ( -e $saved_dir .'/RCS/d'. $board .',v' )
                           ? a({-href=>MakeURL('Browse', 'Rcs',
                                               'Id', 'd'. $board)},
-                              '[RCS Log]') : '' )),
+                              '[RCS Log]') : '',
+                          br, small(b("". localtime)))),
                     end_table,
                     '<p align=center>';
 
@@ -1037,7 +1038,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ( -e $saved_dir .'/RCS/g'. param('Graph') .',v' )
                           ? a({-href=>MakeURL('Browse', 'Rcs',
                                               'Id', 'g'. param('Graph'))},
-                              '[RCS Log]') : '' )),
+                              '[RCS Log]') : '',
+                          br, small(b("". localtime)))),
                     end_table;
             } else {
                 # Template header
@@ -1070,7 +1072,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ( -e $saved_dir .'/RCS/t'. param('Template') .',v' )
                           ? a({-href=>MakeURL('Browse', 'Rcs',
                                               'Id', 't'. param('Template'))},
-                              '[RCS Log]') : '' )),
+                              '[RCS Log]') : '',
+                          br, small(b("". localtime)))),
                     end_table,
                     p({-align=>'center'},
                       start_form({-align=>'center'}, -method=>'GET'),
@@ -3914,7 +3917,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.153 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.154 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
