@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.11 2004-11-10 01:32:31 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.12 2004-11-10 02:57:00 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -3041,16 +3041,26 @@ sub DRAW
         }
     } elsif ( $mode > 0 && $out ne '-' ) {
         my $lm = &time2str((stat($out))[9]);
-        open IMG, "< $out" or die "Failed to open cached file $out: $!\n";
-        binmode(IMG);
         if ( $out =~ /-$/ ) {
             # New cache file, let's rename it so that others can use it.
-            rename $out, $out . ( time + $ttl );
+            my $new = $out . ( time + $ttl );
+            if ( !rename($out, $new) ) {
+                warn 'Failed to rename temporary cache file "'.
+                    $out .'": '. "$!\n";
+                open IMG, "< $out" or
+                    die "Failed to open temporary cached file $out: $!\n";
+            } else {
+                open IMG, "< $out"
+                    or die "Failed to open renamed cached file $out: $!\n";
+            }
             $out = time + $ttl;
         } else {
+            open IMG, "< $out"
+                or die "Failed to open existing cached file $out: $!\n";
             # Extract the expiration date
             $out =~ s/.+cached-image-[^-]+-//;
         }
+        binmode(IMG);
         if ( !defined($ENV{'HTTP_IF_MODIFIED_SINCE'})
              || $ENV{'HTTP_IF_MODIFIED_SINCE'} ne $lm ) {
             print header(-type=>'image/' . lc(param('gFormat')),
@@ -3868,7 +3878,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.11 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.12 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
