@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.15 2002-12-29 02:22:54 kalt Exp $
+# $Id: drraw.cgi,v 1.16 2002-12-29 02:37:36 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -980,7 +980,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     ul(li(b('List'), ': The list of targets is manually configured/selected.'),
                        li(b('Regex'), ': The list of targets is defined by a (perl) regular expression'),
                        li(b('All'), ': Display all available targets')),
-                    'For "grouped" dashboards, the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes $1 to be defined which will be used as row name.'))
+                    'For "grouped" dashboards, the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.'))
             unless ( scalar(grep(/_Seq/, param())) > 0
                      && param('USERSAID') ne 'Switch' );
 
@@ -1203,7 +1203,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 if ( param('USERSAID') eq 'Make Template' ) {
                     print p({-class=>'help'},
                             table({-width=>'70%', -align=>'center'},
-                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must define "$1" (see below)'), li(b('Selection Regular Expression'), ': This (perl) regular expression is applied to "$1" (result of the base expression).  If defined, it should also cause "$1" to be defined.  This second "$1" will be what users see and may choose in the template display menu (rather than the result from the base regular expression)'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base expression.  The * character will be replaced by "$1" (result of the base expression)')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
+                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have a subpattern causing "$1" to be defined (see below)'), li(b('Selection Regular Expression'), ': If defined, this (perl) regular expression is applied to "$1" (result of the base expression).  The resulting subpattern(s) will be displayed to users as a list for choosing which graph to view.'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base expression.  The * character will be replaced by "$1" (result of the base expression)')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
                 }
 
                 &TMPLFind(param('tRegex'), param('tNiceRegex'));
