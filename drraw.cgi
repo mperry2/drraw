@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.66 2003-07-22 00:10:50 kalt Exp $
+# $Id: drraw.cgi,v 1.67 2003-07-22 01:25:33 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2938,7 +2938,7 @@ sub HELP
         print a({-name=>$toc[$i][0]}, h2($toc[$i][1])), $toc[$i][2];
         $i += 1;
     }
-    print $drrawhome, end_html;
+    print p(small(b('$Id: drraw.cgi,v 1.67 2003-07-22 01:25:33 kalt Exp $'))), $drrawhome, end_html;
 }
 
 sub help_overview
