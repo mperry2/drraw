@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.188 2004-11-05 23:58:34 kalt Exp $
+# $Id: drraw.cgi,v 1.189 2004-11-06 00:00:40 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -63,7 +63,7 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh
               @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
-              $use_rcs $saved_dir $clean_cache $tmp_dir %users
+              $use_rcs $saved_dir $clean_cache $tmp_dir $ERRLOG %users
               %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               $CSS );
@@ -209,6 +209,12 @@ unless ( do $config ) {
     exit 1;
 }
 
+# Here is the earliest we can do this
+if ( defined($ERRLOG) ) {
+    # Abort violently so the user has no doubt about what's going on.
+    open(STDERR, ">> $ERRLOG") or die "Failed to replace STDERR with \$ERRLOG($ERRLOG): $!\n";
+}
+
 # Make sure that %datadirs is defined
 if ( !defined(%datadirs) ) {
     print
@@ -220,7 +226,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.188 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.189 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
