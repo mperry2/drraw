@@ -1,4 +1,4 @@
-#! /usr/local/bin/perl -T -w
+#! /usr/local/bin/perl -T
 #
 # Copyright (C) 2002, 2003, 2004 Christophe Kalt
 #
@@ -27,11 +27,12 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.159 2004-08-12 00:42:27 kalt Exp $
+# $Id: drraw.cgi,v 1.160 2004-08-13 00:00:22 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
 
+use warnings;
 use strict;
 use CGI qw(:standard :html3 *table *ul -no_xhtml);
 use CGI::Carp qw(fatalsToBrowser);
@@ -4205,7 +4206,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.159 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.160 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
