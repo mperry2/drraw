@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.128 2004-04-01 01:06:05 kalt Exp $
+# $Id: drraw.cgi,v 1.129 2004-04-01 01:35:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2550,6 +2550,16 @@ sub DRAW
     my ( $mode ) = ( @_ );
     my ( @DEF, @CDEF, @ELEM, @Options ) = ( (), (), (), () );
 
+    my ( $startts, $endts ) = ( 0, time );
+    if ( defined(&RRDs::times) ) {
+        ( $startts, $endts ) = RRDs::times(( defined(param('Start'))
+                                             && param('Start') ne '' )
+                                           ? param('Start') : 'end - 1 day',
+                                           ( defined(param('End'))
+                                             && param('End') ne '' )
+                                           ? param('End') : 'now' );
+    }
+
     my $pad = "\001";
     my $ds;
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
@@ -2646,6 +2656,8 @@ sub DRAW
                 next if ( /^\#/ );
                 if ( /^(\d+)\s+(.+)$/ ) {
                     my ( $ts, $msg ) = ( $1, $2 );
+                    next if ( defined(&RRDs::times)
+                              && ( $ts < $startts || $ts > $endts ) );
                     my $re = param("${ds}_EvtFilter");
                     $msg = '['. localtime($1) .'] '. $msg;
                     $msg =~ s/:/\\:/g;
@@ -2763,21 +2775,11 @@ sub DRAW
 
     my ( $out, $ttl );
     if ( $mode > 0 ) {
-        my $secs;
         if ( defined(&RRDs::times) ) {
-            my ( $s, $e ) = RRDs::times(( defined(param('Start'))
-                                          && param('Start') ne '' )
-                                        ? param('Start')
-                                        : 'end - 1 day',
-                                        ( defined(param('End'))
-                                          && param('End') ne '' )
-                                        ? param('End')
-                                        : 'now' );
-            $secs = $e - $s + 1;
             if ( defined(param('gWidth')) && param('gWidth') =~ /(\d+)/ ) {
-                $ttl = int($secs / $1); # Untaint
+                $ttl = int(($endts - $startts + 1) / $1); # Untaint
             } else {
-                $ttl = int($secs/ 400 );
+                $ttl = int(($endts - $startts + 1) / 400 );
             }
         } else {
             # Find out whether this is a configured view
@@ -3556,7 +3558,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.128 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.129 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
