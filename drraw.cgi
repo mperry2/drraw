@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.13 2002-12-23 01:31:58 kalt Exp $
+# $Id: drraw.cgi,v 1.14 2002-12-25 23:53:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1064,7 +1064,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                               'Click any "Update" button to update the graph preview after making changes to the graph options and/or data source configuration.'));
             }
 
-            if ( defined(param('tName')) 
+            if ( ( defined(param('tName')) && !defined(param('Graph')) )
                  || param('USERSAID') eq 'Make Template' ) {
                 # 'Template' needs to be remembered
                 print
