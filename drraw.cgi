@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.7 2002-11-20 00:58:29 kalt Exp $
+# $Id: drraw.cgi,v 1.8 2002-11-20 01:04:20 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1164,7 +1164,7 @@ sub DRAW
     if ( defined(param('Start')) && param('Start') ne '' ) {
         push @Options, '--start=' . param('Start');
     } else {
-        push @Options, '--start=-86400';
+        push @Options, '--start=end-86400';
     }
     push @Options, '--end=' . param('End')
         if ( defined(param('End')) && param('End') ne '' );
