@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.135 2004-04-10 01:27:13 kalt Exp $
+# $Id: drraw.cgi,v 1.136 2004-04-10 01:28:32 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1540,6 +1540,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         # Saving a template
         if ( param('tName') !~ /^(\S| )+$/ ) {
             &Error('Invalid Template Name: ' . param('tName'));
+        } elsif ( param('gName') !~ /^(\S| )+$/ ) {
+            &Error('Invalid Graph Name: ' . param('gName'));
         } else {
             my $tname = time . '.' . $$;
             $tname = param('Template')
@@ -3838,7 +3840,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.135 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.136 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
