@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.177 2004-09-13 00:43:37 kalt Exp $
+# $Id: drraw.cgi,v 1.178 2004-09-13 13:04:09 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1514,11 +1514,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         print
             end_form;
         
-        if ( $DEBUG ) {
-            print
-                hr,
-                &Dump;
-        }
+        print hr, &Dump if ( $DEBUG );
     }
 
     print
@@ -1853,11 +1849,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         print
             end_form;
     
-        if ( $DEBUG ) {
-            print
-                hr,
-                &Dump;
-        }
+        print hr, &Dump if ( $DEBUG );
     }
 
     print
@@ -4261,7 +4253,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.177 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.178 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
