@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.113 2004-01-29 01:42:48 kalt Exp $
+# $Id: drraw.cgi,v 1.114 2004-02-01 01:18:44 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1504,6 +1504,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   table({-width=>'70%', -align=>'center'}, &help_graphfiles));
         }
         &DBChooser;
+        &DBInfo if ( param('USERSAID') eq 'RRD Info for selected DB' );
 
         print
             end_form;
@@ -1934,9 +1935,9 @@ sub DBChooser
                          -values=>[@rranames],
                          -label=>\%rranames),
           br,
-          submit(-name=>'USERSAID', -value=>'Add DB(s) to data sources'));
-
-    # XXX -- should add an option to simply show DS
+          submit(-name=>'USERSAID', -value=>'Add DB(s) to data sources'),
+          br,
+          submit(-name=>'USERSAID', -value=>'RRD Info for selected DB'));
 
     @files = sort { &datafnsort($evt{$a}, $evt{$b}); } (keys(%evt));
     @files = grep { $evt{$_} =~ /$filter/ } @files
@@ -1989,6 +1990,102 @@ sub DBAdd
             } else {
                 &Error("No data source for \"${cf}\" RRA found in file \"${file}\"!");
             }
+        }
+    }
+}
+
+# DS Info: Validation and Initialization
+sub DBInfo
+{
+    my ( $cf, $file );
+
+    my @dbs = param('db_FILES');
+    if ( scalar(@dbs) == 0 ) {
+        &Error('You must select at least one DB file to get info from!');
+        return;
+    }
+
+    foreach $file ( param('db_FILES') ) {
+        my $hash = RRDs::info($file);
+        if (RRDs::error) {
+            &Error("Error getting info for \"${file}\": ". RRDs::error);
+        } else {
+            print
+                p({-align=>'center'},
+                  b(em('Info for Database File ' . $file)));
+            my $first = '';
+            foreach my $key (sort keys %$hash) {
+                print "$key = $$hash{$key}", br
+                    unless ( $key =~ /^(ds|rra)\[/ );
+            }
+            print
+                start_table({-align=>'center', -border=>1}),
+                '<tr><th>DS</th>';
+            foreach my $key (sort keys %$hash) {
+                if ( $key =~ /^ds\[.+\]\.(.+)$/ ) {
+                    last if ( $first eq $1 );
+                    $first = $1 if ( $first eq '' );
+                    print th($1);
+                }
+            }
+            $first = '';
+            foreach my $key (sort keys %$hash) {
+                if ( $key =~ /^ds\[(.+)\]\..+$/ ) {
+                    if ( $first ne $1 ) {
+                        $first = $1;
+                        print '</tr><tr>', td($first);
+                    }
+                    print td($$hash{$key});
+                }
+            }
+            print
+                '</tr>',
+                end_table,
+                start_table({-align=>'center', -border=>1}),
+                '<tr><th>rra</th>';
+            $first = '';
+            foreach my $key (sort keys %$hash) {
+                if ( $key =~ /^rra\[[^[]+\]\.([^[]+)$/ ) {
+                    last if ( $first eq $1 );
+                    $first = $1 if ( $first eq '' );
+                    print th($1);
+                }
+            }
+            $first = '';
+            foreach my $key (sort keys %$hash) {
+                if ( $key =~ /^rra\[([^[]+)\]\.[^\[]+$/ ) {
+                    if ( $first ne $1 ) {
+                        $first = $1;
+                        print '</tr><tr>', td($first);
+                    }
+                    print td($$hash{$key});
+                }
+            }
+            print
+                '</tr>',
+                end_table,
+                start_table({-align=>'center', -border=>1}),
+                '<tr><th>rra</th><th>ds</th>';
+            $first = '';
+            foreach my $key (sort keys %$hash) {
+                if ( $key =~ /^rra\[.+\]\.cdp_prep\[.+\]\.(.+)$/ ) {
+                    last if ( $first eq $1 );
+                    $first = $1 if ( $first eq '' );
+                    print th($1);
+                }
+            }
+            $first = '';
+            foreach my $key (sort keys %$hash) {
+                if ( $key =~ /^rra\[(.+)\]\.cdp_prep\[(.+)\]\..+$/ ) {
+                    if ( $first ne "$1.$2" ) {
+                        $first = "$1.$2";
+                        print '</tr><tr>', td($1), td($2);
+                    }
+                    print td($$hash{$key});
+                }
+            }
+            print '</tr>';
+            print end_table;
         }
     }
 }
@@ -3253,7 +3350,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.113 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.114 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
