@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.10 2004-11-05 23:52:53 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.11 2004-11-10 01:32:31 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -3064,8 +3064,8 @@ sub DRAW
         }
         close IMG;
 
-        if ( -e "${tmp_dir}/purged"
-             && time - (stat($tmp_dir .'/purged'))[9] > $clean_cache
+        if ( ( ! -e "${tmp_dir}/purged"
+               || time - (stat($tmp_dir .'/purged'))[9] > $clean_cache )
              && open(TS, "> ${tmp_dir}/purged") ) {
             print TS "oink!\n";
             close TS;
@@ -3868,7 +3868,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.10 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.11 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
