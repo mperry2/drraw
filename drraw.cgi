@@ -27,18 +27,19 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.155 2004-08-01 01:48:34 kalt Exp $
+# $Id: drraw.cgi,v 1.156 2004-08-01 02:02:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
 
 use strict;
+use CGI qw(:standard :html3 *table *ul -no_xhtml);
+use CGI::Carp qw(fatalsToBrowser);
 use Config;
 use Fcntl;
 use File::Basename;
 use File::Find;
-use CGI qw(:standard :html3 *table *ul -no_xhtml);
-use CGI::Carp qw(fatalsToBrowser);
+use POSIX qw(strftime);
 
 # The following line is needed if "RRDs.pm" was not installed in a
 # directory mentioned in your perl's @INC.
@@ -2877,6 +2878,7 @@ sub DRAW
         } else {
             open EVENTS, "< " . param("${ds}_File")
                 or &Error("Failed to open ". param("${ds}_File") . ": $!\n");
+            my $format;
             while (<EVENTS>) {
                 chomp;
                 next if ( /^\#/ );
@@ -2885,7 +2887,33 @@ sub DRAW
                     next if ( defined(&RRDs::times)
                               && ( $ts < $startts || $ts > $endts ) );
                     my $re = param("${ds}_EvtFilter");
-                    $msg = '['. localtime($1) .'] '. $msg;
+
+                    if ( !defined($format) ) {
+                        # Try to be smart about the timestamps format
+                        my @now = localtime;
+                        my @then = localtime($1);
+                        if ( ( $then[5] == $now[5] - 1 && $then[7] < $now[7] )
+                             || $then[5] < $now[5] -1 ) {
+                            # More than a year ago..
+                            $format = "%a %b %e %H:%M %Y";
+                        } elsif ( ( $then[5] == $now[5]
+                                    && $then[7] < $now[7] - 30 )
+                                  || ( $then[5] == $now[5] -1
+                                       && $then[7] - 365 < $now[7] - 30 ) ) {
+                            # More than a month ago..
+                            $format = "%a %b %e %H:%M";
+                        } elsif ( ( $then[5] == $now[5]
+                                    && $then[7] < $now[7] - 30 )
+                                  || ( $then[5] == $now[5] -1
+                                       && $then[7] - 365 < $now[7] - 7 ) ) {
+                            # More than a week ago..
+                            $format = "%a %e %H:%M";
+                        } else {
+                            $format = "%a %H:%M";
+                        }
+                    }
+
+                    $msg = '['. strftime($format, localtime($1)) .'] '. $msg;
                     next unless ( $re eq '' || $msg =~ /$re/ );
                     $msg = param("${ds}_Label")
                         if ( defined(param("${ds}_Label"))
@@ -3918,7 +3946,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.155 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.156 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
