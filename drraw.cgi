@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.130 2004-04-02 00:25:02 kalt Exp $
+# $Id: drraw.cgi,v 1.131 2004-04-09 01:15:23 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2989,7 +2989,7 @@ sub TMPLConfig
                                 2+index(param("${ds}_File"), '//'));
             @tmp = ( $dbname =~ /$ex/ );
             next if ( scalar(@tmp) == 0 );
-            if ( param("${ds}_Tmpl") eq '' ) {
+            if ( !defined(param("${ds}_Tmpl")) || param("${ds}_Tmpl") eq '' ) {
                 param(-name=>"${ds}_Tmpl",
                       -value=>&ReduceMatches($dbname, \@tmp));
             } else {
@@ -3565,7 +3565,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.130 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.131 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
