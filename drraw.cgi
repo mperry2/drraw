@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.88 2003-11-01 00:15:26 kalt Exp $
+# $Id: drraw.cgi,v 1.89 2003-11-01 00:17:06 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2425,6 +2425,53 @@ sub DRAW
     }
     push @Options, '--logarithmic' if ( defined(param('gLog')) );
     push @Options, '--interlaced';
+    if ( ! -r $overlay ) {
+        $overlay = $tmp_dir .'/drraw.gd';
+        if ( open(GD, "> ${overlay}") ) {
+            my $logo =
+                "0048000c000101"."0"x10 ."330000660000990000cc0000ff00330000".
+                "33330033660033990033cc0033ff0066000066330066660066990066cc0".
+                "066ff0099000099330099660099990099cc0099ff00cc0000cc3300cc66".
+                "00cc9900cccc00ccff00ff0000ff3300ff6600ff9900ffcc00ffff33000".
+                "03300333300663300993300cc3300ff333300"."3"x10 ."66333399333".
+                "3cc3333ff3366003366333366663366993366cc3366ff33990033993333".
+                "99663399993399cc3399ff33cc0033cc3333cc6633cc9933cccc33ccff3".
+                "3ff0033ff3333ff6633ff9933ffcc33ffff660000660033660066660099".
+                "6600cc6600ff6633006633336633666633996633cc6633ff666600666633".
+                "6"x10 ."996666cc6666ff6699006699336699666699996699cc6699ff6".
+                "6cc0066cc3366cc6666cc9966cccc66ccff66ff0066ff3366ff6666ff99".
+                "66ffcc66ffff9900009900339900669900999900cc9900ff99330099333".
+                "39933669933999933cc9933ff9966009966339966669966999966cc9966".
+                "ff999900999933999966"."9"x10 ."cc9999ff99cc0099cc3399cc6699".
+                "cc9999cccc99ccff99ff0099ff3399ff6699ff9999ffcc99ffffcc0000c".
+                "c0033cc0066cc0099cc00cccc00ffcc3300cc3333cc3366cc3399cc33cc".
+                "cc33ffcc6600cc6633cc6666cc6699cc66cccc66ffcc9900cc9933cc996".
+                "6cc9999cc99cccc99ffcccc00cccc33cccc66cccc99"."c"x10 ."ffccf".
+                "f00ccff33ccff66ccff99ccffccccffffff0000ff0033ff0066ff0099ff".
+                "00ccff00ffff3300ff3333ff3366ff3399ff33ccff33ffff6600ff6633f".
+                "f6666ff6699ff66ccff66ffff9900ff9933ff9966ff9999ff99ccff99ff".
+                "ffcc00ffcc33ffcc66ffcc99ffccccffccffffff00ffff33ffff66ffff9".
+                "9ffffccffffff"."0"x240 ."d7"x219 ."818181d7d7"x3 ."d78181d7".
+                "d781d7d7d781"."d7"x7 ."81d7d7d7d7818181"."d7"x6 ."81d7d781d".
+                "7d78181d7d781d7d7d7d7"."81"x5 ."d7"x6 ."81d7d781d781d7d781d".
+                "781d7d781d781d7d781d781d7d7d781"."d7"x6 ."8181d7d7d781"."d7"x9
+                ."81d781d7d781d7d781d781"."d7"x6 ."81"."d7"x8 ."81d7d781d781".
+                "d7d781d781d7d781d781d7d781d781d7d7d781"."d7"x5 ."8181d7d7d7".
+                "d781"."d7"x9 ."8181d7d7d781d7d781d781"."d7"x6 ."81"."d7"x8
+                ."81d7d781d7"."818181d7d7"x2 ."81818181d781d781d781d7d7d7d78".
+                "181"."d7"x5 ."81"."d7"x9 ."8181d7d7d781818181d781"."d7"x6
+                ."81"."d7"x8 ."81d7d781d781d7"x2 ."d781d7d781d78181d78181d7d".
+                "7d78181"."d7"x6 ."81d7d7d7d78181d7d7d781d781d7d781d7d781d781".
+                "d7"x6 ."81"."d7"x8 ."818181d7d781d7d781d781d7d781d781d7d781".
+                "d781d7d7d781d7d7d781"."d7"x8 ."818181d78181d7d7d781d7d781d7".
+                "81d7d781d781818181d7d7d781"."d7"x221;
+            my $i = 0;
+            while ( 2*$i < length($logo) ) {
+                print GD chr(hex(substr($logo, 2*$i++, 2)));
+            }
+            close GD;
+        }
+    }
     push @Options, '--overlay=' . $overlay if ( -r $overlay );
     push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
 
@@ -3085,7 +3132,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.88 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.89 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
