@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.38 2003-03-07 01:34:47 kalt Exp $
+# $Id: drraw.cgi,v 1.39 2003-03-08 22:02:20 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1935,11 +1935,16 @@ sub DSConfig
     my $new = &DSNew('', '', '');
     param("${new}_DELETE", 'Y');
 
-    my %rrd;
+    my ( %rrd, %evt );
     my $file;
     foreach $file ( sort(@rrdfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.rrd$/ ) {
             $rrd{$file} = $datadirs{$1} . " " . $2;
+        }
+    }
+    foreach $file ( sort(@evtfiles) ) {
+        if ( $file =~ /^(.+)\/\/(.+)\.evt$/ ) {
+            $evt{$file} = $datadirs{$1} . " " . $2;
         }
     }
 
@@ -2012,7 +2017,13 @@ sub DSConfig
                 Tr(td({-align=>'center'},
                       checkbox(-name=>"${ds}_DELETE",
                                -label=>'', -value=>'Y')),
-                   td($DS{$ds}, br, 'Event Regex: ',
+                   td(popup_menu(-name=>"${ds}_File", -class=>'small',
+                                 -values=>[sort { &datafnsort($evt{$a},
+                                                              $evt{$b}) }
+                                           keys(%evt)],
+                                 -labels=>\%evt,
+                                 -default=>$DS{$ds}),
+                      br, 'Event Regex: ',
                       textfield(-name=>"${ds}_DS", -class=>'small',
                                 -default=>param("${ds}_DS")),
                       hidden("${ds}_File", param("${ds}_File"))),
