@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.2 2002-11-04 17:43:13 kalt Exp $
+# $Id: drraw.cgi,v 1.3 2002-11-06 01:40:36 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -458,6 +458,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             my %tDB;
             my $ds;
             foreach $ds ( sort keys(%DS) ) {
+                next if ( param("${ds}_File") eq '' );
                 if ( defined($tDB{param("${ds}_File")}) ) {
                     param("${ds}_File", $tDB{param("${ds}_File")});
                 } else {
@@ -1219,7 +1220,8 @@ sub GraphURL
 
 sub TMPLFind
 {
-    croak 'TMPLFind(filter, display)' unless ( scalar(@_) == 2 );
+    croak 'TMPLFind(filter, display)'
+        unless ( scalar(@_) == 0 || scalar(@_) == 2 );
     my ( $ex, $nex ) = ( @_ );
 
     %TMPL = ();
@@ -1262,6 +1264,7 @@ sub TMPLConfig
 
     my ( %once, $ds, $base );
     foreach $ds ( sort keys(%DS) ) {
+        next if ( param("${ds}_File") eq '' );
         next if ( $once{$DS{$ds}} );
         $once{$DS{$ds}} = 1;
         my $dbname = substr(param("${ds}_File"),
