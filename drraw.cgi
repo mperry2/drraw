@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185 2004-10-15 00:21:02 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.1 2004-11-02 02:06:48 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -220,7 +220,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.185 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.1 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2471,7 +2471,7 @@ sub DBFinder
         my $dir = $File::Find::dir;
         my $start;
         foreach $start ( keys(%datadirs) ) {
-            $dir =~ s/^${start}\///;
+            $dir =~ s/^${start}(\/|$)//;
             if ( $dir ne $File::Find::dir ) {
                 $dir .= '/' unless ( $dir eq '' );
                 if ( $_ =~ /\.rrd$/ ) {
