@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.4 2002-11-11 19:46:22 kalt Exp $
+# $Id: drraw.cgi,v 1.5 2002-11-20 00:44:02 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -314,8 +314,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                $GraphsById{param('Graph')}))),
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL('Browse', 'AllGraphs')},
-                            b('[Home]'))),
-                       td({-align=>'right', -valign=>'top'},
+                            b('[Home]')),
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Graph', param('Graph'))},
                             '[Edit]')));
@@ -342,8 +341,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                $TMPL{param('Base')}))),
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL('Browse', 'AllTemplates')},
-                            b('[Home]'))),
-                       td({-align=>'right', -valign=>'top'},
+                            b('[Home]')),
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Template', param('Template'))},
                             '[Edit]')));
