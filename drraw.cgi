@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.42 2003-03-11 02:43:18 kalt Exp $
+# $Id: drraw.cgi,v 1.43 2003-03-11 22:53:18 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2249,7 +2249,7 @@ sub DRAW
                         my @subs = ( $file =~ /$re/ );
                         $label = &ExpandMatches($label, \@subs);
                         push @ELEM, &DRAW_Element($ds . $count,
-                                                  param("${ds}_RRA"),
+                                                  param("${ds}_RRA") .'',
                                                   param("${ds}_tCDEF"),
                                                   param("${ds}_tType"),
                                                   ( scalar(@colors) == 0 ) ?
@@ -2276,7 +2276,7 @@ sub DRAW
                 if ( param("${ds}_CDEF") ne ''
                      && param("${ds}_Type") !~ /RULE$/ );
 
-            push @ELEM, &DRAW_Element($ds, param("${ds}_RRA"),
+            push @ELEM, &DRAW_Element($ds, param("${ds}_RRA") .'',
                                       param("${ds}_CDEF"),
                                       param("${ds}_Type"),
                                       param("${ds}_Color"),
