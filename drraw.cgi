@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.18 2003-02-08 23:21:24 kalt Exp $
+# $Id: drraw.cgi,v 1.19 2003-02-08 23:25:44 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -354,7 +354,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               img({-src=>'/icons/folder.gif', -border=>0}),
               ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'), br;
     }
-
 
     print
         $drrawhome,
@@ -879,39 +878,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     &Indexes_Load;
     &Cache_Load;
-    print
-        header,
-        start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-        h1({-align=>'center'}, a({-href=>&MakeURL},
-                                 'Draw Round Robin Archives on the Web')),
-        hr;
-
-    # It's all a big form..
-    print
-        start_form(-method=>'POST'),
-        '<input type=hidden name=Type value=DB>';
-
-    # Validate name here so that we can stay in editing mode..
-    if ( param('USERSAID') eq 'Save Dashboard' ) {
-        if ( param('dTitle') !~ /^(\S| )+$/ ) {
-            &Error('Invalid Dashboard Name: ' . param('dTitle'));
-            Delete('USERSAID');
-        } elsif ( !defined(param('dGrouped')) && param('dCols') < 1 ) {
-            &Error('Invalid Number of Columns: ' . param('dCols'));
-            Delete('USERSAID');
-        }
-    }
 
     # Avoids having to check whether it's defined below..
     param('USERSAID', 'New') unless ( defined(param('USERSAID')) );
-
-    # New editing session based on an existing graph?
-    if ( param('USERSAID') eq 'Edit' ) {
-        my ( $user, $board ) = ( param('USERSAID'), param('Dashboard') );
-        &Definition_Load('d' . $board);
-        param('USERSAID', $user);
-        param('Dashboard', $board);
-    }
 
     # Deleting a saved definition
     if ( param('USERSAID') eq 'Delete' ) {
@@ -921,35 +890,88 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 || ( $level == 1
                      && $ENV{'REMOTE_USER'} ne $BoardsById{$1}{'Owner'} ) ) {
                 print
+                    header,
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+                    h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+                    hr,
                     h1('Permission Denied!');
             } else {
                 unlink "${saved_dir}/d" . $1; # Untaint
                 print
+                    header,
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW',
+                               -head=>meta({-http_equiv=>'refresh',
+                                            -content=>'1;URL=' .
+                                                &MakeURL('Browse',
+                                                         'AllDashboards')})),
+                    h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+                    hr,
                     h1('Board Deleted!');
             }
         } else {
-            &Error('Deletion failed.');
-        }
-    } elsif ( param('USERSAID') eq 'Save Dashboard'
-              || param('USERSAID') eq 'Clone Dashboard' ) {
-        # Saving/Cloning a definition
-        my $dname = time . '.' . $$;
-        $dname = param('Dashboard')
-            if ( defined(param('Dashboard'))
-                 && param('USERSAID') eq 'Save Dashboard' );
-        if (Definition_Save('d' . $dname)
-            && Indexes_Save('d', $dname, param('dTitle'))) {
             print
-                h1('Dashboard Saved!'),
-                p('The graph you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
-                  a({-href=>MakeURL('Mode', 'view', 'Dashboard', $dname)},
-                    MakeURL('Mode', 'view', 'Dashboard', $dname))),
-                p(a({-href=>MakeURL('Browse', 'AllDashboards')},
-                    'Click here to return to the main page'),
-                  '.');
+                header,
+                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+                h1({-align=>'center'}, a({-href=>&MakeURL},
+                                 'Draw Round Robin Archives on the Web')),
+                hr,
+                &Error('Deletion failed.');
         }
     } else {
+        print
+            header,
+            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+            h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+            hr;
+    }
+
+    # New editing session based on an existing graph?
+    if ( param('USERSAID') eq 'Edit' ) {
+        my ( $user, $board ) = ( param('USERSAID'), param('Dashboard') );
+        &Definition_Load('d' . $board);
+        param('USERSAID', $user);
+        param('Dashboard', $board);
+    }
+
+    if ( param('USERSAID') eq 'Save Dashboard'
+              || param('USERSAID') eq 'Clone Dashboard' ) {
+        if ( param('dTitle') !~ /^(\S| )+$/ ) {
+            &Error('Invalid Dashboard Name: ' . param('dTitle'));
+        } elsif ( !defined(param('dGrouped')) && param('dCols') < 1 ) {
+            &Error('Invalid Number of Columns: ' . param('dCols'));
+        } else {
+            # Saving/Cloning a definition
+            my $dname = time . '.' . $$;
+            $dname = param('Dashboard')
+                if ( defined(param('Dashboard'))
+                     && param('USERSAID') eq 'Save Dashboard' );
+            if (Definition_Save('d' . $dname)
+                && Indexes_Save('d', $dname, param('dTitle'))) {
+                print
+                    h1('Dashboard Saved!'),
+                    p('The dashboard you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
+                      a({-href=>MakeURL('Mode', 'view', 'Dashboard', $dname)},
+                        MakeURL('Mode', 'view', 'Dashboard', $dname))),
+                    p('You may continue editing, or ',
+                      a({-href=>MakeURL('Browse', 'AllDashboards')},
+                        'return to the main page'),
+                      '.');
+            }
+        }
+        print hr;
+    }
+
+    if ( param('USERSAID') ne 'Delete' ) {
         # Finally, edition pages
+
+        # It's all a big form..
+        print
+            start_form(-method=>'POST'),
+            '<input type=hidden name=Type value=DB>';
+
         print p({-class=>'help'},
                 table({-width=>'70%', -align=>'center'},
                       'A dashboard is a collection of graph previews.  Defining a dashboard is a simple matter of selecting which graphs and templates will appear on it.  There are two basic types of boards:',
@@ -1003,18 +1025,18 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         &BoardConfig;
 
         print
-            end_form,
-            $drrawhome;
+            end_form;
         
         if ( $DEBUG ) {
             print
                 hr,
                 &Dump;
         }
-
-        print
-            end_html;
     }
+
+    print
+        $drrawhome,
+        end_html;
 } else {
     #
     # Editing pages
@@ -1030,30 +1052,78 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     &Indexes_Load;
 
-    print
-        header,
-        start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-        h1({-align=>'center'}, a({-href=>&MakeURL},
-                                 'Draw Round Robin Archives on the Web')),
-        hr;
-
-    # It's all a big form..
-    print
-        start_form(-method=>'POST');
-
     # Avoids having to check whether it's defined below..
     param('USERSAID', 'New') unless ( defined(param('USERSAID')) );
 
-    # Validate graph name here so that we can stay in editing mode..
-    if ( param('USERSAID') eq 'Save Graph' 
-         && param('gTitle') !~ /^(\S| )+$/ ) {
-        &Error('Invalid Graph Name: ' . param('gTitle'));
-        Delete('USERSAID');
-    }
-    if ( param('USERSAID') eq 'Save Template' 
-         && param('tName') !~ /^(\S| )+$/ ) {
-        &Error('Invalid Template Name: ' . param('tName'));
-        Delete('USERSAID');
+    # Deleting a saved definition
+    if ( param('USERSAID') eq 'Delete' ) {
+        if ( defined(param('Graph')) && param('Graph') =~ /^(\d+\.\d+)$/ ) {
+            if ($level == 0
+                || ( $level == 1
+                     && $ENV{'REMOTE_USER'} ne $GraphsById{$1}{'Owner'} ) ) {
+                print
+                    header,
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+                    h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+                    hr,
+                    h1('Permission Denied!');
+            } else {
+                unlink "${saved_dir}/g" . $1; # Untaint
+                print
+                    header,
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW',
+                               -head=>meta({-http_equiv=>'refresh',
+                                            -content=>'1;URL=' .
+                                                &MakeURL('Browse',
+                                                         'AllGraphs')})),
+                    h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+                    hr,
+                    h1('Graph Deleted!');
+            }
+        } elsif ( defined(param('Template'))
+                  && param('Template') =~ /^(\d+\.\d+)$/ ) {
+            if ($level == 0
+                || ( $level == 1
+                     && $ENV{'REMOTE_USER'} ne $TemplatesById{$1}{'Owner'} ) ){
+                print
+                    header,
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+                    h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+                    hr,
+                    h1('Permission Denied!');
+            } else {
+                unlink "${saved_dir}/t" . $1;
+                print
+                    header,
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW',
+                               -head=>meta({-http_equiv=>'refresh',
+                                            -content=>'1;URL=' .
+                                                &MakeURL('Browse',
+                                                         'AllTemplates')})),
+                    h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+                    hr,
+                    h1('Template Deleted!');
+            }
+        } else {
+            print
+                header,
+                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+                h1({-align=>'center'}, a({-href=>&MakeURL},
+                                 'Draw Round Robin Archives on the Web')),
+                hr,
+            &Error('Deletion failed.');
+        }
+    } else {
+        print
+            header,
+            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
+            h1({-align=>'center'}, a({-href=>&MakeURL},
+                                     'Draw Round Robin Archives on the Web')),
+            hr;
     }
 
     # New editing session based on an existing graph?
@@ -1067,81 +1137,73 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         param('Template', $template) if ( defined($template) );
     }
 
-    # Deleting a saved definition
-    if ( param('USERSAID') eq 'Delete' ) {
-        if ( defined(param('Graph')) && param('Graph') =~ /^(\d+\.\d+)$/ ) {
-            if ($level == 0
-                || ( $level == 1
-                     && $ENV{'REMOTE_USER'} ne $GraphsById{$1}{'Owner'} ) ) {
-                print
-                    h1('Permission Denied!');
-            } else {
-                unlink "${saved_dir}/g" . $1; # Untaint
-                print
-                    h1('Graph Deleted!');
-            }
-        } elsif ( defined(param('Template'))
-                  && param('Template') =~ /^(\d+\.\d+)$/ ) {
-            if ($level == 0
-                || ( $level == 1
-                     && $ENV{'REMOTE_USER'} ne $TemplatesById{$1}{'Owner'} ) ){
-                print
-                    h1('Permission Denied!');
-            } else {
-                unlink "${saved_dir}/t" . $1;
-                print
-                    h1('Template Deleted!');
-            }
-        } else {
-            &Error('Deletion failed.');
-        }
-    } elsif ( param('USERSAID') eq 'Save Graph'
+    if ( param('USERSAID') eq 'Save Graph'
               || param('USERSAID') eq 'Clone Graph' ) {
-    # Saving a graph
-        my $gname = time . '.' . $$;
-        $gname = param('Graph')
-            if ( defined(param('Graph'))
-                 && param('USERSAID') eq 'Save Graph' );
-        &DSLoad;
-        if (Definition_Save('g' . $gname)
-            && Indexes_Save('g', $gname, param('gTitle'))) {
-            print
-                h1('Graph Saved!'),
-                p('The graph you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
-                  a({-href=>MakeURL('Mode', 'view', 'Graph', $gname)},
-                    MakeURL('Mode', 'view', 'Graph', $gname))),
-                p(a({-href=>MakeURL('Browse', 'AllGraphs')},
-                    'Click here to return to the main page'),
-                  '.');
+        # Saving a graph
+        if ( param('gTitle') !~ /^(\S| )+$/ ) {
+            &Error('Invalid Graph Name: ' . param('gTitle'));
+        } else {
+            my $gname = time . '.' . $$;
+            $gname = param('Graph')
+                if ( defined(param('Graph'))
+                     && param('USERSAID') eq 'Save Graph' );
+            &DSLoad;
+            if (Definition_Save('g' . $gname)
+                && Indexes_Save('g', $gname, param('gTitle'))) {
+                print
+                    h1('Graph Saved!'),
+                    p('The graph you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
+                      a({-href=>MakeURL('Mode', 'view', 'Graph', $gname)},
+                        MakeURL('Mode', 'view', 'Graph', $gname))),
+                    p('You may continue editing, or ',
+                      a({-href=>MakeURL('Browse', 'AllGraphs')},
+                        'return to the main page'),
+                      '.');
+            }
         }
+        print hr;
     } elsif ( param('USERSAID') eq 'Save Template'
               || param('USERSAID') eq 'Clone Template' ) {
-    # Saving a template
-        my $tname = time . '.' . $$;
-        $tname = param('Template')
-            if ( defined(param('Template'))
-                 && param('USERSAID') eq 'Save Template' );
-        if (Definition_Save('t' . $tname)
-            && Indexes_Save('t', $tname, param('tName'), param('tRegex'),
-                         param('tNiceRegex'))) {
-            print
-                h1('Template Saved!'),
-                p('The template you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
-                  a({-href=>MakeURL('Mode', 'view', 'Template', $tname)},
-                    MakeURL('Mode', 'view', 'Template', $tname))),
-                p(a({-href=>MakeURL('Browse', 'AllTemplates')},
-                    'Click here to return to the main page'),
-                  '.');
+        # Saving a template
+        if ( param('tName') !~ /^(\S| )+$/ ) {
+            &Error('Invalid Template Name: ' . param('tName'));
+        } else {
+            my $tname = time . '.' . $$;
+            $tname = param('Template')
+                if ( defined(param('Template'))
+                     && param('USERSAID') eq 'Save Template' );
+            if (Definition_Save('t' . $tname)
+                && Indexes_Save('t', $tname, param('tName'), param('tRegex'),
+                                param('tNiceRegex'))) {
+                print
+                    h1('Template Saved!'),
+                    p('The template you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
+                      a({-href=>MakeURL('Mode', 'view', 'Template', $tname)},
+                        MakeURL('Mode', 'view', 'Template', $tname))),
+                    p('You may continue editing, or ',
+                      a({-href=>MakeURL('Browse', 'AllTemplates')},
+                        'return to the main page'),
+                      '.');
+            }
         }
-    } else {
+        print hr;
+    }
+
+    if ( param('USERSAID') ne 'Delete' ) {
         # General edition page
+
+        # It's all a big form..
+        print
+            start_form(-method=>'POST');
+
         if ( param('USERSAID') eq 'Refresh' ) {
             &DBFind;
         } else {
             &Cache_Load;
         }
 
-        &DSLoad;
+        &DSLoad unless ( param('USERSAID') eq 'Save Graph'
+                         || param('USERSAID') eq 'Clone Graph' );
         &Sort_Colors_Init;
 
         my $old = scalar(keys(%DS));
@@ -1260,21 +1322,19 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           'The first step in creating a graph is to choose which data to use.  The table below has a list of all the database files made available (by configuration) to ', em('drraw'), ' from which you can choose individual data source(s) and the associated RRA(s).', br, br, 'Select at least one database file, and one RRA to proceed.'));
         }
         &DBChooser;
-    }
 
-    # Okay.. finishing up now...
-
-    print
-        end_form,
-        $drrawhome;
-    
-    if ( $DEBUG ) {
         print
-            hr,
-            &Dump;
+            end_form;
+    
+        if ( $DEBUG ) {
+            print
+                hr,
+                &Dump;
+        }
     }
 
     print
+        $drrawhome,
         end_html;
 }
 
