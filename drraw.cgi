@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.133 2004-04-09 19:18:03 kalt Exp $
+# $Id: drraw.cgi,v 1.134 2004-04-09 23:42:23 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -454,7 +454,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
                        keys(%BoardsById) ) {
             &BoardFind($did);
-            my @extra = ( '', '' );
+            my @extra;
             if ( defined($BoardsById{$did}{'Filters'}) ) {
                 $extra[0] = ' (' . scalar(keys(%DBTMPL)) . ')';
                 $extra[1] =
@@ -462,6 +462,15 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     submit(-name=>'Mode', -value=>'view') .
                     '<input type=hidden name=Dashboard value='. $did ." />\n" .
                     popup_menu(-name=>'Base', -values=>[sort keys(%DBTMPL)]) .
+                    end_form;
+            } else {
+                $extra[0] = '';
+                $extra[1] =
+                    start_form(-method=>'GET') .
+                    submit(-name=>'Mode', -value=>'view') .
+                    ' with filter: ' .
+                    '<input type=hidden name=Dashboard value='. $did ." />" .
+                    textfield(-name=>'Filter', -default=>'') .
                     end_form;
             }
             print
@@ -660,6 +669,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Save what we need later on
                 my $board = param('Dashboard');
                 my $base = param('Base');
+                my $filter = param('Filter');
                 my $view = param('View');
                 my $start = param('Start');
                 my $end = param('End');
@@ -697,7 +707,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             a({-href=>&MakeURL('Mode', 'view',
                                                'Dashboard', $board,
                                                'Base', $base,
-                                               'View', $view)},
+                                               'View', $view,
+                                               'Filter', $filter)},
                               ' [' . $dv_name[$view] . '] ');
                     }
                     $view += 1;
@@ -706,15 +717,25 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Display custom view entry fields
                 print
                     '</p>',
-                    p({-align=>'center'},
-                      start_form({-align=>'center', -method=>'GET'}),
-                      '<input type=hidden name=View value=-1 />',
-                      '<input type=hidden name=Dashboard value='. $board .' />',
-                      '<input type=hidden name=Base value="'. $base .'" />',
-                      'Start: ', textfield(-name=>'Start'),
-                      'End: ', textfield(-name=>'End'),
-                      submit(-name=>'Mode', -value=>'view'),
-                      end_form);
+                    '<p align="center">',
+                    start_form({-align=>'center', -method=>'GET'}),
+                    '<input type=hidden name=View value=-1 />',
+                    '<input type=hidden name=Dashboard value='. $board .' />',
+                    'Start: ', textfield(-name=>'Start'),
+                    'End: ', textfield(-name=>'End');
+                if ( defined($base) ) {
+                    print
+                        '<input type=hidden name=Base value="'. $base .'" />';
+                } else {
+                    print
+                        '<br>',
+                        'Filter: ',
+                        textfield(-name=>'Filter', -value=>$filter),
+                        '<br>';
+                }
+                print
+                    submit(-name=>'Mode', -value=>'view'),
+                    '</p>';
 
                 # Validate Start/End times
                 if ( defined(&RRDs::times) ) {
@@ -761,20 +782,32 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             $titem =~ s/^t//;
                             my @list = ();
                             if ( param("${item}_type") eq 'List' ) {
-                                @list = param("${item}_list");
+                                &TMPLFind($TemplatesById{$titem}{'Filter'},
+                                          $TemplatesById{$titem}{'Display'});
+                                foreach ( param("${item}_list") ) {
+                                    push @list, $_
+                                        if ( !defined($filter)
+                                             || $TMPL{$_} =~ /$filter/ );
+                                }
                             } elsif ( param("${item}_type") eq 'Regex' ) {
                                 &TMPLFind($TemplatesById{$titem}{'Filter'},
                                           $TemplatesById{$titem}{'Display'});
                                 my $rx = param("${item}_regex");
                                 foreach ( keys(%TMPL) ) {
                                     push @list, $_
-                                        if ( $TMPL{$_} =~ /$rx/ );
+                                        if ( $TMPL{$_} =~ /$rx/
+                                             && ( !defined($filter)
+                                                  || $TMPL{$_} =~ /$filter/ ));
                                 }
                             } elsif ( param("${item}_type") eq 'All' ) {
                                 &TMPLFind($TemplatesById{$titem}{'Filter'},
                                           $TemplatesById{$titem}{'Display'});
-                                @list = sort { $TMPL{$a} cmp $TMPL{$b} }
-                                    keys(%TMPL);
+                                foreach ( sort { $TMPL{$a} cmp $TMPL{$b} }
+                                          keys(%TMPL) ) {
+                                    push @list, $_
+                                        if ( !defined($filter)
+                                             || $TMPL{$_} =~ /$filter/ );
+                               }
                             } elsif ( param("${item}_type") eq 'Base' ) {
                                 @list = ( $DBTMPL{$base}{$item} )
                                     if ( defined($DBTMPL{$base}{$item}) );
@@ -784,7 +817,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                        em('Error in dashboard definition'));
                                 $col += 1;
                             }
-                            
+
                             while ( scalar(@list) > 0 ) {
                                 print
                                     td(a({-href=>MakeURL('Mode', 'view',
@@ -834,15 +867,25 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             &TMPLFind($TemplatesById{$titem}{'Filter'},
                                       $TemplatesById{$titem}{'Display'});
                             if ( param("${item}_type") eq 'List' ) {
-                                @list = param("${item}_list");
+                                foreach ( param("${item}_list") ) {
+                                    push @list, $_
+                                        if ( !defined($filter)
+                                             || $TMPL{$_} =~ /$filter/ );
+                                }
                             } elsif ( param("${item}_type") eq 'Regex' ) {
                                 my $rx = param("${item}_regex");
                                 foreach ( keys(%TMPL) ) {
                                     push @list, $_
-                                        if ( $TMPL{$_} =~ /$rx/ );
+                                        if ( $TMPL{$_} =~ /$rx/
+                                             && ( !defined($filter)
+                                                  || $TMPL{$_} =~ /$filter/ ));
                                 }
                             } elsif ( param("${item}_type") eq 'All' ) {
-                                @list = keys(%TMPL);
+                                foreach ( keys(%TMPL) ) {
+                                    push @list, $_
+                                        if ( !defined($filter)
+                                             || $TMPL{$_} =~ /$filter/ );
+                                }
                             } else {
                                 &Error('Error in dashboard definition');
                             }
@@ -3643,7 +3686,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.133 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.134 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
