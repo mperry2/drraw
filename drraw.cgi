@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.129 2004-04-01 01:35:26 kalt Exp $
+# $Id: drraw.cgi,v 1.130 2004-04-02 00:25:02 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2864,7 +2864,7 @@ sub DRAW
                 unless ( $out eq '-' );
         }
     } elsif ( $mode > 0 && $out ne '-' ) {
-        my $lm = (stat($out))[9];
+        my $lm = &time2str((stat($out))[9]);
         open IMG, "< $out" or die "Failed to open cached file $out: $!\n";
         if ( $out =~ /-$/ ) {
             # New cache file, let's rename it so that others can use it.
@@ -2874,10 +2874,17 @@ sub DRAW
             # Extract the expiration date
             $out =~ s/.+cached-image-[^-]+-//;
         }
-        print header(-type=>'image/' . lc(param('gFormat')),
-                     -expires=>&time2str($out),
-                     -last_modified=>&time2str($lm));
-        while (<IMG>) { print; };
+        if ( !defined($ENV{'HTTP_IF_MODIFIED_SINCE'})
+             || $ENV{'HTTP_IF_MODIFIED_SINCE'} ne $lm ) {
+            print header(-type=>'image/' . lc(param('gFormat')),
+                         -expires=>&time2str($out), -last_modified=>$lm);
+            while (<IMG>) { print; };
+        } else {
+            # Apache would do this for us, but why bother sending the data?
+            print header(-status=>'304',
+                         -type=>'image/' . lc(param('gFormat')),
+                         -expires=>&time2str($out), -last_modified=>$lm);
+        }
         close IMG;
     }
 
@@ -3558,7 +3565,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.129 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.130 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
