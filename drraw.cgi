@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.46 2003-03-12 16:50:32 kalt Exp $
+# $Id: drraw.cgi,v 1.47 2003-03-12 16:59:28 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1915,6 +1915,7 @@ sub DSLoad
             $fre =~ s!/+!/!g;
             param(-name=>"${ds}_File", -value=>$fre);
             $DS{$ds} = param("${ds}_File");
+            param(-name=>"${ds}_Type", -value=>'-Nothing-');
         } elsif ( param("${ds}_File") ne '' ) {
             if ( param("${ds}_File") =~ /^(.+)\/\/(.+).(rrd|evt)$/ ) {
                 $DS{$ds} = $datadirs{$1} . " " . $2;
@@ -1928,8 +1929,8 @@ sub DSLoad
             &Error("CDEF ${ds} configured but NOT defined!")
                 if ( param("${ds}_CDEF") eq '' );
         }
-        param("${ds}_Color", 'White')
-            if ( param("${ds}_Type") =~ /(PRINT|COMMENT)/ );
+        param(-name=>"${ds}_Color", -value=>'White')
+            if ( param("${ds}_Type") =~ /(PRINT|COMMENT|-Nothing-)/ );
     }
     param(-name=>'DS', -value=>[keys(%DS)]);
 }
@@ -2278,8 +2279,8 @@ sub DRAW
                         $count += 1;
                     }
                 }
-                push @CDEF, join(':', 'CDEF',
-                                 $ds .'='. $dsdef);
+                push @CDEF, join(':', 'CDEF', $ds .'='. $dsdef)
+                    unless ( param("${ds}_Formula") eq '' );
             } else {
                 push @DEF, join(':', 'DEF',
                                 $ds . '=' . param("${ds}_File"),
