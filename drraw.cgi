@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.8 2004-11-11 01:59:21 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.9 2004-11-13 20:01:22 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -61,7 +61,7 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 
 # Configuration variable declarations, and default settings
 use vars qw ( $title $header $footer
-              %datadirs $dsfilter_def @rranames %rranames $vrefresh
+              %datadirs $dsfilter_def @rranames %rranames $vrefresh $drefresh
               @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
               $use_rcs $saved_dir $clean_cache $tmp_dir $ERRLOG %users
               %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
@@ -226,7 +226,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.185.2.8 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.9 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -785,7 +785,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # potentially cause _many_ graphs to be drawn.  As this is
                 # typically done for relatively long period of times and
                 # small(er) images, there really is little point in having a
-                # short page refresh, so let's spare the server.
+                # short page refresh to get many cached images, so let's spare
+                # the server.
                 my ( $startts, $endts ) = ( 0, time );
                 my $ttl = 1800; # 30m Default for dashboards
                 if ( defined(&RRDs::times) ) {
@@ -815,6 +816,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         }
                     }
                 }
+                # The above calculations can result in short refresh times
+                # depends on how sensible the configuration and user settings
+                # are.
+                $ttl = $drefresh unless ( $ttl > $drefresh );
 
                 # Header
                 print
