@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.94 2003-11-01 22:33:19 kalt Exp $
+# $Id: drraw.cgi,v 1.95 2003-11-01 22:47:54 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2244,7 +2244,10 @@ sub GOptions
               Tr(td('Image Format'),
                  td(popup_menu(-name=>'gFormat', -class=>'normal',
                                -values=>['PNG', 'GIF'],
-                               -default=>param('gFormat'))))),
+                               -default=>param('gFormat')))),
+              Tr(td('Additional rrdgraph Options'),
+                 td(textfield(-name=>'gRaw', -size=>30, -class=>'normal',
+                              -default=>param('gRaw'))))),
               p({-align=>'center'}, submit(-name=>'USERSAID',
                                            -value=>'Update'));
 }
@@ -2498,6 +2501,7 @@ sub DRAW
     }
     push @Options, '--overlay=' . $overlay if ( -r $overlay );
     push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
+    push @Options, split(/ /, param('gRaw')) if ( defined(param('gRaw')) );
 
     RRDs::graph(($mode > 0) ? '-' : '/dev/null', @Options, @DEF, @CDEF, @ELEM);
     if ( defined(RRDs::error) ) {
@@ -3156,7 +3160,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.94 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.95 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
