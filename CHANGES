@@ -1,4 +1,17 @@
-$Id: CHANGES,v 1.3 2002-12-29 02:40:10 kalt Exp $
+$Id: CHANGES,v 1.4 2003-02-17 22:16:20 kalt Exp $
+
+Changes since 0.4a [2002/12/28]:
+
+- Graph/Template editor now allows changing a DS file.
+- Added validation checks for $tmp_dir and $saved_dir configuration settings.
+- Cache refresh timer is now configurable ($crefresh configuration setting).
+- Template file generation slightly enhanced (** in addition to *).
+- Added support for "event files" allowing easy generation of VRULE elements.
+- Enhanced dashboards to allow for "dashboard templates".
+- Optionally limit how long a CGI may run ($maxtime configuration setting).
+- Fixed error reporting to only output HTML code when producing an HTML page.
+- Various changes to the UI to improve user experience/friendliness.
+- Added "/bin" to the PATH for File::Find (reported by Bill Bradley).
 
 Changes since 0.3a [2002/11/19]:
 

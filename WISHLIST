@@ -1,6 +1,11 @@
-* (Server side) graph cache
+* Keep up with RRDTOOL:
+	- start/end/step parameters for DEF
+	- --no-minor (undocumented rrdgraph flag)
+	- new TICK/PART commands
+	- redefined PRINT/GPRINT
+	- STACK/HRULE deprecation
 
-* Enhance dashboards to support templating
+* (Server side) graph cache
 
 Expand the template concept to allow:
   * Automatic generation of simple CDEFs.  (Example: Sum of all DB/DS
@@ -8,3 +13,9 @@ Expand the template concept to allow:
 
   * Automatic generation of graphs DSs.  (Example: Stack all DB/DS matching a
     regex.)
+
+Consider the following enhancements:
+  * Dashboard style display for templates & dashboards
+    (e.g. multiple base selections)
+
+  * Allowing to filter grouped dashboards

@@ -1,6 +1,6 @@
 #! /usr/local/bin/perl -T -w
 #
-# Copyright (C) 2002 Christophe Kalt
+# Copyright (C) 2002, 2003 Christophe Kalt
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.30 2003-02-17 18:29:20 kalt Exp $
+# $Id: drraw.cgi,v 1.31 2003-02-17 22:16:21 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -137,7 +137,7 @@ my $CSS = <<END;
 -->
 END
 
-my $VERSION = '0.4a';
+my $VERSION = '0.5a';
 my $DEBUG = 0;
 
 # This one should be configurable
