@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.127 2004-04-01 00:44:46 kalt Exp $
+# $Id: drraw.cgi,v 1.128 2004-04-01 01:06:05 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2765,12 +2765,15 @@ sub DRAW
     if ( $mode > 0 ) {
         my $secs;
         if ( defined(&RRDs::times) ) {
-            $secs = RRDs::times(( defined(param('Start'))
-                                  && param('Start') ne '' ) ? param('Start')
-                                : 'end - 1 day',
-                                ( defined(param('End'))
-                                  && param('End') ne '' ) ? param('End')
-                                : 'now' );
+            my ( $s, $e ) = RRDs::times(( defined(param('Start'))
+                                          && param('Start') ne '' )
+                                        ? param('Start')
+                                        : 'end - 1 day',
+                                        ( defined(param('End'))
+                                          && param('End') ne '' )
+                                        ? param('End')
+                                        : 'now' );
+            $secs = $e - $s + 1;
             if ( defined(param('gWidth')) && param('gWidth') =~ /(\d+)/ ) {
                 $ttl = int($secs / $1); # Untaint
             } else {
@@ -3553,7 +3556,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.127 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.128 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
