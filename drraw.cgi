@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.131 2004-04-09 01:15:23 kalt Exp $
+# $Id: drraw.cgi,v 1.132 2004-04-09 01:27:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -682,7 +682,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     $view += 1;
                 }
 
-                # Display custom view entry fields, start dashboard table
+                # Display custom view entry fields
                 print
                     '</p>',
                     p({-align=>'center'},
@@ -693,7 +693,24 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       'Start: ', textfield(-name=>'Start'),
                       'End: ', textfield(-name=>'End'),
                       submit(-name=>'Mode', -value=>'view'),
-                      end_form),
+                      end_form);
+
+                # Validate Start/End times
+                if ( defined(&RRDs::times) ) {
+                    RRDs::times(( defined(param('Start'))
+                                  && param('Start') ne '' )
+                                ? param('Start') : 'end - 1 day',
+                                ( defined(param('End'))
+                                  && param('End') ne '' )
+                                ? param('End') : 'now' );
+        
+                    if ( defined(RRDs::error) ) {
+                        &Error(RRDs::error);
+                    }
+                }
+
+                # Start dashboard table
+                print
                     '<p>',
                     start_table({-border=>0,-align=>'center'});
 
@@ -991,6 +1008,20 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   'End: ', textfield(-name=>'End'),
                   submit(-name=>'Mode', -value=>'view'),
                   end_form);
+
+            # Validate Start/End times
+            if ( defined(&RRDs::times) ) {
+                RRDs::times(( defined(param('Start'))
+                              && param('Start') ne '' )
+                            ? param('Start') : 'end - 1 day',
+                            ( defined(param('End'))
+                              && param('End') ne '' )
+                            ? param('End') : 'now' );
+                  
+                if ( defined(RRDs::error) ) {
+                    &Error(RRDs::error);
+                }
+            }
 
             if ( defined(param('View')) ) {
                 print
@@ -2558,6 +2589,22 @@ sub DRAW
                                            ( defined(param('End'))
                                              && param('End') ne '' )
                                            ? param('End') : 'now' );
+        
+        if ( defined(RRDs::error) ) {
+            if ( $mode == 0 ) {
+                &Error(RRDs::error);
+                return 0;
+            } else {
+                die 'Failed to produce graph: '. RRDs::error;
+            }
+        }
+
+        die "Invalid result ($startts) from RRDs::times()\n"
+            unless ( $startts =~ /(\d+)/ );
+        $startts = $1; # Untaint
+        die "Invalid result ($endts) from RRDs::times()\n"
+            unless ( $endts =~ /(\d+)/ );
+        $endts = $1; # Untaint
     }
 
     my $pad = "\001";
@@ -3565,7 +3612,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.131 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.132 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
