@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.12 2004-11-10 02:57:00 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.13 2004-11-11 02:12:55 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -3050,8 +3050,8 @@ sub DRAW
                 open IMG, "< $out" or
                     die "Failed to open temporary cached file $out: $!\n";
             } else {
-                open IMG, "< $out"
-                    or die "Failed to open renamed cached file $out: $!\n";
+                open IMG, "< $new"
+                    or die "Failed to open renamed cached file $new: $!\n";
             }
             $out = time + $ttl;
         } else {
@@ -3878,7 +3878,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.12 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.13 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
