@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.169 2004-08-17 00:52:52 kalt Exp $
+# $Id: drraw.cgi,v 1.170 2004-08-17 00:57:14 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1460,7 +1460,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
         # It's all a big form..
         print
-            start_form(-method=>'POST'),
+            $EditorJS,
+            start_form(-method=>'POST', -name=>'Editor'),
             '<input type=hidden name=Type value=DB>';
 
         print
@@ -3809,7 +3810,8 @@ sub BoardConfig
         print
             '<tr>',
             td({-align=>'center'},
-               checkbox(-name=>"${item}_DELETE", -label=>'', -value=>'Y')),
+               checkbox(-name=>"${item}_DELETE", -label=>'', -value=>'Y',
+                        -onclick=>"DisableToggle(\"${item}\")")),
             td({-align=>'center'},
                textfield(-name=>"${item}_Seq", -class=>'small',
                          -default=>param("${item}_Seq"),
@@ -4255,7 +4257,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.169 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.170 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
