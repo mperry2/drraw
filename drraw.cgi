@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.61 2003-07-16 01:57:34 kalt Exp $
+# $Id: drraw.cgi,v 1.62 2003-07-19 01:30:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -596,11 +596,20 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         print
                             ' [' . $dv_name[$view] . '] ';
                     } else {
-                        print
-                            a({-href=>&MakeURL('Mode', 'view',
-                                               'Dashboard', $board,
-                                               'View', $view)},
-                              ' [' . $dv_name[$view] . '] ');
+                        if ( defined($base) ) {
+                            print
+                                a({-href=>&MakeURL('Mode', 'view',
+                                                   'Dashboard', $board,
+                                                   'Base', $base,
+                                                   'View', $view)},
+                                  ' [' . $dv_name[$view] . '] ');
+                        } else {
+                            print
+                                a({-href=>&MakeURL('Mode', 'view',
+                                                   'Dashboard', $board,
+                                                   'View', $view)},
+                                  ' [' . $dv_name[$view] . '] ');
+                        }
                     }
                     $view += 1;
                 }
