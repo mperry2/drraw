@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.45 2003-03-12 01:50:10 kalt Exp $
+# $Id: drraw.cgi,v 1.46 2003-03-12 16:50:32 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1905,6 +1905,11 @@ sub DSLoad
         }
         # Automatically deduplicate Sequence numbers to be more friendly
         param("${ds}_Seq", $seq++);
+        if ( defined(param("${ds}_NEW"))
+             && param("${ds}_File") eq '' && param("${ds}_DS") eq '' 
+             && param("${ds}_Element") eq '' && param("${ds}_Formula") eq '' ){
+            Delete("${ds}_Formula");
+        }	    
         if ( defined(param("${ds}_Formula")) ) {
             my $fre = param("${ds}_File");
             $fre =~ s!/+!/!g;
@@ -1996,10 +2001,7 @@ sub DSConfig
              || defined(param("${ds}_Formula")) ) {
             my $rowcount = 1;
             my $filecell;
-            if ( ( defined(param("${ds}_Formula"))
-                   && ( param("${ds}_File") ne ''
-                        || param("${ds}_Formula") ne '' ) )
-                 || $ds eq $new ) {
+            if ( defined(param("${ds}_Formula")) || $ds eq $new ) {
                 # CDEF Template
                 $filecell = br .'File&nbsp;RE:'
                     .textfield(-name=>"${ds}_File", -class=>'small',
@@ -2013,6 +2015,7 @@ sub DSConfig
                     .br .'Formula:'
                     .textfield(-name=>"${ds}_Formula", -class=>'small',
                                -default=>param("${ds}_Formula"));
+                $filecell .= hidden("${ds}_NEW", '');
                 $rowcount = 2 unless ( $ds eq $new );
             } elsif ( param("${ds}_File") eq '' ) {
                 # Pure CDEF
@@ -2232,6 +2235,7 @@ sub DRAW
                 my @colors = param("${ds}_tColors");
                 my $dsdef = '';
                 foreach $file ( sort(@rrdfiles) ) {
+                    next unless ( $file =~ /\.rrd$/ );
                     if ( $file =~ /$re/ ) {
                         push @DEF, join(':', 'DEF',
                                         $ds . $count .'='. $file,
