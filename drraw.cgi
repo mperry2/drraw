@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.68 2003-07-23 00:40:30 kalt Exp $
+# $Id: drraw.cgi,v 1.69 2003-07-23 00:41:37 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -553,8 +553,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_html({-title=>'DRRAW - '
                                     . $BoardsById{param('Dashboard')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
-                                                 -content=>$vrefresh,
-                                                 -url=>self_url()})}),
+                                                 -content=>$vrefresh})}),
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1($BoardsById{param('Dashboard')}{'Name'})),
                        td({-align=>'right', -valign=>'top'},
@@ -616,7 +615,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Display custom view entry fields, start dashboard table
                 print
                     '</p>',
-                    p({-align=>'center'},
+                    p({-align=>'center', -method=>'GET'},
                       start_form({-align=>'center'}),
                       '<input type=hidden name=View value=-1 />',
                       '<input type=hidden name=Dashboard value='. $board .' />',
@@ -803,8 +802,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_html({-title=>'DRRAW - '
                                     . $GraphsById{param('Graph')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
-                                                 -content=>$vrefresh,
-                                                 -url=>self_url()})}),
+                                                 -content=>$vrefresh})}),
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Graph', param('Graph'))},
@@ -826,8 +824,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_html({-title=>'DRRAW - '
                             . $TemplatesById{param('Template')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
-                                                 -content=>$vrefresh,
-                                                 -url=>self_url()})}),
+                                                 -content=>$vrefresh})}),
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Template',param('Template'))},
@@ -908,7 +905,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
             print
                 p({-align=>'center'},
-                  start_form({-align=>'center'}),
+                  start_form({-align=>'center', -method=>'GET'}),
                   '<input type=hidden name=View value=-1 />',
                   ( defined(param('Graph')) ) ?
                   '<input type=hidden name=Graph value='
@@ -2936,7 +2933,7 @@ sub HELP
         print a({-name=>$toc[$i][0]}, h2($toc[$i][1])), $toc[$i][2];
         $i += 1;
     }
-    print p(small(b('$Id: drraw.cgi,v 1.68 2003-07-23 00:40:30 kalt Exp $'))), $drrawhome, end_html;
+    print p(small(b('$Id: drraw.cgi,v 1.69 2003-07-23 00:41:37 kalt Exp $'))), $drrawhome, end_html;
 }
 
 sub help_overview
