@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.126 2004-03-27 02:05:29 kalt Exp $
+# $Id: drraw.cgi,v 1.127 2004-04-01 00:44:46 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1932,7 +1932,8 @@ sub DBFind
     @rrdfiles = ();
     @evtfiles = ();
     alarm(0); # This may take a while, and that'd be okay..
-    find({wanted=>\&DBFinder, untaint=>1}, keys(%datadirs)); # Untaint, lame...
+    find({wanted=>\&DBFinder, untaint=>1, # Untaint, lame...
+          untaint_pattern=>qr|^([-+@\w./:]+)$|}, keys(%datadirs));
     alarm($maxtime);
     Cache_Save;
 }
@@ -3552,7 +3553,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.126 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.127 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
