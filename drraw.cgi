@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.125 2004-03-10 01:38:37 kalt Exp $
+# $Id: drraw.cgi,v 1.126 2004-03-27 02:05:29 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -60,8 +60,8 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 # Configuration variable declarations, and default settings
 use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh
-              @dv_def @dv_name $gformat $overlay $maxtime $crefresh
-              $use_rcs $saved_dir $tmp_dir $level %guests
+              @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
+              $use_rcs $saved_dir $enable_cache $tmp_dir $level %guests
               $icon_new $icon_closed $icon_open $icon_help $icon_bug $icon_link
               $CSS );
 
@@ -96,6 +96,7 @@ $vrefresh = '900';
 # Default Views and their names
 @dv_def  = ( 'end - 28 hours', 'end - 1 week', 'end - 1 month', 'end - 1 year' );
 @dv_name = ( 'Past 28 Hours', 'Past Week', 'Past Month', 'Past Year' );
+@dv_secs = ( 100800, 604800, 2419200, 31536000 );
 
 # Default "Additonal GPRINTs" format
 $gformat = "%8.2lf";
@@ -114,6 +115,8 @@ $saved_dir = '/somewhere/drraw/saved';
 $tmp_dir = '/somewhere/drraw/tmp';
 # Whether or not RCS will be used
 $use_rcs = 0;
+# Whether or not to cache images
+$enable_cache = 1;
 
 # Security Level
 $level = 2;
@@ -285,6 +288,10 @@ if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
     $use_rcs = 0 if $@;
 } else {
     $use_rcs = 0;
+}
+if ( $enable_cache ) {
+    eval { require Digest::MD5; import Digest::MD5; };
+    $enable_cache = 0 if ( $@ );
 }
 
 if ( defined($ENV{'REMOTE_USER'}) || defined(&mygetuser) ) {
@@ -1073,7 +1080,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             param(-name=>'gTitle', -value=>param('gTitle')
                   .': '. $TMPL{param('Base')});
         }
-        print header('image/' . lc(param('gFormat')));
         &DRAW(( $graph[0] =~ /^\d/ ) ? 1 : 2);
     } else {
         print
@@ -2681,7 +2687,8 @@ sub DRAW
         push @Options, '--start=end-86400';
     }
     push @Options, '--end=' . param('End')
-        if ( defined(param('End')) && param('End') ne '' );
+        if ( defined(param('End')) && param('End') ne ''
+             && param('End') ne 'now' );
     my $option;
     foreach $option ( keys(%goptions) ) {
         push @Options, $goptions{$option} . '=' . param("$option")
@@ -2753,22 +2760,121 @@ sub DRAW
     push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
     push @Options, split(/ /, param('gRaw')) if ( defined(param('gRaw')) );
 
-    my $out;
+    my ( $out, $ttl );
     if ( $mode > 0 ) {
-        $out = '-';
+        my $secs;
+        if ( defined(&RRDs::times) ) {
+            $secs = RRDs::times(( defined(param('Start'))
+                                  && param('Start') ne '' ) ? param('Start')
+                                : 'end - 1 day',
+                                ( defined(param('End'))
+                                  && param('End') ne '' ) ? param('End')
+                                : 'now' );
+            if ( defined(param('gWidth')) && param('gWidth') =~ /(\d+)/ ) {
+                $ttl = int($secs / $1); # Untaint
+            } else {
+                $ttl = int($secs/ 400 );
+            }
+        } else {
+            # Find out whether this is a configured view
+            my $view = scalar(@dv_name);
+            if ( defined(param('Start'))
+                 && ( !defined(param('End')) || param('End') eq  ''
+                      || param('End') eq 'now' ) ) {
+                $view = 0;
+                while ( $view < scalar(@dv_name) ) {
+                    last if ( $dv_def[$view] eq param('Start') );
+                    $view += 1;
+                }
+            }
+            if ( $view >= scalar(@dv_secs) ) {
+                # TTL defaults to 5m
+                $ttl = 300;
+            } else {
+                if ( defined(param('gWidth')) && param('gWidth') =~ /(\d+)/ ) {
+                    $ttl = int($dv_secs[$view] / $1); # Untaint
+                } else {
+                    $ttl = int($dv_secs[$view] / 400);
+                }
+            }
+        }
+        $ttl = 60 if ( $ttl < 60 ); # Enforce a sane 1m minimum
+
+        # Now, let's figure out if there's anything usable cached
+        if ( $enable_cache ) {
+            my $cid = Digest::MD5::md5_hex(@Options, @DEF, @CDEF, @ELEM);
+
+            my @cached = glob($tmp_dir ."/cached-image-". $cid ."-*");
+            while ( scalar(@cached) > 0 ) {
+                my $hit = $cached[0];
+                $hit =~ s/.+cached-image-[^-]+-//;
+                if ( $hit eq '' ) {
+                    if ( $cached[0] =~ /(.+)/
+                         && (time - (stat($cached[0]))[7]) > 900 ) {
+                        unlink $1; # Untaint
+                    }
+                } elsif ( -z $cached[0] || $hit < time ) {
+                    # Delete any file expired for over 2 minutes
+                    if ( $cached[0] =~ /(.+)/ && time - $hit > 120 ) {
+                        unlink $1; # Untaint
+                    }
+                } else {
+                    # Usable cached file, is it the latest?
+                    $out = $cached[0]
+                        unless ( defined($out)
+                                 && (stat($out))[9] > (stat($cached[0]))[9] );
+                }
+                shift @cached;
+            }
+
+            if ( !defined($out) || ! -r $out ) {
+                # Nothing usable in cache, will have to generate a new file
+                $cid =~ /(.+)/;
+                $out = $tmp_dir ."/cached-image-". $1 ."-"; # Untaint
+            }
+        } else {
+            $out = '-';
+            print header(-type=>'image/' . lc(param('gFormat')),
+                         -expires=>'+'. $ttl .'s',
+                         -last_modified=>&time2str());
+        }
     } elsif ( $Config{'osname'} eq 'MSWin32' ) {
         $out = 'NUL:';
     } else {
         $out = '/dev/null';
     }
-    RRDs::graph($out, @Options, @DEF, @CDEF, @ELEM);
+
+    RRDs::graph($out, @Options, @DEF, @CDEF, @ELEM)
+        unless ( $mode > 0 && $out ne '-' && -r $out );
+
     if ( defined(RRDs::error) ) {
         if ( $mode == 0 ) {
             &Error(RRDs::error);
-        } elsif ( $mode == 2 ) {
-            print STDERR 'Failed to produce graph: ' . RRDs::error . "\n";
+        } else {
+            if ( $mode == 2 ) {
+                print STDERR 'Failed to produce graph: ' . RRDs::error . "\n";
+            }
+            unlink $out # Wipe out whatever may have been created on disk
+                unless ( $out eq '-' );
         }
+    } elsif ( $mode > 0 && $out ne '-' ) {
+        my $lm = (stat($out))[9];
+        open IMG, "< $out" or die "Failed to open cached file $out: $!\n";
+        if ( $out =~ /-$/ ) {
+            # New cache file, let's rename it so that others can use it.
+            rename $out, $out . ( time + $ttl );
+            $out = time + $ttl;
+        } else {
+            # Extract the expiration date
+            $out =~ s/.+cached-image-[^-]+-//;
+        }
+        print header(-type=>'image/' . lc(param('gFormat')),
+                     -expires=>&time2str($out),
+                     -last_modified=>&time2str($lm));
+        while (<IMG>) { print; };
+        close IMG;
     }
+
     print
         pre({-class=>'code'}, "rrdtool graph - \\\n "
             . join(" \\\n ", @Options, @DEF, @CDEF, @ELEM))
@@ -3273,6 +3379,22 @@ sub ReduceMatches
     return $str;
 }
 
+sub time2str
+{
+    croak 'time2str([time])' if ( scalar(@_) > 1 );
+
+    my $time = shift;
+    $time = time unless ( defined($time) );
+
+    my @weekday = ( 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat');
+    my @month =  ( 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug',
+                   'Sep', 'Oct', 'Nov', 'Dec' );
+
+    my ( $sec, $min, $hour, $mday, $mon, $year, $wday) = gmtime($time);
+    return sprintf("%s, %02d %s %0d %02d:%02d:%02d GMT", $weekday[$wday],
+                   $mday, $month[$mon], $year + 1900, $hour, $min, $sec);
+}
+
 sub Error
 {
     croak 'Error(text)' if ( scalar(@_) != 1 );
@@ -3430,7 +3552,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.125 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.126 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
