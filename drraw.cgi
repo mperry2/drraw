@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.144 2004-04-24 00:36:21 kalt Exp $
+# $Id: drraw.cgi,v 1.145 2004-04-24 00:38:29 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2842,6 +2842,7 @@ sub DRAW
                     $msg = param("${ds}_Label")
                         if ( defined(param("${ds}_Label"))
                              && param("${ds}_Label") ne '' );
+                    $msg .= '\n' if ( defined(param("${ds}_BR")) );
                     push @ELEM, join(':', 'VRULE',
                                      $ts . $colors{param("${ds}_Color")},$msg);
                 } else {
@@ -3866,7 +3867,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.144 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.145 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
