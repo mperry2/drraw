@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.1 2004-08-17 01:05:08 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.2 2004-08-17 01:08:12 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1617,7 +1617,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 print
                     p({-align=>'center'},
                       'Start: ', textfield(-name=>'Start'),
-                      'End: ', textfield(-name=>'End'));
+                      'End: ', textfield(-name=>'End'),
+                      submit(-name=>'USERSAID', -value=>'Update'));
             } elsif ( $old == 0 ) {
                 print p({-class=>'help'},
                         table({-width=>'70%', -align=>'center'},
@@ -3869,7 +3870,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.1 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.2 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
