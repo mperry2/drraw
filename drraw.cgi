@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.122 2004-02-19 02:38:18 kalt Exp $
+# $Id: drraw.cgi,v 1.123 2004-03-10 01:19:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1727,11 +1727,15 @@ sub Indexes_Save
         unlink "${saved_dir}/LCK.index";
         return 0;
     }
-    if ( $name ne '' && !open(INDEX, "> ${saved_dir}/index") ) {
-        &Error("Could not save index: $!\n");
-        unlink "${saved_dir}/LCK.index";
-        close LOG;
-        return 0;
+    if ( $name ne '' ) {
+        # Hard to say why, but if these two ifs are combined,
+        # Perl (5.6.1) bombs out with an "insecure dependency in open" error.
+        if ( !open(INDEX, "> ${saved_dir}/index") ) {
+            &Error("Could not save index: $!\n");
+            unlink "${saved_dir}/LCK.index";
+            close LOG;
+            return 0;
+        }
     }
     print LOG time ."|". $type . $idx ."|";
     print LOG $ENV{'REMOTE_USER'} if ( defined($ENV{'REMOTE_USER'}) );
@@ -3416,7 +3420,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.122 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.123 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
