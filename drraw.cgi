@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.14 2004-11-12 01:22:19 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.15 2004-11-30 21:43:56 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -37,7 +37,7 @@ use Config;
 use Fcntl;
 use File::Basename;
 use File::Find;
-use CGI qw(:standard :html3 *table *ul -no_xhtml);
+use CGI qw(:standard :html3 *table *ul -no_xhtml -nosticky);
 use CGI::Carp qw(fatalsToBrowser);
 
 # The following line is needed if "RRDs.pm" was not installed in a
@@ -3878,7 +3878,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.14 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.15 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
