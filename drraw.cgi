@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.44 2003-03-11 23:00:02 kalt Exp $
+# $Id: drraw.cgi,v 1.45 2003-03-12 01:50:10 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2007,7 +2007,10 @@ sub DSConfig
                     .br .'DS:'
                     .textfield(-name=>"${ds}_DS", -class=>'small',
                                -default=>param("${ds}_DS"))
-                    .br .'CDEF&nbsp;Formula:'
+                    .br .'Element:'
+                    .textfield(-name=>"${ds}_Element", -class=>'small',
+                               -default=>param("${ds}_Element"))
+                    .br .'Formula:'
                     .textfield(-name=>"${ds}_Formula", -class=>'small',
                                -default=>param("${ds}_Formula"));
                 $rowcount = 2 unless ( $ds eq $new );
@@ -2235,15 +2238,23 @@ sub DRAW
                                         param("${ds}_DS"), param("${ds}_RRA"));
                         if ( $dsdef eq '' ) {
                             $dsdef = $ds . $count;
+                            $dsdef .= ','. param("${ds}_Element")
+                                if ( param("${ds}_Element") ne '' );
+                            $dsdef =~ s/\$/$ds$count/g;
                         } else {
-                            $dsdef .= ','. $ds . $count
-                                .','. param("${ds}_Formula");
+                            $dsdef .= ','. $ds . $count;
+                            $dsdef .= ','. param("${ds}_Element")
+                                if ( param("${ds}_Element") ne '' );
+                            $dsdef .= ','. param("${ds}_Formula");
+                            $dsdef =~ s/\$/$ds$count/g;
                         }
 
-                        push @CDEF, join(':', 'CDEF',
-                                         uc($ds . $count) .'='
-                                         . param("${ds}_tCDEF"))
-                            if ( param("${ds}_tCDEF") ne '' );
+                        if ( param("${ds}_tCDEF") ne '' ) {
+                            my $cdef = param("${ds}_tCDEF");
+                            $cdef =~ s/\$/$ds$count/g;
+                            push @CDEF, join(':', 'CDEF',
+                                             uc($ds . $count) .'='. $cdef);
+                        }
 
                         my $label = param("${ds}_tLabel");
                         my @subs = ( $file =~ /$re/ );
@@ -2271,10 +2282,12 @@ sub DRAW
                                 param("${ds}_DS"), param("${ds}_RRA"))
                     unless ( param("${ds}_File") eq '' );
             }
-            push @CDEF, join(':', 'CDEF',
-                             uc($ds) . '=' . param("${ds}_CDEF"))
-                if ( param("${ds}_CDEF") ne ''
-                     && param("${ds}_Type") !~ /RULE$/ );
+            if ( param("${ds}_CDEF") ne ''
+                 && param("${ds}_Type") !~ /RULE$/ ) {
+                my $cdef = param("${ds}_CDEF");
+                $cdef =~ s/\$/$ds/g;
+                push @CDEF, join(':', 'CDEF', uc($ds) .'='. $cdef);
+            }
 
             push @ELEM, &DRAW_Element($ds, param("${ds}_RRA") .'',
                                       param("${ds}_CDEF"),
