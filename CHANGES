@@ -1,4 +1,14 @@
-$Id: CHANGES,v 1.7 2003-07-16 01:57:34 kalt Exp $
+$Id: CHANGES,v 1.8 2003-07-25 00:44:34 kalt Exp $
+
+Changes since 0.8b [2003/07/15]:
+
+- Minor documentation updates.
+- Improved handling of stale references when editing dashboards.
+- Fixed refresh of custom views.
+- Miscellaneous minor code cleanups.
+- Added timezone to configuration (suggested by Edgar Whipple).
+- Moved icon and style definitions to configuration file.
+- Fixed view links on dashboard template pages (reported by Taylor Steil).
 
 Changes since 0.7a [2003/03/12]:
 
