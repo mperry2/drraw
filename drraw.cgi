@@ -1,4 +1,4 @@
-#! /usr/local/bin/perl -w
+#! /usr/local/bin/perl -T -w
 #
 # Copyright (C) 2002 Christophe Kalt
 #
@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.14 2002-12-25 23:53:01 kalt Exp $
+# $Id: drraw.cgi,v 1.15 2002-12-29 02:22:54 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -76,6 +76,28 @@ my $overlay = '/somewhere/logo.gd';
 # found in the temporary directory.
 my $saved_dir = '/somwhere/drraw/saved';
 my $tmp_dir = '/somewhere/drraw/tmp';
+
+# Security Levels:
+#	0 : Read-Only (e.g. graph viewing only)
+#	1 : Limited Read-Write (guests can define/save new graphs,
+#                               and delete saved graphs they saved)
+#	2 : Read-Write
+# User authentication/validation handling is left up to the web server.  In
+# other words, for things to work, you will need to change the web server
+# configuration.  If you don't, nothing will happen :-)
+#
+# Authenticated users automatically set the level to 2 unless the username
+# is found in %guests (below) in which case the level is set accordingly to
+# what is defined.
+#
+# If you don't care for authentication, set the default level to 2.
+# Note that this default is ignored if user authentication is available.
+my $level = 2;
+# Guest users (see above)
+my %guests = ( 'guest' => 0 );
+
+# This needs to be manually set for stupid stupid File::Find to work
+$ENV{'PATH'} = '/usr/bin';
 
 ###############################################################################
 ### END OF CONFIGURATION SECTION
@@ -170,6 +192,11 @@ if ($error) {
     exit 0;
 }
 
+if ( defined($ENV{'REMOTE_USER'}) ) {
+    $level = $guests{$ENV{'REMOTE_USER'}};
+    $level = 2 if ( !defined($level) );
+}
+
 my @pnames = param();
 if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     #
@@ -180,17 +207,23 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         start_html(-title=>'DRRAW'),
         h1({-align=>'center'}, a({-href=>&MakeURL},
                                  'Draw Round Robin Archives on the Web')),
-        hr,
-        a({-href=>MakeURL('USERSAID', 'New')},
-          img({-src=>'/icons/generic.gif', -border=>0}),
-          ' Create a new graph'), br;
+        hr;
+
+    if ( $level > 0 ) {
+        print
+            a({-href=>MakeURL('USERSAID', 'New')},
+              img({-src=>'/icons/generic.gif', -border=>0}),
+              ' Create a new graph'), br;
+    }
 
     &Indexes_Load;
-    print
-        a({-href=>MakeURL('USERSAID', 'New', 'Type', 'DB')},
-          img({-src=>'/icons/generic.gif', -border=>0}),
-          ' Define a new dashboard'), br
-          if ( scalar(keys(%GraphsById)) + scalar(keys(%TemplatesById)) > 0 );
+    if ( $level > 0 ) {
+        print
+            a({-href=>MakeURL('USERSAID', 'New', 'Type', 'DB')},
+              img({-src=>'/icons/generic.gif', -border=>0}),
+              ' Define a new dashboard'), br
+              if ( scalar(keys(%GraphsById))+scalar(keys(%TemplatesById)) >0 );
+    }
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
         print
@@ -199,16 +232,29 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               ' All Graphs (' . scalar(keys(%GraphsById)) . ')'),
             '<blockquote>';
         my $gid;
-        foreach $gid ( sort { $GraphsById{$a} cmp $GraphsById{$b} }
+        foreach $gid ( sort { $GraphsById{$a}{'Name'} cmp $GraphsById{$b}{'Name'} }
                        keys(%GraphsById) ) {
             print
                 a({-href=>MakeURL('Mode', 'view', 'Graph', $gid)},
-                  '[View]'), ' ',
-                a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
-                  '[Edit/Clone]'), ' ',
-                a({-href=>MakeURL('USERSAID', 'Delete', 'Graph', $gid)},
-                  '[Delete]'), ' ',
-                b($GraphsById{$gid}), br;
+                  '[View]'), ' ';
+            if ( $level > 0 ) {
+                if ( $level == 2
+                     || ( defined($GraphsById{$gid}{'Owner'})
+                          && $ENV{'REMOTE_USER'} eq $GraphsById{$gid}{'Owner'} ) ) {
+                    print
+                        a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
+                          '[Edit/Clone]'), ' ',
+                        a({-href=>MakeURL('USERSAID', 'Delete', 'Graph',$gid)},
+                          '[Delete]'), ' ';
+                } else {
+                    print
+                        '[Edit/',
+                        a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
+                          'Clone'), '] [Delete] ';
+                }
+            }
+            print
+                b($GraphsById{$gid}{'Name'}), br;
         }
         print '</blockquote>';
     } else {
@@ -237,11 +283,19 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
                    td(a({-href=>MakeURL('Mode', 'view', 'Template', $tid)},
                         '[View]'), ' ',
+                      ( $level > 0 ) ?
+                      ( $level == 2
+                        || ( defined($TemplatesById{$tid}{'Owner'})
+                             && $ENV{'REMOTE_USER'} eq $TemplatesById{$tid}{'Owner'} ) ) ?
                       a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
-                        '[Edit/Clone]'), ' ',
+                        '[Edit/Clone]') .' '.
                       a({-href=>MakeURL('USERSAID', 'Delete',
                                         'Template', $tid)},
-                        '[Delete]'), ' ',
+                        '[Delete]')
+                      : '[Edit/'.
+                      a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
+                        'Clone') .'] [Delete] '
+                      : '', ' ',
                       b($TemplatesById{$tid}{'Name'})),
                    td({-align=>'right'}, ' (' . scalar(keys(%TMPL)) . ')'),
                    td(start_form(-method=>'GET'),
@@ -270,18 +324,27 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'),
             '<blockquote>';
         my $did;
-        foreach $did ( sort { $BoardsById{$a} cmp $BoardsById{$b} }
+        foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
                        keys(%BoardsById) ) {
             print
                 a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
                   '[View]'), ' ',
-                a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                  'Dashboard', $did)},
-                  '[Edit/Clone]'), ' ',
-                a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
-                                  'Dashboard', $did)},
-                  '[Delete]'), ' ',
-                b($BoardsById{$did}), br;
+                ( $level > 0 ) ?
+                ( $level == 2
+                  || ( defined($BoardsById{$did}{'Owner'})
+                       && $ENV{'REMOTE_USER'} eq $BoardsById{$did}{'Owner'} ) ) ?
+                       a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                         'Dashboard', $did)},
+                         '[Edit/Clone]') .' '.
+                         a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
+                                           'Dashboard', $did)},
+                           '[Delete]')
+                         : '[Edit/'.
+                         a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                           'Dashboard', $did)}, 'Clone')
+                         .'] [Delete] '			 
+                         : '', ' ',
+                b($BoardsById{$did}{'Name'}), br;
         }
         print '</blockquote>';
     } else {
@@ -354,18 +417,19 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 print
                     header,
                     start_html({-title=>'DRRAW - '
-                                    . $BoardsById{param('Dashboard')},
+                                    . $BoardsById{param('Dashboard')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh,
                                                  -url=>self_url()})}),
                     start_table({-width=>'100%', -border=>0}),
-                    Tr(td(h1($BoardsById{param('Dashboard')})),
+                    Tr(td(h1($BoardsById{param('Dashboard')}{'Name'})),
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL('Browse', 'AllDashboards')},
                             b('[Home]')),
+                          ( $level > 0 ) ? 
                           a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
                                              'Dashboard', param('Dashboard'))},
-                            '[Edit]'))),
+                            '[Edit]') : '')),
                     end_table,
                     '<p align=center>';
 
@@ -598,20 +662,21 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 $id = 'g' . param('Graph');
                 print
                     start_html({-title=>'DRRAW - '
-                                    . $GraphsById{param('Graph')},
+                                    . $GraphsById{param('Graph')}{'Name'},
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh,
                                                  -url=>self_url()})}),
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Graph', param('Graph'))},
-                               $GraphsById{param('Graph')}))),
+                               $GraphsById{param('Graph')}{'Name'}))),
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL('Browse', 'AllGraphs')},
                             b('[Home]')),
+                          ( $level > 0 ) ?
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Graph', param('Graph'))},
-                            '[Edit]'))),
+                            '[Edit]') : '')),
                     end_table;
             } else {
                 &Cache_Load;
@@ -636,9 +701,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL('Browse', 'AllTemplates')},
                             b('[Home]')),
+                          ( $level > 0 ) ?
                           a({-href=>&MakeURL('USERSAID', 'Edit',
                                              'Template', param('Template'))},
-                            '[Edit]'))),
+                            '[Edit]') : '')),
                     end_table,
                     p({-align=>'center'},
                       start_form({-align=>'center'}, -method=>'GET'),
@@ -753,7 +819,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       ( defined(param('NoLegend')) ) ? param('NoLegend') : undef);
 
         &Definition_Load($graph[0]);
-        unlink "${tmp_dir}/${graph[0]}" if ( $graph[0] =~ /^\d+\.\d+$/ );
+        unlink "${tmp_dir}/$1" if ( $graph[0] =~ /^(\d+\.\d+)$/ ); # Untaint
         # The following were just lost
         param(-name=>'Graph', -value=>$graph[0]) unless ( $graph[0] =~ /^t/ );
         param(-name=>'Template', -value=>$graph[0]) if ( $graph[0] =~ /^t/ );
@@ -801,6 +867,15 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     #
     # DashBoard editing pages
     #
+
+    if ( $level == 0 ) {
+        print
+            header(-status=>'Permission Denied'),
+            start_html('Permission Denied'),
+            h2('Permission Denied');
+        exit 0;
+    }
+
     &Indexes_Load;
     &Cache_Load;
     print
@@ -815,7 +890,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         start_form(-method=>'POST'),
         '<input type=hidden name=Type value=DB>';
 
-    # Validate graph name here so that we can stay in editing mode..
+    # Validate name here so that we can stay in editing mode..
     if ( param('USERSAID') eq 'Save Dashboard' ) {
         if ( param('dTitle') !~ /^(\S| )+$/ ) {
             &Error('Invalid Dashboard Name: ' . param('dTitle'));
@@ -840,10 +915,17 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     # Deleting a saved definition
     if ( param('USERSAID') eq 'Delete' ) {
         if ( defined(param('Dashboard'))
-             && param('Dashboard') =~ /^\d+\.\d+$/ ) {
-            unlink "${saved_dir}/d" . param('Dashboard');
-            print
-                h1('Board Deleted!');
+             && param('Dashboard') =~ /^(\d+\.\d+)$/ ) {
+            if ($level == 0
+                || ( $level == 1
+                     && $ENV{'REMOTE_USER'} ne $BoardsById{$1}{'Owner'} ) ) {
+                print
+                    h1('Permission Denied!');
+            } else {
+                unlink "${saved_dir}/d" . $1; # Untaint
+                print
+                    h1('Board Deleted!');
+            }
         } else {
             &Error('Deletion failed.');
         }
@@ -854,8 +936,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         $dname = param('Dashboard')
             if ( defined(param('Dashboard'))
                  && param('USERSAID') eq 'Save Dashboard' );
-        Definition_Save('d' . $dname);
-        if (Indexes_Save('d', $dname, param('dTitle'))) {
+        if (Definition_Save('d' . $dname)
+            && Indexes_Save('d', $dname, param('dTitle'))) {
             print
                 h1('Dashboard Saved!'),
                 p('The graph you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
@@ -904,9 +986,16 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
         print
             p({-align=>'center'},
-              submit(-name=>'USERSAID', -value=>'Save Dashboard'),
-              ( defined(param('Dashboard')) ) ?
-              submit(-name=>'USERSAID', -value=>'Clone Dashboard') :""),
+              ( $level == 2
+                || ( $level == 1
+                     && ( !defined(param('Dashboard'))
+                          || ( defined($BoardsById{param('Dashboard')}{'Owner'})
+                               && $ENV{'REMOTE_USER'} eq $BoardsById{param('Dashboard')}{'Owner'} ) ) ) ) ?
+              submit(-name=>'USERSAID', -value=>'Save Dashboard')
+              : '',
+              ( $level > 0 && defined(param('Dashboard')) ) ?
+              submit(-name=>'USERSAID', -value=>'Clone Dashboard')
+              : ''),
               p({-align=>'center'}, submit(-name=>'USERSAID',
                                            -value=>'Update'));
         
@@ -930,6 +1019,16 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     # Editing pages
     #
     # XXX -- The Type should really be set and checked here...
+    if ( $level == 0 ) {
+        print
+            header(-status=>'Permission Denied'),
+            start_html('Permission Denied'),
+            h2('Permission Denied');
+        exit 0;
+    }
+
+    &Indexes_Load;
+
     print
         header,
         start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
@@ -969,15 +1068,29 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     # Deleting a saved definition
     if ( param('USERSAID') eq 'Delete' ) {
-        if ( defined(param('Graph')) && param('Graph') =~ /^\d+\.\d+$/ ) {
-            unlink "${saved_dir}/g" . param('Graph');
-            print
-                h1('Graph Deleted!');
+        if ( defined(param('Graph')) && param('Graph') =~ /^(\d+\.\d+)$/ ) {
+            if ($level == 0
+                || ( $level == 1
+                     && $ENV{'REMOTE_USER'} ne $GraphsById{$1}{'Owner'} ) ) {
+                print
+                    h1('Permission Denied!');
+            } else {
+                unlink "${saved_dir}/g" . $1; # Untaint
+                print
+                    h1('Graph Deleted!');
+            }
         } elsif ( defined(param('Template'))
-                  && param('Template') =~ /^\d+\.\d+$/ ) {
-            unlink "${saved_dir}/t" . param('Template');
-            print
-                h1('Template Deleted!');
+                  && param('Template') =~ /^(\d+\.\d+)$/ ) {
+            if ($level == 0
+                || ( $level == 1
+                     && $ENV{'REMOTE_USER'} ne $TemplatesById{$1}{'Owner'} ) ){
+                print
+                    h1('Permission Denied!');
+            } else {
+                unlink "${saved_dir}/t" . $1;
+                print
+                    h1('Template Deleted!');
+            }
         } else {
             &Error('Deletion failed.');
         }
@@ -989,8 +1102,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( defined(param('Graph'))
                  && param('USERSAID') eq 'Save Graph' );
         &DSLoad;
-        Definition_Save('g' . $gname);
-        if (Indexes_Save('g', $gname, param('gTitle'))) {
+        if (Definition_Save('g' . $gname)
+            && Indexes_Save('g', $gname, param('gTitle'))) {
             print
                 h1('Graph Saved!'),
                 p('The graph you just saved may be subsequently edited or cloned, or simply viewed at the following address: ',
@@ -1007,8 +1120,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         $tname = param('Template')
             if ( defined(param('Template'))
                  && param('USERSAID') eq 'Save Template' );
-        Definition_Save('t' . $tname);
-        if (Indexes_Save('t', $tname, param('tName'), param('tRegex'),
+        if (Definition_Save('t' . $tname)
+            && Indexes_Save('t', $tname, param('tName'), param('tRegex'),
                          param('tNiceRegex'))) {
             print
                 h1('Template Saved!'),
@@ -1076,8 +1189,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     p({-align=>'center'},
                       submit(-name=>'USERSAID', -value=>'Clone Graph')),
                     p({-align=>'center'},
-                      submit(-name=>'USERSAID', -value=>'Save Template'),
-                      ( defined(param('Template')) ) ?
+                      ( $level == 2
+                        || ( $level == 1
+                             && ( !defined(param('Template'))
+                                  || ( defined($TemplatesById{param('Template')}{'Owner'})
+                                       && $ENV{'REMOTE_USER'} eq $TemplatesById{param('Template')}{'Owner'} ) ) ) ) ?
+                      submit(-name=>'USERSAID', -value=>'Save Template')
+                      : '',
+                      ( $level > 0 && defined(param('Template')) ) ?
                       submit(-name=>'USERSAID', -value=>'Clone Template') :""),
                       hr;
 
@@ -1099,11 +1218,18 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
                 print
                     p({-align=>'center'},
-                      submit(-name=>'USERSAID', -value=>'Save Graph'),
-                      ( defined(param('Graph')) ) ?
+                      ( $level == 2
+                        || ( $level == 1
+                             && ( !defined(param('Graph'))
+                                  || ( defined($GraphsById{param('Graph')}{'Owner'})
+                                       && $ENV{'REMOTE_USER'} eq $GraphsById{param('Graph')}{'Owner'} ) ) ) ) ?
+                      submit(-name=>'USERSAID', -value=>'Save Graph')
+                      : '',
+                      ( $level > 0 && defined(param('Graph')) ) ?
                       submit(-name=>'USERSAID', -value=>'Clone Graph') : ""),
                     p({-align=>'center'},
-                      submit(-name=>'USERSAID', -value=>'Make Template')),
+                      ( $level > 0 ) ?
+                      submit(-name=>'USERSAID', -value=>'Make Template') : ''),
                       hr;
             }
 
@@ -1213,7 +1339,9 @@ sub Indexes_Load
         while (<INDEX>) {
             chomp;
             if ( /^g(\d+\.\d+):(.+)$/ ) {
-                $GraphsById{$1} = $2 if ( -f "${saved_dir}/g${1}" );
+                $GraphsById{$1}{'Name'} = $2 if ( -f "${saved_dir}/g${1}" );
+            } elsif ( /^g(\d+\.\d+)=(.*)$/ ) {
+                $GraphsById{$1}{'Owner'} = $2 if ( -f "${saved_dir}/g${1}" );
             } elsif ( /^t(\d+\.\d+):(.+)$/ ) {
                 $TemplatesById{$1}{'Name'} = $2 if ( -f "${saved_dir}/t${1}" );
             } elsif ( /^tfr(\d+\.\d+):(.+)$/ ) {
@@ -1222,8 +1350,13 @@ sub Indexes_Load
             } elsif ( /^tdr(\d+\.\d+):(.+)$/ ) {
                 $TemplatesById{$1}{'Display'} = $2
                     if ( -f "${saved_dir}/t${1}" );
+            } elsif ( /^t(\d+\.\d+)=(.*)$/ ) {
+                $TemplatesById{$1}{'Owner'} = $2
+                    if ( -f "${saved_dir}/t${1}" );
             } elsif ( /^d(\d+\.\d+):(.+)$/ ) {
-                $BoardsById{$1} = $2 if ( -f "${saved_dir}/d${1}" );
+                $BoardsById{$1}{'Name'} = $2 if ( -f "${saved_dir}/d${1}" );
+            } elsif ( /^d(\d+\.\d+)=(.*)$/ ) {
+                $BoardsById{$1}{'Owner'} = $2 if ( -f "${saved_dir}/d${1}" );
             } else {
                 &Error("Bad index entry: $_\n");
             }
@@ -1242,6 +1375,8 @@ sub Indexes_Save
 
     &Indexes_Load;
 
+    # XXX Small race condition here..
+
     my $cnt = 0;
     while ( $cnt < 3 ) {
         last if (sysopen(LOCK, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
@@ -1256,21 +1391,48 @@ sub Indexes_Save
         return 0;
     }
 
-    $GraphsById{$idx} = $name if ( $type eq 'g' );
-    foreach $idx ( keys(%GraphsById) ) {
-        print INDEX 'g' . $idx . ':' . $GraphsById{$idx} . "\n";
+    if ( $type eq 'g' ) {
+        $GraphsById{$idx}{'Name'} = $name;
+        if ( $level == 1 && defined($ENV{'REMOTE_USER'}) ) {
+            $GraphsById{$idx}{'Owner'} = $ENV{'REMOTE_USER'};
+        } else {
+            delete($GraphsById{$idx}{'Owner'});
+        }
     }
-    $TemplatesById{$idx}{'Name'} = $name if ( $type eq 't' );
-    $TemplatesById{$idx}{'Filter'} = $regex if ( $type eq 't' );
-    $TemplatesById{$idx}{'Display'} = $niceregex if ( $type eq 't' );
+    foreach $idx ( keys(%GraphsById) ) {
+        print INDEX 'g' . $idx . ':' . $GraphsById{$idx}{'Name'} . "\n";
+        print INDEX 'g' . $idx . '=' . $GraphsById{$idx}{'Owner'} . "\n"
+            if ( defined($GraphsById{$idx}{'Owner'}) );
+    }
+    if ( $type eq 't' ) {
+        $TemplatesById{$idx}{'Name'} = $name;
+        $TemplatesById{$idx}{'Filter'} = $regex;
+        $TemplatesById{$idx}{'Display'} = $niceregex;
+        if ( $level == 1 && defined($ENV{'REMOTE_USER'}) ) {
+            $TemplatesById{$idx}{'Owner'} = $ENV{'REMOTE_USER'};
+        } else {
+            delete($TemplatesById{$idx}{'Owner'});
+        }
+    }
     foreach $idx ( keys(%TemplatesById) ) {
         print INDEX 't' . $idx . ':' . $TemplatesById{$idx}{'Name'} . "\n";
         print INDEX 'tfr' . $idx . ':' . $TemplatesById{$idx}{'Filter'} . "\n";
         print INDEX 'tdr' . $idx . ':' . $TemplatesById{$idx}{'Display'} ."\n";
+        print INDEX 't' . $idx . '=' . $TemplatesById{$idx}{'Owner'} . "\n"
+            if ( defined($TemplatesById{$idx}{'Owner'}) );
     }
-    $BoardsById{$idx} = $name if ( $type eq 'd' );
+    if ( $type eq 'd' ) {
+        $BoardsById{$idx}{'Name'} = $name;
+        if ( $level == 1 && defined($ENV{'REMOTE_USER'}) ) {
+            $BoardsById{$idx}{'Owner'} = $ENV{'REMOTE_USER'};
+        } else {
+            delete($BoardsById{$idx}{'Owner'});
+        }
+    }
     foreach $idx ( keys(%BoardsById) ) {
-        print INDEX 'd' . $idx . ':' . $BoardsById{$idx} . "\n";
+        print INDEX 'd' . $idx . ':' . $BoardsById{$idx}{'Name'} . "\n";
+        print INDEX 'd' . $idx . '=' . $BoardsById{$idx}{'Owner'} . "\n"
+            if ( defined($BoardsById{$idx}{'Owner'}) );
     }
     close INDEX;
 
@@ -1314,8 +1476,18 @@ sub Definition_Save
     croak 'Definition_Save(file)' if ( scalar(@_) != 1);
     my ( $file ) = ( @_ );
 
-    if ( $file =~ /^(g|t|d)/ ) {
-        $file = $saved_dir . '/' . $file;
+    if ( $file =~ /^([dgt])(\d+\.\d+)/ ) {
+        $file = $saved_dir . '/' . $1 . $2; # Untaint
+        my $owner;
+        $owner = $GraphsById{$2}{'Owner'} if ( $1 eq 'g' );
+        $owner = $TemplatesById{$2}{'Owner'} if ( $1 eq 't' );
+        $owner = $BoardsById{$2}{'Owner'} if ( $1 eq 'd' );
+        if ( $level == 0
+             || ( $level == 1 && -f "${file}"
+                  && ( !defined($owner) || $owner ne $ENV{'REMOTE_USER'} ) ) ){
+            print h1('Permission Denied');
+            return 0;
+        }		  
     } else {
         $file = $tmp_dir . '/' . $file;
     }
@@ -1323,8 +1495,10 @@ sub Definition_Save
     if ( open(FILE, "> ${file}") ) {
         save_parameters(\*FILE);
         close FILE;
+        return 1;
     } else {
         &Error("Could not save definition: $!");
+        return 0;
     }
 }
 
@@ -1333,7 +1507,7 @@ sub Definition_Save
 sub DBFind
 {
     @rrdfiles = ();
-    find(\&DBFinder, keys(%rrddirs));
+    find({wanted=>\&DBFinder, untaint=>1}, keys(%rrddirs)); # Untaint, lame...
     Cache_Save;
 }
 
@@ -1893,7 +2067,7 @@ sub BoardConfig
     my %pretty;
     if ( !defined(param('dGrouped')) ) {
         foreach ( keys(%GraphsById) ) {
-            $pretty{'g' . $_} = $GraphsById{$_} .' (Graph)';
+            $pretty{'g' . $_} = $GraphsById{$_}{'Name'} .' (Graph)';
         }
     }
     foreach ( keys(%TemplatesById) ) {
