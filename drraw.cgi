@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.158 2004-08-11 01:15:47 kalt Exp $
+# $Id: drraw.cgi,v 1.159 2004-08-12 00:42:27 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -180,24 +180,6 @@ $CSS = <<END;
 -->
 END
 
-# Little bit of JavaScript
-my $JS = <<END;
-<script language="JavaScript">
-function IndexClick(srcElement) {
-  var iconElement, targetElement;
-  iconElement = document.getElementById(srcElement.id + "-icon");
-  targetElement = document.getElementById(srcElement.id + "-child");
-  if (targetElement.style.display == "none") {
-      targetElement.style.display = "";
-      iconElement.src = "$icon_open";
-  } else {
-      targetElement.style.display = "none";
-      iconElement.src = "$icon_closed";
-  }
-}
-</script>
-END
-
 # This needs to be manually set for stupid stupid File::Find to work
 # in tainted mode.
 $ENV{'PATH'} = '/bin:/usr/bin';
@@ -276,6 +258,113 @@ my $drrawhome = hr . p({-align=>'right'}, 'Brought to you by ',
                       a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
                        '(version ' . $VERSION . ')');
                 
+# Little bit of JavaScript
+my $IndexJS = <<END;
+<script language="JavaScript">
+function IndexClick(srcElement) {
+  var iconElement, targetElement;
+  iconElement = document.getElementById(srcElement.id + "-icon");
+  targetElement = document.getElementById(srcElement.id + "-child");
+  if (targetElement.style.display == "none") {
+      targetElement.style.display = "";
+      iconElement.src = "$icon_open";
+  } else {
+      targetElement.style.display = "none";
+      iconElement.src = "$icon_closed";
+  }
+}
+</script>
+END
+
+my $ViewerJS = <<END;
+<script language="JavaScript">
+var ViewerStart;
+var ViewerRefresh;
+function ViewerCountdown(target) {
+  if (!ViewerStart || !ViewerRefresh)
+      return;
+  var targetElement;
+  targetElement = document.getElementById(target);
+  if (!targetElement)
+      return;
+  now = new Date();
+  elapsed = ( now - ViewerStart ) / 1000;
+  if (elapsed > ViewerRefresh + 30) {
+      targetElement.innerHTML = "<b class=smallred>Refresh failed, hit Reload</b>";
+  } else if (elapsed > ViewerRefresh-1) {
+      targetElement.innerHTML = "<b>Refreshing...</b>";
+      setTimeout("ViewerCountdown(thetarget)", 10000);
+  } else {
+      with (Math) {
+          min = floor((ViewerRefresh - elapsed) / 60);
+          sec = floor((ViewerRefresh - elapsed) % 60);
+          if (min < 1) {
+              if (sec < 30 && sec % 2 == 0)
+                  targetElement.innerHTML = "<b>Refreshing in "+ sec +"s</b>";
+              else
+                  targetElement.innerHTML = "Refreshing in "+ sec +"s";
+          } else
+              targetElement.innerHTML = "Refreshing in "+ min +"m "+ sec +"s";
+      }
+      thetarget=target;
+      setTimeout("ViewerCountdown(thetarget)", 1000);
+  }
+}
+</script>
+END
+
+my $EditorJS = <<END;
+<script type="text/javascript">
+// This should be callable onchange rather than onclick
+// BUT Opera 7.23 does not implement this at all, and IE 6.0 handles it poorly.
+function ShowHideChange(srcElement, target) {
+  var targetElement = document.getElementById(target);
+  if (!targetElement)
+      return;
+  if (srcElement.value == "Show") {
+      targetElement.style.display = "";
+  } else if (srcElement.value == "Hide") {
+      targetElement.style.display = "none";
+  }
+}
+
+function DisableToggle(target) {
+  var DelElement = document.forms.Editor.elements.namedItem(target +"_DELETE");
+  if (!DelElement)
+      return;
+  var anElement = document.forms.Editor.elements.firstChild;
+  var i = 0;
+  while (anElement = document.forms.Editor.elements.item(i++)) {
+      if (anElement.name.split("_", 1)[0] == target && anElement != DelElement)
+          anElement.disabled = DelElement.checked;
+  }
+}
+
+function CheckBgColor(src, target) {
+  var targetElement = document.getElementById(target);
+  if (!targetElement)
+      return;
+  if ( src.value == "PRINT" || src.value == "GPRINT"
+       || src.value == "COMMENT" || src.value == "-Nothing-" )
+      targetElement.bgColor = "white";
+}
+
+function SetBgColor(src, target) {
+  var targetElement = document.getElementById(target);
+  if (!targetElement)
+      return;
+  if (!colors)
+      return;
+  var i = 0;
+  while (i < colors.length) {
+      if (colors[i++] == src.value)
+          targetElement.bgColor = colors[i];
+      i++;
+  }
+}
+</script>
+END
+
 my ( @rrdfiles, @evtfiles ) = ( (), () );
 my ( %GraphsById, %TemplatesById, %BoardsById ) = ( (), (), () );
 my %DS = ();
@@ -393,7 +482,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               if ( scalar(keys(%GraphsById))+scalar(keys(%TemplatesById)) >0 );
     }
 
-    print $JS;
+    print $IndexJS;
     &CustomIndex(\%Index, '') if ( defined(%Index) );
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
@@ -677,6 +766,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$ttl})}),
                     $header,
+                    $ViewerJS,
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1($BoardsById{$board}{'Name'})),
                        td({-align=>'right', -valign=>'top'},
@@ -690,8 +780,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ? a({-href=>MakeURL('Browse', 'Rcs',
                                               'Id', 'd'. $board)},
                               '[RCS Log]') : '',
-                          br, small(b("". localtime)))),
+                          br, small(b("". localtime)),
+                          br,
+                          small({-id=>'counter'}))),
                     end_table,
+                    '<script type="text/javascript">',
+                    'ViewerStart = new Date(); ViewerRefresh = '. $ttl .';',
+                    'setTimeout("ViewerCountdown(\'counter\')", 1000);',
+                    '</script>',
                     '<p align=center>';
 
                 # Display the view chooser
@@ -955,6 +1051,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh})}),
                     $header,
+                    $ViewerJS,
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Graph', param('Graph'))},
@@ -970,8 +1067,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ? a({-href=>MakeURL('Browse', 'Rcs',
                                               'Id', 'g'. param('Graph'))},
                               '[RCS Log]') : '',
-                          br, small(b("". localtime)))),
-                    end_table;
+                          br, small(b("". localtime)),
+                          br,
+                          small({-id=>'counter'}))),
+                    end_table,
+                    '<script type="text/javascript">',
+                    'ViewerStart = new Date(); ViewerRefresh = '. $vrefresh .';',
+                    'setTimeout("ViewerCountdown(\'counter\')", 1000);',
+                    '</script>';
             } else {
                 # Template header
                 &Cache_Load;
@@ -984,6 +1087,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh})}),
                     $header,
+                    $ViewerJS,
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Template',param('Template'))},
@@ -1004,8 +1108,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           ? a({-href=>MakeURL('Browse', 'Rcs',
                                               'Id', 't'. param('Template'))},
                               '[RCS Log]') : '',
-                          br, small(b("". localtime)))),
+                          br, small(b("". localtime)),
+                          br,
+                          small({-id=>'counter'}))),
                     end_table,
+                    '<script type="text/javascript">',
+                    'ViewerStart = new Date(); ViewerRefresh = '. $vrefresh .';',
+                    'setTimeout("ViewerCountdown(\'counter\')", 1000);',
+                    '</script>',
                     p({-align=>'center'},
                       start_form({-align=>'center'}, -method=>'GET'),
                       '<input type=hidden name=Template value=' . param('Template') . " />\n",
@@ -1551,7 +1661,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
         # It's all a big form..
         print
-            start_form(-method=>'POST');
+            $EditorJS,
+            start_form(-method=>'POST', -name=>'Editor');
 
         if ( param('USERSAID') eq 'Refresh' ) {
             &DBFind;
@@ -1579,7 +1690,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     b('rrdtool&nbsp;invocation'), br,
                                     radio_group(-name=>'Code',
                                                 -values=>['Show', 'Hide'],
-                                                -default=>param('Code'))))),
+                                                -default=>param('Code'),
+                                                -onclick=>'ShowHideChange(this, "CODE")')))),
                         p({-align=>'center'},
                           img({-src=>&GraphURL($gname, undef,
                                                param('Start'), param('End')),
@@ -1591,14 +1703,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     b('rrdtool&nbsp;invocation'), br,
                                     radio_group(-name=>'Code',
                                                 -values=>['Show', 'Hide'],
-                                                -default=>param('Code')))));
+                                                -default=>param('Code'),
+                                                -onclick=>'ShowHideChange(this, "CODE")'))));
                 }
                 print
                     p({-align=>'center'},
                       'Start: ', textfield(-name=>'Start'),
-                      'End: ', textfield(-name=>'End')),
-                    p({-align=>'center'}, submit(-name=>'USERSAID',
-                                                 -value=>'Update'));
+                      'End: ', textfield(-name=>'End'));
             } elsif ( $old == 0 ) {
                 print p({-class=>'help'},
                         table({-width=>'70%', -align=>'center'},
@@ -2589,7 +2700,12 @@ sub DSConfig
         print '</td>'
     }
     print
-        '</tr>' . end_table;
+        '</tr>' . end_table,
+        '<script type="text/javascript">var colors = [ ';
+    foreach $color ( keys(%colors) ) {
+        print "\"${color}\", \"$colors{$color}\", ";
+    }
+    print ']</script>';
 
     my $new = &DSNew('', '', '');
     param("${new}_DELETE", 'Y');
@@ -2681,7 +2797,8 @@ sub DSConfig
                 Tr({-class=>'small'},
                    td({-align=>'center', -rowspan=>$rowcount},
                       checkbox(-name=>"${ds}_DELETE",
-                               -label=>'', -value=>'Y')),
+                               -label=>'', -value=>'Y',
+                               -onclick=>"DisableToggle(\"${ds}\")")),
                    td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
                                                -class=>'small',
                                                -default=>param("${ds}_Seq"),
@@ -2695,13 +2812,16 @@ sub DSConfig
                       textfield(-name=>"${ds}_CDEF", -class=>'small',
                                 -default=>param("${ds}_CDEF"),
                                 -size=>11)),
-                   td({-bgcolor=>$colors{param("${ds}_Color")}},
+                   td({-bgcolor=>$colors{param("${ds}_Color")},
+                       -id=>"${ds}_Colorize"},
                       popup_menu(-name=>"${ds}_Type", -class=>'small',
                                  -values=>[@graphtypes],
-                                 -default=>param("${ds}_Type")),
+                                 -default=>param("${ds}_Type"),
+                                 -onchange=>"CheckBgColor(this, \"${ds}_Colorize\")"),
                       popup_menu(-name=>"${ds}_Color", -class=>'small',
                                  -values=>[sort Sort_Colors keys(%colors)],
-                                 -default=>param("${ds}_Color"))),
+                                 -default=>param("${ds}_Color"),
+                                 -onchange=>"SetBgColor(this, \"${ds}_Colorize\")")),
                    td(textfield(-name=>"${ds}_Label", -class=>'small',
                                 -default=>param("${ds}_Label"),
                                 -size=>15)),
@@ -2758,13 +2878,16 @@ sub DSConfig
                       textfield(-name=>"${ds}_EvtFilter", -class=>'small',
                                 -default=>param("${ds}_EvtFilter"))),
                    td({-align=>'center'}, 'N/A'),
-                   td({-bgcolor=>$colors{param("${ds}_Color")}},
+                   td({-bgcolor=>$colors{param("${ds}_Color")},
+                       -id=>"${ds}_Colorize"},
                       popup_menu(-name=>"${ds}_Type", -class=>'small',
                                  -values=>['VRULE'],
-                                 -default=>param("${ds}_Type")),
+                                 -default=>param("${ds}_Type"),
+                                 -onchange=>"CheckBgColor(this, \"${ds}_Colorize\")"),
                       popup_menu(-name=>"${ds}_Color", -class=>'small',
                                  -values=>[sort Sort_Colors keys(%colors)],
-                                 -default=>param("${ds}_Color"))),
+                                 -default=>param("${ds}_Color"),
+                                 -onchange=>"SetBgColor(this, \"${ds}_Colorize\")")),
                    td(textfield(-name=>"${ds}_Label", -class=>'small',
                                 -default=>param("${ds}_Label"),
                                 -size=>15)),
@@ -3294,10 +3417,19 @@ sub DRAW
         }
     }
 
-    print
-        pre({-class=>'code'}, "rrdtool graph - \\\n "
-            . join(" \\\n ", @Options, @DEF, @CDEF, @ELEM))
-        if ( $mode == 0 && defined(param('Code')) && param('Code') eq 'Show' );
+    if ( $mode == 0 ) {
+        if ( defined(param('Code')) && param('Code') eq 'Show' ) {
+            print
+                pre({-class=>'code', -id=>'CODE'},
+                    "rrdtool graph - \\\n "
+                    . join(" \\\n ", @Options, @DEF, @CDEF, @ELEM));
+        } else {
+            print
+                pre({-class=>'code', -id=>'CODE', -style=>'display:none'},
+                    "rrdtool graph - \\\n "
+                    . join(" \\\n ", @Options, @DEF, @CDEF, @ELEM));
+        }
+    }
 
     return 0 if ( defined(RRDs::error) );
     return 1;
@@ -4073,7 +4205,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.158 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.159 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
