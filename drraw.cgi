@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.101 2003-11-14 00:49:08 kalt Exp $
+# $Id: drraw.cgi,v 1.102 2003-11-14 00:51:05 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -58,8 +58,8 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 ###############################################################################
 
 # Configuration variable declarations, and default settings
-use vars qw ( $title %datadirs &mydatafnsort $dsfilter_def @rranames %rranames
-              $vrefresh @dv_def @dv_name $gformat $overlay $maxtime $crefresh
+use vars qw ( $title %datadirs $dsfilter_def @rranames %rranames $vrefresh
+              @dv_def @dv_name $gformat $overlay $maxtime $crefresh
               $saved_dir $tmp_dir $level %guests
               $icon_new $icon_closed $icon_open $icon_help $icon_bug $icon_link
               $CSS );
@@ -69,7 +69,7 @@ $title = 'Draw Round Robin Archives on the Web';
 
 # *.rrd and *.evt file list sorting function
 sub datafnsort {
-    if ( defined(\&mydatafnsort) ) {
+    if ( defined(&mydatafnsort) ) {
         &mydatafnsort;
     } else {
         return $_[0] cmp $_[1];
@@ -3173,7 +3173,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.101 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.102 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
