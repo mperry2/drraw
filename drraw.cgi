@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.5 2004-08-19 21:42:22 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.6 2004-09-12 14:29:48 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1030,6 +1030,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                               'Id', 't'. param('Template'))},
                               '[RCS Log]') : '' )),
                     end_table,
+                    start_form({-align=>'center'}, -method=>'GET'), 
+                    '<input type=hidden name=Template value=' . param('Template') . " />\n", 
                     p({-align=>'center'},
                       popup_menu(-name=>'Base',
                                  -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
@@ -3870,7 +3872,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.5 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.6 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
