@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.186 2004-11-05 23:56:55 kalt Exp $
+# $Id: drraw.cgi,v 1.187 2004-11-05 23:57:46 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -220,7 +220,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.186 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.187 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3465,7 +3465,10 @@ sub DRAW
         open IMG, "< $out" or die "Failed to open cached file $out: $!\n";
         if ( $out =~ /-$/ ) {
             # New cache file, let's rename it so that others can use it.
-            rename $out, $out . ( time + $ttl );
+            if ( !rename($out, $out . ( time + $ttl )) ) {
+                print STDERR 'Failed to rename temporary cache file "'.
+                    $out .'": '. "$!\n";
+            }
             $out = time + $ttl;
         } else {
             # Extract the expiration date
@@ -3482,7 +3485,9 @@ sub DRAW
                          -type=>'image/' . lc(param('gFormat')),
                          -expires=>&time2str($out), -last_modified=>$lm);
         }
-        close IMG;
+        if ( !close(IMG) ) {
+            print STDERR "Problems while sending cached file: $!\n";
+        }
 
         if ( -e "${tmp_dir}/purged"
              && time - (stat($tmp_dir .'/purged'))[9] > $clean_cache
