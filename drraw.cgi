@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.91 2003-11-01 21:24:58 kalt Exp $
+# $Id: drraw.cgi,v 1.92 2003-11-01 22:08:50 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -57,11 +57,14 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 ###############################################################################
 
 # Configuration variable declarations, and default settings
-use vars qw ( %datadirs &mydatafnsort $dsfilter_def @rranames %rranames
+use vars qw ( $title %datadirs &mydatafnsort $dsfilter_def @rranames %rranames
               $vrefresh @dv_def @dv_name $overlay $maxtime $crefresh
               $saved_dir $tmp_dir $level %guests
               $icon_new $icon_closed $icon_open $icon_help $icon_bug $icon_link
               $CSS );
+
+# Default title
+$title = 'Draw Round Robin Archives on the Web';
 
 # *.rrd and *.evt file list sorting function
 sub datafnsort {
@@ -242,9 +245,8 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
      || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
     print
         header,
-        start_html(-title=>'DRRAW'),
-        h1({-align=>'center'}, a({-href=>&MakeURL},
-                                 'Draw Round Robin Archives on the Web')),
+        start_html(-title=>'DRRAW - '. $title),
+        h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
         h3('Configuration problem!'),
         p("The directories ${tmp_dir} and ${saved_dir} MUST exist and be writable by the CGI user!"),
         end_html;
@@ -266,9 +268,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     #
     print
         header,
-        start_html(-title=>'DRRAW'),
-        h1({-align=>'center'}, a({-href=>&MakeURL},
-                                 'Draw Round Robin Archives on the Web')),
+        start_html(-title=>'DRRAW - '. $title),
+        h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
         hr;
 
     if ( defined(param('Browse')) && param('Browse') eq 'Help' ) {
@@ -500,7 +501,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
              && !defined($GraphsById{param('Graph')}) ) {
             print
                 header,
-                start_html({-title=>'DRRAW'}),
+                start_html({-title=>'DRRAW - '. $title}),
                 h1('Invalid Request.'),
                 p('Sorry, the graph you requested (' . param('Graph') 
                   . ') does not appear in the index.');
@@ -508,7 +509,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   && !defined($TemplatesById{param('Template')}) ) {
             print
                 header,
-                start_html({-title=>'DRRAW'}),
+                start_html({-title=>'DRRAW - '. $title}),
                 h1('Invalid Request.'),
                 p('Sorry, the template you requested (' . param('Template') 
                   . ') does not appear in the index.');
@@ -534,7 +535,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   && !defined($BoardsById{param('Dashboard')}) ) {
             print
                 header,
-                start_html({-title=>'DRRAW'}),
+                start_html({-title=>'DRRAW - '. $title}),
                 h1('Invalid Request.'),
                 p('Sorry, the dashboard you requested (' .
                   param('Dashboard') . ') does not appear in the index.');
@@ -1016,7 +1017,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     } else {
         print
             header,
-            start_html({-title=>'DRRAW'}),
+            start_html({-title=>'DRRAW - '. $title}),
             h1('Invalid Request.'),
             end_html;
     }
@@ -1048,40 +1049,37 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                      && $ENV{'REMOTE_USER'} ne $BoardsById{$1}{'Owner'} ) ) {
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-                    h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+                    start_html(-style=>{-code=>$CSS},
+                               -title=>'DRRAW - '. $title),
+                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Permission Denied!');
             } else {
                 unlink "${saved_dir}/d" . $1; # Untaint
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW',
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '.$title,
                                -head=>meta({-http_equiv=>'refresh',
                                             -content=>'1;URL=' .
                                                 &MakeURL('Browse',
                                                          'AllDashboards')})),
-                    h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Board Deleted!');
             }
         } else {
             print
                 header,
-                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-                h1({-align=>'center'}, a({-href=>&MakeURL},
-                                 'Draw Round Robin Archives on the Web')),
+                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+                h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                 hr,
                 &Error('Deletion failed.');
         }
     } else {
         print
             header,
-            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-            h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+            h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
             hr;
     }
 
@@ -1202,22 +1200,21 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                      && $ENV{'REMOTE_USER'} ne $GraphsById{$1}{'Owner'} ) ) {
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-                    h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+                    start_html(-style=>{-code=>$CSS},
+                               -title=>'DRRAW - '. $title),
+                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Permission Denied!');
             } else {
                 unlink "${saved_dir}/g" . $1; # Untaint
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW',
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '.$title,
                                -head=>meta({-http_equiv=>'refresh',
                                             -content=>'1;URL=' .
                                                 &MakeURL('Browse',
                                                          'AllGraphs')})),
-                    h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Graph Deleted!');
             }
@@ -1228,40 +1225,37 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                      && $ENV{'REMOTE_USER'} ne $TemplatesById{$1}{'Owner'} ) ){
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-                    h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+                    start_html(-style=>{-code=>$CSS},
+                               -title=>'DRRAW - '. $title),
+                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Permission Denied!');
             } else {
                 unlink "${saved_dir}/t" . $1;
                 print
                     header,
-                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW',
+                    start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '.$title,
                                -head=>meta({-http_equiv=>'refresh',
                                             -content=>'1;URL=' .
                                                 &MakeURL('Browse',
                                                          'AllTemplates')})),
-                    h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Template Deleted!');
             }
         } else {
             print
                 header,
-                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-                h1({-align=>'center'}, a({-href=>&MakeURL},
-                                 'Draw Round Robin Archives on the Web')),
+                start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+                h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                 hr,
             &Error('Deletion failed.');
         }
     } else {
         print
             header,
-            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW'),
-            h1({-align=>'center'}, a({-href=>&MakeURL},
-                                     'Draw Round Robin Archives on the Web')),
+            start_html(-style=>{-code=>$CSS}, -title=>'DRRAW - '. $title),
+            h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
             hr;
     }
 
@@ -3154,7 +3148,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.91 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.92 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
