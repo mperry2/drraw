@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.92 2003-11-01 22:08:50 kalt Exp $
+# $Id: drraw.cgi,v 1.93 2003-11-01 22:20:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -58,7 +58,7 @@ my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
 
 # Configuration variable declarations, and default settings
 use vars qw ( $title %datadirs &mydatafnsort $dsfilter_def @rranames %rranames
-              $vrefresh @dv_def @dv_name $overlay $maxtime $crefresh
+              $vrefresh @dv_def @dv_name $gformat $overlay $maxtime $crefresh
               $saved_dir $tmp_dir $level %guests
               $icon_new $icon_closed $icon_open $icon_help $icon_bug $icon_link
               $CSS );
@@ -92,6 +92,9 @@ $vrefresh = '900';
 # Default Views and their names
 @dv_def  = ( 'end - 28 hours', 'end - 1 week', 'end - 1 month', 'end - 1 year' );
 @dv_name = ( 'Past 28 Hours', 'Past Week', 'Past Month', 'Past Year' );
+
+# Default "Additonal GPRINTs" format
+$gformat = "%8.2lf";
 
 # Graph Overlay (Requires RRDtool 1.0.36 or later)
 $overlay = '';
@@ -2269,7 +2272,7 @@ sub DRAW_Element
         push @ELEM, join(':', 'GPRINT',
                          (( $cdef eq '' ) ? $ds : uc($ds) ), $xtras[$i],
                          $rranames{$xtras[$i]}
-                         . "\\: %8.2lf%s" . (( $i == $gp ) ? $br : ''));
+                         . "\\: ". $gformat ."%s" . (( $i == $gp ) ? $br : ''));
         $i += 1;
     }
 
@@ -3148,7 +3151,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.92 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.93 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
