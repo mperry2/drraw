@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.110 2004-01-25 22:55:23 kalt Exp $
+# $Id: drraw.cgi,v 1.111 2004-01-25 23:51:37 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -530,11 +530,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 p({-align=>'center'},
                   start_form({-align=>'center', -method=>'GET'}),
                 '<input type=hidden name=Template value=' . param('Template') . " />\n",
-                  popup_menu(-name=>'Base',
-                             -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
-                                       keys(%TMPL)],
-                             -labels=>\%TMPL),
-                  submit(-name=>'Mode', -value=>'view'),
+                  scrolling_list(-name=>'Base',
+                                 -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
+                                           keys(%TMPL)],
+                                 -labels=>\%TMPL,
+                                 -size=>(scalar(keys(%TMPL)) < 25) ?
+                                 scalar(keys(%TMPL)) : 25),
+                  submit(-name=>'Mode', -value=>'view', -valign=>'center'),
                   end_form);
         } elsif ( defined(param('Dashboard'))
                   && !defined($BoardsById{param('Dashboard')}) ) {
@@ -556,8 +558,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     p({-align=>'center'},
                       start_form({-align=>'center'}, -method=>'GET'),
       '<input type=hidden name=Dashboard value='. param('Dashboard') ." />\n",
-                      popup_menu(-name=>'Base', -values=>[sort keys(%DBTMPL)]),
-                      submit(-name=>'Mode', -value=>'view'),
+                      scrolling_list(-name=>'Base',
+                                     -values=>[sort keys(%DBTMPL)],
+                                     -size=>(scalar(keys(%DBTMPL)) < 25) ?
+                                     scalar(keys(%DBTMPL)) : 25),
+                      submit(-name=>'Mode', -value=>'view', -valign=>'center'),
                       end_form);
             } else {
                 #
@@ -3176,7 +3181,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.110 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.111 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
