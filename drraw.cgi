@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.20 2003-02-09 19:40:32 kalt Exp $
+# $Id: drraw.cgi,v 1.21 2003-02-09 20:19:07 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -59,6 +59,9 @@ my %rranames = ( 'MIN'		=> 'Min',
                  'MAX'		=> 'Max',
                  'LAST',	=> 'Last'
                  );
+
+# Maximum time (seconds) CGI processes may be running (0 to disable)
+my $maxtime = 60;
 
 # Viewer automatic refresh timer
 my $vrefresh = '300';
@@ -111,6 +114,7 @@ my $CSS = <<END;
 .small, TD {
     font-family: Verdana, Arial, Helvetica, sans-serif;
     font-size: 10px;
+
 }
 .smallred {
     font-family: Verdana, Arial, Helvetica, sans-serif;
@@ -197,6 +201,9 @@ if ( defined($ENV{'REMOTE_USER'}) ) {
     $level = $guests{$ENV{'REMOTE_USER'}};
     $level = 2 if ( !defined($level) );
 }
+
+$SIG{'ALRM'} = sub { die "Ran out of time, aborting!  (Consider raising \$maxtime [$maxtime])"; };
+alarm($maxtime);
 
 my @pnames = param();
 if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
@@ -1569,7 +1576,9 @@ sub Definition_Save
 sub DBFind
 {
     @rrdfiles = ();
+    alarm(0); # This may take a while, and that'd be okay..
     find({wanted=>\&DBFinder, untaint=>1}, keys(%rrddirs)); # Untaint, lame...
+    alarm($maxtime);
     Cache_Save;
 }
 
