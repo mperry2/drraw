@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.97 2003-11-04 01:04:15 kalt Exp $
+# $Id: drraw.cgi,v 1.98 2003-11-11 00:28:57 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2339,7 +2339,7 @@ sub DRAW
                         my $label = param("${ds}_tLabel");
                         my @subs = ( $file =~ /$re/ );
                         $label = &ExpandMatches($label, \@subs);
-                        $pad = "" if ( $label =~ /(%|\\)/ );
+                        $pad = "" if ( $label =~ /(%|\\)/ || $label =~ /^\s*$/);
                         my $type = param("${ds}_tType");
                         $type = 'STACK'
                             if ( $count > 0 && defined(param("${ds}_tSTACK"))
@@ -2375,7 +2375,9 @@ sub DRAW
                 $cdef =~ s/\$/$ds/g;
                 push @CDEF, join(':', 'CDEF', uc($ds) .'='. $cdef);
             }
-            $pad = "" if ( param("${ds}_Label") =~ /(%|\\)/ );
+            $pad = ""
+                if ( param("${ds}_Label") =~ /(%|\\)/
+                     || param("${ds}_Label") =~ /^\s*$/ );
             push @ELEM, &DRAW_Element($ds, param("${ds}_RRA") .'',
                                       param("${ds}_CDEF"),
                                       param("${ds}_Type"),
@@ -3171,7 +3173,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.97 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.98 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
