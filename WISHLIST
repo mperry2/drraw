@@ -1,6 +1,6 @@
-* Dashboard type views
+* (Server side) graph cache
 
-* Authentication to limit read/write operations
+* Enhance dashboards to support templating
 
 Expand the template concept to allow:
   * Automatic generation of simple CDEFs.  (Example: Sum of all DB/DS

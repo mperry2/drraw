@@ -1,4 +1,13 @@
-$Id: CHANGES,v 1.2 2002-11-20 01:52:24 kalt Exp $
+$Id: CHANGES,v 1.3 2002-12-29 02:40:10 kalt Exp $
+
+Changes since 0.3a [2002/11/19]:
+
+- Updated code to run with taint mode enabled.
+- Added support for user authentication.
+- Fixed edition bug for graphs cloned from a template.
+- Implemented basic dashboards.
+- STDOUT needs to be unbuffered (reported by Daniel Dulac).
+- Added a quick way to switch between targets when viewing a template.
 
 Changes since 0.2a [2002/11/11]:
 
