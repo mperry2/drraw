@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.29 2003-02-17 18:16:08 kalt Exp $
+# $Id: drraw.cgi,v 1.30 2003-02-17 18:29:20 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1886,6 +1886,14 @@ sub DSConfig
     my $new = &DSNew('', '', '');
     param("${new}_DELETE", 'Y');
 
+    my %rrd;
+    my $file;
+    foreach $file ( sort(@rrdfiles) ) {
+        if ( $file =~ /^(.+)\/\/(.+)\.rrd$/ ) {
+            $rrd{$file} = $rrddirs{$1} . " " . $2;
+        }
+    }
+
     my $ds;
     foreach $ds ( keys(%DS) ) {
         print
@@ -1912,8 +1920,14 @@ sub DSConfig
                 Tr(td({-align=>'center'},
                       checkbox(-name=>"${ds}_DELETE",
                                -label=>'', -value=>'Y')),
-                   td($DS{$ds}, br, b(param("${ds}_DS")),
-                      hidden("${ds}_File", param("${ds}_File")),
+                   td((param("${ds}_File") eq '' ) ?
+                      hidden("${ds}_File", '') :
+                      popup_menu(-name=>"${ds}_File", -class=>'small',
+                                 -values=>[sort { $rrd{$a} cmp $rrd{$b} }
+                                           keys(%rrd)],
+                                 -labels=>\%rrd,
+                                 -default=>$DS{$ds}),
+                      br, b(param("${ds}_DS")),
                       hidden("${ds}_DS", param("${ds}_DS"))),
                    td(( $DS{$ds} ne '' ) ?
                       popup_menu(-name=>"${ds}_RRA", -class=>'small',
