@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.161 2004-08-13 00:03:01 kalt Exp $
+# $Id: drraw.cgi,v 1.162 2004-08-13 23:48:43 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2776,8 +2776,7 @@ sub DSConfig
                                            join('/', map { span({-onclick=>"ToggleXTRA(\"$_\")"}, $rranames{$_}) } @rranames)). br .
                                      small(radio_group(-name=>'XTRAS',
                                                        -values=>['On',
-                                                                 'Off',
-                                                                 'Not'])),
+                                                                 'Off'])),
                                      'BR']));
 
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
@@ -4240,7 +4239,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.161 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.162 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
