@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.71 2003-07-25 00:27:01 kalt Exp $
+# $Id: drraw.cgi,v 1.72 2003-07-25 00:41:47 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2958,10 +2958,10 @@ sub help_terms
              li(b('RE'), ': Short for ', a({-href=>'http://www.perldoc.com/perl5.6/pod/perlre.html'}, '(perl) <b>R</b>egular <b>E</b>xpression')),
              li(b('Database / DB'), ': RRD database file'),
              li(b('Event File'), ': Event file'),
-             li(b('CDEF'), ': Virtual data source (based on a mathematical expression)'),
-             li(b('DS'), ': Data source'),
-             li(b('Graph'), ': Graphic representation of data sources from DB and event files'),
-             li(b('Template'), ': Graph definition with variable data sources'),
+             li(b('CDEF'), ': Virtual Data Source (based on a mathematical expression)'),
+             li(b('DS'), ': Data Source'),
+             li(b('Graph'), ': Graphic representation of Data Sources from DB and event files'),
+             li(b('Template'), ': Graph definition with variable Data Sources'),
              li(b('Dashboard'), ': Collection of graph previews'),
              ));
 }
@@ -2969,18 +2969,22 @@ sub help_terms
 sub help_graphfiles
 {
     return
-        p('The first step in creating a graph is to choose which data to use.  This is done by selecting data sources from available databases and event files.', b('Only one type of data source (either database or event file) may be added at the same time.'));
+        p('The first step in creating a graph is to choose which data to use.  This is done by selecting Data Sources from available databases and event files.', b('Only one type of Data Source (either database or event file) may be added at the same time.'));
 }
 
 sub help_dsconfig
 {
     return
-        p('Data source configuration is contained into a single table which allows configuring graph elements from these data sources.  Each line typically allows configuring a single data source and/or CDEF:',
+        p('Data Source configuration is contained into a single table which allows configuring graph elements from these Data Sources.  Each line typically allows configuring a single Data Source and/or CDEF:',
           ul(li(b('DEL?'), ': Check to remove this line'),
-             li(b('Data Source'), ': For regular data source, this is the RRD File and Data Source defined;  For "pure CDEFs", this is blank;  For event data sources, this is the Event file;  For data source templates this is complicated (and one needs to write more help).'), # XXXX
-             li(b('RRA'), ': RRA selection for data sources'),
-             li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the data source'),
-             li(b('Name'), ': Data Source virtual name'),
+             li(b('Data Source'), ': Configuration depends on the type of Data Source being configured:',
+                ul(li(b('Regular Data Source'), ':, this is the RRD File and Data Source defined'),
+                   li('"pure" ', b('CDEF'), ': this is blank'),
+                   li(b('Event Data Sources'), ': this is the Event File'),
+                   li(b('Data Source template'), ': this is more complicated (and one needs to write more help).'))), # XXXX
+             li(b('RRA'), ': RRA selection for Data Sources'),
+             li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the Data Source.  The CDEF virtual name is the Data Source virtual name in uppercase (see below).'),
+             li(b('Name'), ': Data Source virtual name.  This is the name that you can reference in CDEFs.'),
              li(b('Seq'), ': Sequence'),
              li(b('Type'), ': Graph element type'),
              li(b('Color'), ': Graph element color (if applicable)'),
@@ -3016,7 +3020,8 @@ sub help_dbconfig
              li(b('All'), ': Display all available targets'),
              li(b('Base'), ': One target only, user selected')),
           'For ', b('"standard" dashboards'), ', it is possible to define a "dashboard template" based on existing (graph) templates by using the "Base" display style (see above).  A (perl) regular expression may be entered in the "Template Base" column to (optionally) restrict the choices available for the already defined template.  The "Selection Regular Expression" column should be a (perl) regular expression to be applied to the (graph) template selections, it must cause subpatterns to be defined.  These will be presented to the user for selection.', br,
-          'For ', b('"grouped" dashboards'), ', the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.');
+          'For ', b('"grouped" dashboards'), ', the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.') .
+        p('It is important to note that the "Graph / Template" selections are stored using an internal ID rather than the actual title.  If the selected graph or template is later deleted, its name will be lost and the next time the dashboard is edited, this row will be automatically marked for deletion and displayed in red.');
 }
 
 sub help_contact
@@ -3035,7 +3040,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.71 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.72 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm'),
