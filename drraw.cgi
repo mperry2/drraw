@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.32 2003-02-21 21:21:58 kalt Exp $
+# $Id: drraw.cgi,v 1.33 2003-02-25 00:36:16 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1773,7 +1773,8 @@ sub DBChooser
           br,
           b('Data Source RRA(s): '),
           checkbox_group(-name=>'db_RRA',
-                         -values=>[@rranames]),
+                         -values=>[@rranames],
+                         -label=>\%rranames),
           br,
           submit(-name=>'USERSAID',
                  -value=>'Add DB(s) to data sources'));
@@ -1938,6 +1939,7 @@ sub DSConfig
                    td(( $DS{$ds} ne '' ) ?
                       popup_menu(-name=>"${ds}_RRA", -class=>'small',
                                  -values=>[@rranames],
+                                 -labels=>\%rranames,
                                  -default=>param("${ds}_RRA")) . br : '',
                       textfield(-name=>"${ds}_CDEF", -class=>'small',
                                 -default=>param("${ds}_CDEF"),
@@ -1958,6 +1960,7 @@ sub DSConfig
                                 -size=>15)),
                    td(checkbox_group(-name=>"${ds}_XTRAS",
                                      -values=>[@rranames],
+                                     -labels=>\%rranames,
                                      -defaults=>param("${ds}_XTRAS"))),
                    td({-align=>'center'},
                       checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y')));
