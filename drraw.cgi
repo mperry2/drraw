@@ -27,14 +27,14 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.194 2004-11-14 01:10:57 kalt Exp $
+# $Id: drraw.cgi,v 1.195 2004-11-30 21:44:05 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
 
 use warnings;
 use strict;
-use CGI qw(:standard :html3 *table *ul -no_xhtml);
+use CGI qw(:standard :html3 *table *ul -no_xhtml -nosticky);
 use CGI::Carp qw(fatalsToBrowser);
 use Config;
 use Fcntl;
@@ -228,7 +228,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.194 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.195 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
