@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.132 2004-04-09 01:27:01 kalt Exp $
+# $Id: drraw.cgi,v 1.133 2004-04-09 19:18:03 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -253,6 +253,7 @@ my ( %TMPL, %DBTMPL ) = ( (), () );
 
 $| = 1;
 
+# Make sure CGI succeeded..
 my $error = cgi_error;
 if ($error) {
     print
@@ -266,6 +267,7 @@ if ($error) {
     exit 1;
 }
 
+# We really can't do anything useful without these directories
 if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
      || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
     print
@@ -279,6 +281,8 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
         end_html;
     exit 1;
 }
+
+# Check whether RCS is available
 if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
     if ( $use_rcs == 1) {
         eval { require Rcs; import Rcs qw(nonFatal); };
@@ -289,11 +293,14 @@ if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
 } else {
     $use_rcs = 0;
 }
+
+# Check whether MD5 is available for caching
 if ( $enable_cache ) {
     eval { require Digest::MD5; import Digest::MD5; };
     $enable_cache = 0 if ( $@ );
 }
 
+# Is this for an authenticated user?
 if ( defined($ENV{'REMOTE_USER'}) || defined(&mygetuser) ) {
     my $user;
     $user = &mygetuser if ( defined(&mygetuser) );
@@ -303,6 +310,7 @@ if ( defined($ENV{'REMOTE_USER'}) || defined(&mygetuser) ) {
     $level = 2 if ( !defined($user) || !defined($level) );
 }
 
+# Setup alarm timer to catch endless loops and other such problems
 $SIG{'ALRM'} = sub { croak "Ran out of time, aborting!  (Consider raising \$maxtime [$maxtime])"; };
 alarm($maxtime);
 
@@ -318,6 +326,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
         hr;
 
+    # Browse=Help -> Display help page
     if ( defined(param('Browse')) && param('Browse') eq 'Help' ) {
         &HELP;
         exit 0;
@@ -338,6 +347,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
+        # Graphs list
         print
             a({-href=>MakeURL('Browse', '')},
               img({-src=>$icon_open, -border=>0}),
@@ -377,6 +387,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllTemplates' ) {
+        # Templates list
         print
             a({-href=>MakeURL('Browse', '')},
               img({-src=>$icon_open, -border=>0}),
@@ -430,6 +441,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
+        # Dashboards list
         print
             a({-href=>MakeURL('Browse', '')},
               img({-src=>$icon_open, -border=>0}),
@@ -486,12 +498,16 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     if ( $level > 0 ) {
+        # Link to help page
         print
             a({-target=>'drrawhelp', -href=>MakeURL('Browse', 'Help')},
               img({-src=>$icon_help, -border=>0}), ' Help'), br;
     }
 
     if ( $level > 1 ) {
+        # For level 2 users,
+        #	"Report a bug" link
+        #   "Add this installation to the compatibility report" link
         print
             a({-target=>'drrawhelp',
                href=>MakeURL('Browse', 'Help') . '#contact'},
@@ -543,7 +559,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     # Displaying, without any editing..
     #
     if ( param('Mode') eq 'view' ) {
+        # Mode=view -> HTML page
         &Indexes_Load;
+        # Make sure that whatever was requested exists..
         if ( defined(param('Graph'))
              && !defined($GraphsById{param('Graph')}) ) {
             print
@@ -563,6 +581,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 p('Sorry, the template you requested (' . param('Template') 
                   . ') does not appear in the index.');
         } elsif ( defined(param('Template')) && !defined(param('Base')) ) {
+            # Template, but no base specified, display choices on a single page
             &Cache_Load;
             &TMPLFind($TemplatesById{param('Template')}{'Filter'},
                       $TemplatesById{param('Template')}{'Display'});
@@ -593,6 +612,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 p('Sorry, the dashboard you requested (' .
                   param('Dashboard') . ') does not appear in the index.');
         } elsif ( defined(param('Dashboard')) ) {
+            # Dashboard template, but no base specified, display choices
+            # on a single page
             &Cache_Load;
             &BoardFind(param('Dashboard'));
             if ( scalar(keys(%DBTMPL)) > 0 && !defined(param('Base')) ) {
@@ -885,6 +906,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 header;
             my $id;
             if ( defined(param('Graph')) ) {
+                # Graph header
                 $id = 'g' . param('Graph');
                 print
                     start_html({-style=>{-code=>$CSS}, -title=>'drraw - '
@@ -905,6 +927,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             '[Edit]') : '')),
                     end_table;
             } else {
+                # Template header
                 &Cache_Load;
                 &TMPLFind($TemplatesById{param('Template')}{'Filter'},
                           $TemplatesById{param('Template')}{'Display'});
@@ -943,6 +966,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       end_form);
             }
 
+            # Display the view chooser
             my $view = 0;
             print '<p align=center>' if ( defined(param('View')) );
             while ( $view < scalar(@dv_def) ) {
@@ -984,6 +1008,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 $view += 1;
             }
 
+            # If this is a pre-defined view, define Start/End
             if ( defined(param('View')) ) {
                 print '</p>';
 
@@ -993,6 +1018,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 }
             }
 
+            # Display the custom view entry fields
             print
                 p({-align=>'center'},
                   start_form({-align=>'center', -method=>'GET'}),
@@ -1023,6 +1049,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 }
             }
 
+            # Links to graphs
             if ( defined(param('View')) ) {
                 print
                     '<p align=center>',
@@ -1048,6 +1075,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             $footer,
             end_html;
     } elsif ( param('Mode') eq 'show' ) {
+        # Mode=show -> Image
         my @graph = ( ( defined(param('Graph')) ) ? param('Graph')
                       : param('Template'),
                       ( defined(param('Base')) ) ? param('Base') : undef,
@@ -1073,6 +1101,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         &Cache_Load;
         &Sort_Colors_Init;
         if ( $graph[0] =~ /^t/ ) {
+            # Define graph from the template definition and chosen base
             my %tDB;
             my ( $ds, @subs );
             foreach $ds ( sort keys(%DS) ) {
@@ -1111,8 +1140,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             param(-name=>'gTitle', -value=>param('gTitle')
                   .': '. $TMPL{param('Base')});
         }
+        # Finally, produce the image
         &DRAW(( $graph[0] =~ /^\d/ ) ? 1 : 2);
     } else {
+        # Catch all for invalid requests
         print
             header,
             start_html({-style=>{-code=>$CSS}, -title=>'drraw - '. $title}),
@@ -3612,7 +3643,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.132 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.133 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
