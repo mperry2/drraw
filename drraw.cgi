@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.119 2004-02-19 01:30:17 kalt Exp $
+# $Id: drraw.cgi,v 1.120 2004-02-19 02:06:52 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -3412,7 +3412,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.119 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.120 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
@@ -3420,3 +3420,10 @@ sub help_version
                  Tr(td({-align=>'right', -width=>'50%'}, b('RRDs.pm')),
                     td({-align=>'left', -width=>'50%'}, "$RRDs::VERSION")));
 }
+
+# Local Variables:
+# mode: perl
+# indent-tabs-mode: nil
+# tab-width: 4
+# cperl-indent-level: 4
+# End:
