@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.123 2004-03-10 01:19:26 kalt Exp $
+# $Id: drraw.cgi,v 1.124 2004-03-10 01:35:30 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -3301,6 +3301,7 @@ sub HELP
                 [ 'templates', 'Graph Templates', &help_templates ],
                 [ 'dbintro', 'Dashboard Overview', &help_dbintro ],
                 [ 'dbconfig', 'Dashboard Configuration', &help_dbconfig ],
+                [ 'links', 'drraw URLs', &help_urls ],
                 [ 'contact', 'Contact information', &help_contact ],
                 [ 'version', 'Version information', &help_version ] );
     print h2('Table Of Contents'), start_ul;
@@ -3404,6 +3405,15 @@ sub help_dbconfig
           'Finally, it is important to understand that the "Graph / Template" selections are stored using an internal ID rather than the actual title.  If the selected graph or template is later deleted, its name will be lost and the next time the dashboard is edited, this row will be automatically marked for deletion and displayed in red.');
 }
 
+sub help_urls
+{
+    return
+        h4('drraw URLs') .
+        p('The URLs used by ', em('drraw'), ' to view defined graphs, templates and dashboards are fairly short, and as such, suitable for use in e-mail or other web pages.  The internal ID used to reference a graph, template or dashboard is generated upon creation (or cloning) and will remain the same for a given item.  It is interesting to note that the following options may be applied to actual graph (e.g. image) URLs to override settings saved:',
+          ul(li('Start'), li('End'), li('Width'), li('Height'),
+             li('NoLegend')));
+}
+
 sub help_contact
 {
     return
@@ -3420,7 +3430,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.123 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.124 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
