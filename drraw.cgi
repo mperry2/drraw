@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.58 2003-07-15 23:36:18 kalt Exp $
+# $Id: drraw.cgi,v 1.59 2003-07-15 23:37:04 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -422,7 +422,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( $level > 0 ) {
         print
             a({-href=>MakeURL('Browse', 'Help')},
-              img({-src=>'/icons/generic.gif', -border=>0}),
+              img({-src=>'/icons/unknown.gif', -border=>0}),
               ' Help'), br;
     }
 
