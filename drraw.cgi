@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.152 2004-06-29 00:16:47 kalt Exp $
+# $Id: drraw.cgi,v 1.153 2004-06-29 00:21:54 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -673,30 +673,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Dashboard display page
                 #
 
-                # Header
-                print
-                    header,
-                    start_html({-style=>{-code=>$CSS}, -title=>'drraw - '
-                                    . $BoardsById{param('Dashboard')}{'Name'},
-                                    -head=>meta({-http_equiv=>'Refresh',
-                                                 -content=>$vrefresh})}),
-                    $header,
-                    start_table({-width=>'100%', -border=>0}),
-                    Tr(td(h1($BoardsById{param('Dashboard')}{'Name'})),
-                       td({-align=>'right', -valign=>'top'},
-                          a({-href=>&MakeURL('Browse', 'AllDashboards')},
-                            b('[Home]')),
-                          ( $level > 0 ) ? 
-                          a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                             'Dashboard', param('Dashboard'))},
-                            '[Edit]') : '',
-                          ( -e $saved_dir .'/RCS/d'. param('Dashboard') .',v' )
-                          ? a({-href=>MakeURL('Browse', 'Rcs',
-                                              'Id', 'd'. param('Dashboard'))},
-                              '[RCS Log]') : '' )),
-                    end_table,
-                    '<p align=center>';
-
                 # Save what we need later on
                 my $board = param('Dashboard');
                 my $base = param('Base');
@@ -726,6 +702,65 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     param(-name=>'End', -value=>$end);
                     $view = -1;
                 }
+
+                # Dashboards are somewhat special in the sense that they will
+                # potentially cause _many_ graphs to be drawn.  As this is
+                # typically done for relatively long period of times and
+                # small(er) images, there really is little point in having a
+                # short page refresh, so let's spare the server.
+                my ( $startts, $endts ) = ( 0, time );
+                my $ttl = 1800; # 30m Default for dashboards
+                if ( defined(&RRDs::times) ) {
+                    ( $startts, $endts ) = RRDs::times(param('Start'),
+                                                       param('End'));
+
+                    die "Invalid result ($startts) from RRDs::times()\n"
+                        unless ( $startts =~ /(\d+)/ );
+                    $startts = $1; # Untaint
+                    die "Invalid result ($endts) from RRDs::times()\n"
+                        unless ( $endts =~ /(\d+)/ );
+                    $endts = $1; # Untaint
+
+                    if ( defined(param('dWidth'))
+                         && param('dWidth') =~ /(\d+)/ ) {
+                        $ttl = int(($endts - $startts + 1) / $1); # Untaint
+                    } else {
+                        $ttl = int(($endts - $startts + 1) / 400 );
+                    }
+                } else {
+                    if ( $view < scalar(@dv_secs) ) {
+                        if ( defined(param('dWidth'))
+                             && param('dWidth') =~ /(\d+)/ ) {
+                            $ttl = int($dv_secs[$view] / $1); # Untaint
+                        } else {
+                            $ttl = int($dv_secs[$view] / 400);
+                        }
+                    }
+                }
+
+                # Header
+                print
+                    header,
+                    start_html({-style=>{-code=>$CSS}, -title=>'drraw - '
+                                    . $BoardsById{$board}{'Name'},
+                                    -head=>meta({-http_equiv=>'Refresh',
+                                                 -content=>$ttl})}),
+                    $header,
+                    start_table({-width=>'100%', -border=>0}),
+                    Tr(td(h1($BoardsById{$board}{'Name'})),
+                       td({-align=>'right', -valign=>'top'},
+                          a({-href=>&MakeURL('Browse', 'AllDashboards')},
+                            b('[Home]')),
+                          ( $level > 0 ) ? 
+                          a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                             'Dashboard', $board)},
+                            '[Edit]') : '',
+                          ( -e $saved_dir .'/RCS/d'. $board .',v' )
+                          ? a({-href=>MakeURL('Browse', 'Rcs',
+                                              'Id', 'd'. $board)},
+                              '[RCS Log]') : '' )),
+                    end_table,
+                    '<p align=center>';
 
                 # Display the view chooser
                 $view = 0;
@@ -3879,7 +3914,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.152 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.153 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
