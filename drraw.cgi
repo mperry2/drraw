@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.73 2003-07-25 00:44:35 kalt Exp $
+# $Id: drraw.cgi,v 1.74 2003-07-25 12:16:53 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -163,7 +163,7 @@ if ( !defined(%datadirs) ) {
     exit 1;
 }
 
-my $VERSION = '0.9b';
+my $VERSION = '0.10b';
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
 
@@ -3040,11 +3040,11 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.73 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.74 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
-                 Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm'),
+                 Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
                     td({-align=>'left', -width=>'50%'}, "$CGI::VERSION")),
-                 Tr(td({-align=>'right', -width=>'50%'}, b('RRDs.pm'),
+                 Tr(td({-align=>'right', -width=>'50%'}, b('RRDs.pm')),
                     td({-align=>'left', -width=>'50%'}, "$RRDs::VERSION")));
 }
