@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.34 2003-02-25 01:19:59 kalt Exp $
+# $Id: drraw.cgi,v 1.35 2003-02-25 02:02:10 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -58,6 +58,9 @@ my %datadirs = ('/here/are/some/files'	=> '[Label1] ',
 # them for the user to choose from.  It is passed the two arguments that
 # need to be compared.
 sub datafnsort { return $_[0] cmp $_[1]; }
+
+# Default DS filter when adding graph data sources from RRD files
+my $dsfilter_def = '';
 
 # Names of defined RRAs and the names to use on the graphs
 my @rranames = ( 'MIN', 'AVERAGE', 'MAX', 'LAST' );
@@ -1777,7 +1780,7 @@ sub DBChooser
                          -default=>[])),
         p({-align=>'center'},
           b('Data Source filter regexp: '),
-          textfield(-name=>'db_FILTER', -default=>'', -size=>40),
+          textfield(-name=>'db_FILTER', -default=>$dsfilter_def, -size=>40),
           br,
           b('Data Source RRA(s): '),
           checkbox_group(-name=>'db_RRA',
