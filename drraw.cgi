@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.17 2002-12-29 02:40:11 kalt Exp $
+# $Id: drraw.cgi,v 1.18 2003-02-08 23:21:24 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -97,7 +97,8 @@ my $level = 2;
 my %guests = ( 'guest' => 0 );
 
 # This needs to be manually set for stupid stupid File::Find to work
-$ENV{'PATH'} = '/usr/bin';
+# in tainted mode.
+$ENV{'PATH'} = '/bin:/usr/bin';
 
 ###############################################################################
 ### END OF CONFIGURATION SECTION
