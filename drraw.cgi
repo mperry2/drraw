@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.156 2004-08-01 02:02:26 kalt Exp $
+# $Id: drraw.cgi,v 1.157 2004-08-04 00:53:37 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -63,7 +63,7 @@ use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh
               @dv_def @dv_name @dv_secs $gformat $overlay $maxtime $crefresh
               $use_rcs $saved_dir $clean_cache $tmp_dir $level %guests
-              $icon_new $icon_closed $icon_open $icon_text
+              %Index $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               $CSS );
 
@@ -137,6 +137,11 @@ $icon_link = '/icons/link.gif';
 # Style Sheet
 $CSS = <<END;
 <!--
+.padless {
+    margin-top: 0pt;
+    margin-bottom: 0pt;
+    padding: 0pt;
+}
 .small {
     font-family: Verdana, Arial, Helvetica, sans-serif;
     font-size: 10px;
@@ -173,6 +178,24 @@ $CSS = <<END;
     padding: 5pt;
 }
 -->
+END
+
+# Little bit of JavaScript
+my $JS = <<END;
+<script language="JavaScript">
+function IndexClick(srcElement) {
+  var iconElement, targetElement;
+  iconElement = document.getElementById(srcElement.id + "-icon");
+  targetElement = document.getElementById(srcElement.id + "-child");
+  if (targetElement.style.display == "none") {
+      targetElement.style.display = "";
+      iconElement.src = "$icon_open";
+  } else {
+      targetElement.style.display = "none";
+      iconElement.src = "$icon_closed";
+  }
+}
+</script>
 END
 
 # This needs to be manually set for stupid stupid File::Find to work
@@ -370,39 +393,22 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               if ( scalar(keys(%GraphsById))+scalar(keys(%TemplatesById)) >0 );
     }
 
+    print $JS;
+    &CustomIndex(\%Index, '') if ( defined(%Index) );
+
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
-        # Graphs list
         print
-            a({-href=>MakeURL('Browse', '')},
-              img({-src=>$icon_open, -border=>0}),
-              ' All Graphs (' . scalar(keys(%GraphsById)) . ')'),
-            '<blockquote>';
-        my $gid;
-        foreach $gid ( sort { $GraphsById{$a}{'Name'} cmp $GraphsById{$b}{'Name'} }
-                       keys(%GraphsById) ) {
-            print
-                a({-href=>MakeURL('Mode', 'view', 'Graph', $gid)},
-                  '[View]'), ' ';
-            if ( $level > 0 ) {
-                if ( $level == 2
-                     || ( defined($GraphsById{$gid}{'Owner'})
-                          && $ENV{'REMOTE_USER'} eq $GraphsById{$gid}{'Owner'} ) ) {
-                    print
-                        a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
-                          '[Edit/Clone]'), ' ',
-                        a({-href=>MakeURL('USERSAID', 'Delete', 'Graph',$gid)},
-                          '[Delete]'), ' ';
-                } else {
-                    print
-                        '[Edit/',
-                        a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
-                          'Clone'), '] [Delete] ';
-                }
-            }
-            print
-                b($GraphsById{$gid}{'Name'}), br;
-        }
-        print '</blockquote>';
+            '<div id="AllGraphs" style="cursor:pointer" onclick="IndexClick(this)">',
+            img({-src=>$icon_open, -border=>0, -id=>'AllGraphs-icon'}),
+            ' All Graphs (' . scalar(keys(%GraphsById)) . ')',
+            '</div>',
+            '<div id="AllGraphs-child">',
+            '<blockquote class=padless>',
+            start_table{-width=>'100%'};
+        &GraphIndex('.');
+        print
+            end_table,
+            '</blockquote></div>';
     } else {
         print
             a({-href=>MakeURL('Browse', 'AllGraphs')},
@@ -413,50 +419,18 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( defined(param('Browse')) && param('Browse') eq 'AllTemplates' ) {
         # Templates list
         print
-            a({-href=>MakeURL('Browse', '')},
-              img({-src=>$icon_open, -border=>0}),
-              ' All Templates (' . scalar(keys(%TemplatesById)) . ')'),
-            '<blockquote>',
-            start_table;
+            '<div id="AllTemplates" style="cursor:pointer" onclick="IndexClick(this)">',
+            img({-src=>$icon_open, -border=>0, -id=>'AllTemplates-icon'}),
+            ' All Templates (' . scalar(keys(%TemplatesById)) . ')',
+            '</div>',
+            '<div id="AllTemplates-child">',
+            '<blockquote class=padless>',
+            start_table{-width=>'100%'};
         &Cache_Load;
-        my $silver = 0;
-        my $tid;
-        foreach $tid ( sort { $TemplatesById{$a}{'Name'}
-                              cmp $TemplatesById{$b}{'Name'} }
-                       keys(%TemplatesById) ) {
-            &TMPLFind($TemplatesById{$tid}{'Filter'},
-                      $TemplatesById{$tid}{'Display'});
-            print
-                Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
-                   td(a({-href=>MakeURL('Mode', 'view', 'Template', $tid)},
-                        '[View]'), ' ',
-                      ( $level > 0 ) ?
-                      ( $level == 2
-                        || ( defined($TemplatesById{$tid}{'Owner'})
-                             && $ENV{'REMOTE_USER'} eq $TemplatesById{$tid}{'Owner'} ) ) ?
-                      a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
-                        '[Edit/Clone]') .' '.
-                      a({-href=>MakeURL('USERSAID', 'Delete',
-                                        'Template', $tid)},
-                        '[Delete]')
-                      : '[Edit/'.
-                      a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
-                        'Clone') .'] [Delete] '
-                      : '', ' ',
-                      b($TemplatesById{$tid}{'Name'})),
-                   td({-align=>'right'}, ' (' . scalar(keys(%TMPL)) . ')'),
-                   td(start_form(-method=>'GET'),
-                      submit(-name=>'Mode', -value=>'view'),
-                      '<input type=hidden name=Template value='. $tid ." />\n",
-                      popup_menu(-name=>'Base',
-                                 -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
-                                           keys(%TMPL)],
-                                 -labels=>\%TMPL),
-                      end_form));
-        }
+        &TemplateIndex('.');
         print
             end_table,
-            '</blockquote>';
+            '</blockquote></div>';
     } else {
         print
             a({-href=>MakeURL('Browse', 'AllTemplates')},
@@ -467,62 +441,18 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
         # Dashboards list
         print
-            a({-href=>MakeURL('Browse', '')},
-              img({-src=>$icon_open, -border=>0}),
-              ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'),
-            '<blockquote>',
-            start_table;
+            '<div id="AllDashboards" style="cursor:pointer" onclick="IndexClick(this)">',
+            img({-src=>$icon_open, -border=>0, -id=>'AllDashboards-icon'}),
+              ' All Dashboards (' . scalar(keys(%BoardsById)) . ')',
+            '</div>',
+            '<div id="AllDashboards-child">',
+            '<blockquote class=padless>',
+            start_table{-width=>'100%'};
         &Cache_Load;
-        my $silver = 0;
-        my $did;
-        foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
-                       keys(%BoardsById) ) {
-            &BoardFind($did);
-            my @extra;
-            if ( defined($BoardsById{$did}{'Filters'}) ) {
-                $extra[0] = ' (' . scalar(keys(%DBTMPL)) . ')';
-                $extra[1] =
-                    start_form(-method=>'GET') .
-                    submit(-name=>'Mode', -value=>'view') .
-                    '<input type=hidden name=Dashboard value='. $did ." />\n" .
-                    popup_menu(-name=>'Base', -values=>[sort keys(%DBTMPL)]) .
-                    end_form;
-            } else {
-                $extra[0] = '';
-                $extra[1] =
-                    start_form(-method=>'GET') .
-                    submit(-name=>'Mode', -value=>'view') .
-                    ' with filter: ' .
-                    '<input type=hidden name=Dashboard value='. $did ." />" .
-                    textfield(-name=>'Filter', -default=>'') .
-                    end_form;
-            }
-            print
-                Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
-                   td(a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
-                        '[View]'), ' ',
-                      ( $level > 0 ) ?
-                      ( $level == 2
-                        || ( defined($BoardsById{$did}{'Owner'})
-                             && $ENV{'REMOTE_USER'} eq $BoardsById{$did}{'Owner'} ) ) ?
-                      a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                        'Dashboard', $did)},
-                        '[Edit/Clone]') .' '.
-                      a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
-                                        'Dashboard', $did)},
-                        '[Delete]')
-                      : '[Edit/'.
-                      a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                        'Dashboard', $did)}, 'Clone')
-                      .'] [Delete] '
-                      : '', ' ',
-                      b($BoardsById{$did}{'Name'}),
-                      td({-align=>'right'}, $extra[0]),
-                      td($extra[1])));
-        }
+        &DashBoardIndex('.');
         print
             end_table,
-            '</blockquote>';
+            '</blockquote></div>';
     } else {
         print
             a({-href=>MakeURL('Browse', 'AllDashboards')},
@@ -2040,6 +1970,201 @@ sub Indexes_Save
 
     unlink "${saved_dir}/LCK.index";
     return 1;
+}
+
+my $silver = 0;
+sub GraphIndex
+{
+    croak 'GraphIndex(regex)' if ( scalar(@_) != 1 );
+
+    my $gid;
+    foreach $gid ( sort { $GraphsById{$a}{'Name'} cmp $GraphsById{$b}{'Name'} }
+                   keys(%GraphsById) ) {
+        next unless ( $GraphsById{$gid}{'Name'} =~ /$_[0]/ );
+        print
+            Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
+               td(a({-href=>MakeURL('Mode', 'view', 'Graph', $gid)},
+                    '[View]'), ' ',
+                  ( $level > 0 ) ?
+                  ( $level == 2
+                    || ( defined($GraphsById{$gid}{'Owner'})
+                         && $ENV{'REMOTE_USER'} eq $GraphsById{$gid}{'Owner'} ) ) ?
+                  a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
+                    '[Edit/Clone]') .' '.
+                  a({-href=>MakeURL('USERSAID', 'Delete', 'Graph',$gid)},
+                    '[Delete]') .' '
+                  : '[Edit/'.
+                  a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
+                    'Clone'). '] [Delete] '
+                  : '',
+                  b($GraphsById{$gid}{'Name'})),
+               td(''), td(''));
+    }
+}
+
+sub TemplateIndex
+{
+    croak 'TemplateIndex(regex)' if ( scalar(@_) != 1 );
+
+    my $tid;
+    foreach $tid ( sort { $TemplatesById{$a}{'Name'}
+                          cmp $TemplatesById{$b}{'Name'} }
+                   keys(%TemplatesById) ) {
+        next unless ( $TemplatesById{$tid}{'Name'} =~ /$_[0]/ );
+        &TMPLFind($TemplatesById{$tid}{'Filter'},
+                  $TemplatesById{$tid}{'Display'});
+        print
+            Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
+               td(a({-href=>MakeURL('Mode', 'view', 'Template', $tid)},
+                    '[View]'), ' ',
+                  ( $level > 0 ) ?
+                  ( $level == 2
+                    || ( defined($TemplatesById{$tid}{'Owner'})
+                         && $ENV{'REMOTE_USER'} eq $TemplatesById{$tid}{'Owner'} ) ) ?
+                  a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
+                    '[Edit/Clone]') .' '.
+                  a({-href=>MakeURL('USERSAID', 'Delete',
+                                    'Template', $tid)},
+                    '[Delete]')
+                  : '[Edit/'.
+                  a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
+                    'Clone') .'] [Delete] '
+                  : '', ' ',
+                  b($TemplatesById{$tid}{'Name'})),
+               td({-align=>'right'}, ' (' . scalar(keys(%TMPL)) . ')'),
+               td(start_form(-method=>'GET'),
+                  submit(-name=>'Mode', -value=>'view'),
+                  '<input type=hidden name=Template value='. $tid ." />\n",
+                  popup_menu(-name=>'Base',
+                             -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
+                                       keys(%TMPL)],
+                             -labels=>\%TMPL),
+                  end_form));
+    }
+}
+
+sub DashBoardIndex
+{
+    croak 'DashBoardIndex(regex)' if ( scalar(@_) != 1 );
+
+    my $did;
+    foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
+                   keys(%BoardsById) ) {
+        next unless ( $BoardsById{$did}{'Name'} =~ /$_[0]/ );
+        &BoardFind($did);
+        my @extra;
+        if ( defined($BoardsById{$did}{'Filters'}) ) {
+            $extra[0] = ' (' . scalar(keys(%DBTMPL)) . ')';
+            $extra[1] =
+                start_form(-method=>'GET') .
+                submit(-name=>'Mode', -value=>'view') .
+                '<input type=hidden name=Dashboard value='. $did ." />\n" .
+                popup_menu(-name=>'Base', -values=>[sort keys(%DBTMPL)]) .
+                end_form;
+        } else {
+            $extra[0] = '';
+            $extra[1] =
+                start_form(-method=>'GET') .
+                submit(-name=>'Mode', -value=>'view') .
+                ' with filter: ' .
+                '<input type=hidden name=Dashboard value='. $did ." />" .
+                textfield(-name=>'Filter', -default=>'') .
+                end_form;
+        }
+        print
+            Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
+               td(a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
+                    '[View]'), ' ',
+                  ( $level > 0 ) ?
+                  ( $level == 2
+                    || ( defined($BoardsById{$did}{'Owner'})
+                         && $ENV{'REMOTE_USER'} eq $BoardsById{$did}{'Owner'} ) ) ?
+                  a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                    'Dashboard', $did)},
+                    '[Edit/Clone]') .' '.
+                  a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
+                                    'Dashboard', $did)},
+                    '[Delete]')
+                  : '[Edit/'.
+                  a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+                                    'Dashboard', $did)}, 'Clone')
+                  .'] [Delete] '
+                  : '', ' ',
+                  b($BoardsById{$did}{'Name'}),
+                  td({-align=>'right'}, $extra[0]),
+                  td($extra[1])));
+    }
+}
+
+sub CustomIndex
+{
+    croak 'CustomIndex(ref, id)' if ( scalar(@_) != 2);
+    my ( $ref, $id ) = ( @_ );
+
+    if ( ref($ref) eq 'HASH' ) {
+        my $key;
+        foreach $key ( sort keys %{$ref} ) {
+            my $name = $key;
+            $name = $1 if ( $key =~ /^\d+\s+(\S.*)$/ );
+            my $nid = $id . $name ."\n";
+            my $uniqid = $$ref{$key};
+            if ( ref($$ref{$key}) eq 'HASH' ) {
+                my $icon = $icon_closed;
+                my $style = 'style="display:none"';
+                if ( defined(param('Browse'))
+                     && $nid eq substr(param('Browse'), 0, length($nid)) ) {
+                    $icon = $icon_open;
+                    $style = '';
+                }
+                print
+                    "<div id=\"$uniqid\" style=\"cursor:pointer\" onclick=\"IndexClick(this)\">",
+                    img({-src=>$icon, -border=>0, -id=>"${uniqid}-icon"}),
+                    ' '. $name,
+                    '<NOSCRIPT>',
+                    ' [Access to this menu requires JavaScript to be enabled]',
+                    '</NOSCRIPT>',
+                    br,
+                    '</div>',
+                    "<div id=\"${uniqid}-child\" $style>",
+                    '<blockquote class=padless>';
+                &CustomIndex($$ref{$key}, $nid);
+                print '</blockquote></div>';
+            } elsif ( ref($$ref{$key}) eq 'ARRAY' ) {
+                if ( defined(param('Browse')) && $nid eq param('Browse') ) {
+                    # User selected index item, list it
+                    print
+                        "<div id=\"$uniqid\" style=\"cursor:pointer\" onclick=\"IndexClick(this)\">",
+                        img({-src=>$icon_open, -border=>0,
+                             -id=>"${uniqid}-icon"}),
+                        ' '. $name, br,
+                        '</div>',
+                        "<div id=\"${uniqid}-child\">",
+                        '<blockquote class=padless>',
+                        start_table{-width=>'100%'};
+                    &Cache_Load;
+                    &GraphIndex($$ref{$key}[0])
+                         if ( defined($$ref{$key}[0]) );
+                    &TemplateIndex($$ref{$key}[1])
+                         if ( defined($$ref{$key}[1]) );
+                    &DashBoardIndex($$ref{$key}[2])
+                         if ( defined($$ref{$key}[2]) );
+                    print
+                        end_table,
+                        '</blockquote></div>';
+                } else {
+                    # Not an open index item, just provide a link
+                    print
+                        a({-href=>MakeURL('Browse', $nid)},
+                          img({-src=>$icon_closed, -border=>0}),
+                          ' '. $name), br;
+                }
+            } else {
+                die 'Bad %Index entry: '. ref($ref) ."\n";
+            }
+        }
+    } else {
+        die 'Bad %Index entry: '. ref($ref) ."\n";
+    }
 }
 
 # Loading and Saving a Graph (or Template) definition
@@ -3946,7 +4071,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.156 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.157 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
