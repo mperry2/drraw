@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.90 2003-11-01 00:28:18 kalt Exp $
+# $Id: drraw.cgi,v 1.91 2003-11-01 21:24:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2292,6 +2292,7 @@ sub DRAW
     my ( $mode ) = ( @_ );
     my ( @DEF, @CDEF, @ELEM, @Options ) = ( (), (), (), () );
 
+    my $pad = "\001";
     my $ds;
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
@@ -2331,6 +2332,7 @@ sub DRAW
                         my $label = param("${ds}_tLabel");
                         my @subs = ( $file =~ /$re/ );
                         $label = &ExpandMatches($label, \@subs);
+                        $pad = "" if ( $label =~ /(%|\\)/ );
                         my $type = param("${ds}_tType");
                         $type = 'STACK'
                             if ( $count > 0 && defined(param("${ds}_tSTACK"))
@@ -2342,10 +2344,11 @@ sub DRAW
                                                   ( scalar(@colors) == 0 ) ?
                                                   param("${ds}_Color") :
                                           $colors[$count%scalar(@colors)],
-                                                  $label,
+                                                  $pad . $label . $pad,
                                                   defined(param("${ds}_tBR")) ?
                                                   '\n' : '',
                                                   param("${ds}_tXTRAS"));
+                        $pad = ( defined(param("${ds}_tBR")) ) ? "\001" : "";
 
                         $count += 1;
                     }
@@ -2364,14 +2367,15 @@ sub DRAW
                 $cdef =~ s/\$/$ds/g;
                 push @CDEF, join(':', 'CDEF', uc($ds) .'='. $cdef);
             }
-
+            $pad = "" if ( param("${ds}_Label") =~ /(%|\\)/ );
             push @ELEM, &DRAW_Element($ds, param("${ds}_RRA") .'',
                                       param("${ds}_CDEF"),
                                       param("${ds}_Type"),
                                       param("${ds}_Color"),
-                                      param("${ds}_Label"),
+                                      $pad . param("${ds}_Label") . $pad,
                                       defined(param("${ds}_BR")) ? '\n' : '',
                                       param("${ds}_XTRAS"));
+            $pad = ( defined(param("${ds}_BR")) ) ? "\001" : "";
         } else {
             open EVENTS, "< " . param("${ds}_File")
                 or &Error("Failed to open ". param("${ds}_File") . ": $!\n");
@@ -2396,6 +2400,24 @@ sub DRAW
             }
             close EVENTS;
         }
+    }
+
+    my $i = 0;
+    my $maxlen = 0;
+    while ( $i < scalar(@ELEM) ) {
+        if ( $ELEM[$i] =~ /\001(.+)\001/ ) {
+            $maxlen = length($1) if ( $maxlen < length($1) );
+        }
+        $i += 1;
+    }
+    $i = 0;
+    while ( $i < scalar(@ELEM) ) {
+        if ( $ELEM[$i] =~ /\001(.+)\001/ ) {
+            $pad = ' ' x ( $maxlen - length($1) );
+            $pad .= '  ' if ( $ELEM[$i] =~ /^COMMENT:/ );
+            $ELEM[$i] =~ s/\001(.+)\001/$1$pad/;
+        }
+        $i += 1;
     }
 
     if ( defined(param('Start')) && param('Start') ne '' ) {
@@ -3077,7 +3099,7 @@ sub help_dsconfig
              li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the Data Source.  The CDEF virtual name is the Data Source virtual name in uppercase (see below).  The character "$" will automatically be replaced by the Data Source virtual name.'),
              li(b('Type'), ': Graph element type'),
              li(b('Color'), ': Graph element color (if applicable)'),
-             li(b('Label / Format'), ': Legend label, or format'),
+             li(b('Label / Format'), ': Legend label, or format.  For convenience, the first label of each line (in the legend area) is padded with spaces so that all such labels are of the same length.  No padding is done if the label contains a % or \\ character.'),
              li(b('Additional GPRINTs'), ': For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF is defined) and added to the legend.'),
              li(b('BR'), ': Whether or not to add a line break (in the legend area) after this element')));
 }
@@ -3132,7 +3154,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.90 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.91 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
