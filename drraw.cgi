@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.93 2003-11-01 22:20:58 kalt Exp $
+# $Id: drraw.cgi,v 1.94 2003-11-01 22:33:19 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -211,6 +211,7 @@ my @graphtypes = ( 'LINE1', 'LINE2', 'LINE3', 'AREA', 'STACK',
 my %goptions = ( 'gTitle'   => '--title',
                  'gVLabel'  => '--vertical-label',
                  'gBase'    => '--base',
+                 'gUExp'    => '--units-exponent',
                  'gWidth'   => '--width',
                  'gHeight'  => '--height',
                  'gYUp'     => '--upper-limit',
@@ -2209,7 +2210,11 @@ sub GOptions
               Tr(td('Base'),
                  td(popup_menu(-name=>'gBase',
                                -values=>['1000', '1024'],
-                               -default=>param('gFormat')))),
+                               -default=>param('gBase')))),
+              Tr(td('Units Exponent'),
+                 td(popup_menu(-name=>'gUExp',
+                               -values=>['', '-18', '-15', '-12', '-9', '-6', '-3', '0', '3', '6', '9', '12', '15', '18'],
+                               -default=>param('gUExp')))),
               Tr(td('Graph Width'),
                  td(textfield(-name=>'gWidth', -size=>30, -class=>'normal',
                               -default=>(param('gWidth') ? param('gWidth')
@@ -3151,7 +3156,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.93 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.94 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
