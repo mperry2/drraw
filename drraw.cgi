@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.117 2004-02-02 00:11:01 kalt Exp $
+# $Id: drraw.cgi,v 1.118 2004-02-02 00:12:10 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1614,7 +1614,7 @@ sub Cache_Save
 sub Indexes_Load
 {
     my $cnt = 0;
-    while ( $cnt < 3 ) {
+    while ( $cnt++ < 3 ) {
         last if (sysopen(LOCK, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
         sleep 5;
     }
@@ -1677,7 +1677,7 @@ sub Indexes_Save
     # XXX Small race condition here..
 
     my $cnt = 0;
-    while ( $cnt < 3 ) {
+    while ( $cnt++ < 3 ) {
         last if (sysopen(LOCK, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
         sleep 5;
     }
@@ -3377,7 +3377,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.117 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.118 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
