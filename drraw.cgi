@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.100 2003-11-12 03:51:34 kalt Exp $
+# $Id: drraw.cgi,v 1.101 2003-11-14 00:49:08 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1902,7 +1902,7 @@ sub DBAdd
             my ($start, $step, $DSnames, $data)
                 = RRDs::fetch($file, $cf, '-s', 0, '-e', 0);
             my $ds;
-            if ( scalar(@{$DSnames}) > 0 ) {
+            if ( defined($DSnames) && scalar(@{$DSnames}) > 0 ) {
                 foreach $ds ( @{$DSnames} ) {
                     my $filter = param('db_FILTER');
                     next if ( $ds !~ /$filter/ );
@@ -3173,7 +3173,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.100 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.101 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
