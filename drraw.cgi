@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.115 2004-02-01 01:33:35 kalt Exp $
+# $Id: drraw.cgi,v 1.116 2004-02-02 00:10:08 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1105,6 +1105,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Board Deleted!');
+                Indexes_Save('d', $1, '');
             }
         } else {
             print
@@ -1264,6 +1265,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Graph Deleted!');
+                Indexes_Save('g', $1, '');
             }
         } elsif ( defined(param('Template'))
                   && param('Template') =~ /^(\d+\.\d+)$/ ) {
@@ -1289,6 +1291,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
                     hr,
                     h1('Template Deleted!');
+                Indexes_Save('t', $1, '');
             }
         } else {
             print
@@ -1681,10 +1684,25 @@ sub Indexes_Save
     close LOCK;
     # We try, but force the lock if necessary..
 
-    if ( !open(INDEX, "> ${saved_dir}/index") ) {
+    if ( !open(LOG, ">> ${saved_dir}/log") ) {
+        &Error("Could not append log entry: $!\n");
         unlink "${saved_dir}/LCK.index";
-        &Error("Could not save index: $!\n");
         return 0;
+    }
+    if ( $name ne '' && !open(INDEX, "> ${saved_dir}/index") ) {
+        &Error("Could not save index: $!\n");
+        unlink "${saved_dir}/LCK.index";
+        close LOG;
+        return 0;
+    }
+    print LOG time ."|". $type . $idx ."|";
+    print LOG $ENV{'REMOTE_USER'} if ( defined($ENV{'REMOTE_USER'}) );
+    print LOG "|$name\n";
+    close LOG;
+    if ( $name eq '' ) {
+        unlink "${saved_dir}/LCK.index";
+        # No name means something was deleted
+        return;
     }
 
     if ( $type eq 'g' ) {
@@ -3359,7 +3377,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.115 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.116 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
