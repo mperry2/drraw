@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.124 2004-03-10 01:35:30 kalt Exp $
+# $Id: drraw.cgi,v 1.125 2004-03-10 01:38:37 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -113,7 +113,7 @@ $crefresh = 3600;
 $saved_dir = '/somewhere/drraw/saved';
 $tmp_dir = '/somewhere/drraw/tmp';
 # Whether or not RCS will be used
-$use_rcs = 1;
+$use_rcs = 0;
 
 # Security Level
 $level = 2;
@@ -3430,7 +3430,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.124 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.125 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
