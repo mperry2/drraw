@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.87 2003-09-16 22:56:17 kalt Exp $
+# $Id: drraw.cgi,v 1.88 2003-11-01 00:15:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -522,7 +522,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 . $TemplatesById{param('Template')}{'Name'}}),
                 h1($TemplatesById{param('Template')}{'Name'}),
                 p({-align=>'center'},
-                  start_form({-align=>'center'}, -method=>'GET'),
+                  start_form({-align=>'center', -method=>'GET'}),
                 '<input type=hidden name=Template value=' . param('Template') . " />\n",
                   popup_menu(-name=>'Base',
                              -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
@@ -626,8 +626,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Display custom view entry fields, start dashboard table
                 print
                     '</p>',
-                    p({-align=>'center', -method=>'GET'},
-                      start_form({-align=>'center'}),
+                    p({-align=>'center'},
+                      start_form({-align=>'center', -method=>'GET'}),
                       '<input type=hidden name=View value=-1 />',
                       '<input type=hidden name=Dashboard value='. $board .' />',
                       'Start: ', textfield(-name=>'Start'),
@@ -3085,7 +3085,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.87 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.88 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
