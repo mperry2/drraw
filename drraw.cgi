@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.139 2004-04-13 23:18:00 kalt Exp $
+# $Id: drraw.cgi,v 1.140 2004-04-13 23:18:38 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2116,7 +2116,7 @@ sub DBFinder
                 return;
             }
         }
-        die "Something is wrong in DBFinder...\n";
+        die "Something is wrong in DBFinder... (". $File::Find::dir .")\n";
     }
 }
 
@@ -3867,7 +3867,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.139 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.140 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
