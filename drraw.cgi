@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.33 2003-02-25 00:36:16 kalt Exp $
+# $Id: drraw.cgi,v 1.34 2003-02-25 01:19:59 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1753,51 +1753,59 @@ sub DBChooser
 
     print
         p({-align=>'center'},
+          b('Filename filter regexp: '),
+          textfield(-name=>'fn_FILTER', -default=>'', -size=>40),
+          submit(-name=>'USERSAID', -value=>'Filter'));
+
+    my @files;
+    @files = sort { &datafnsort($rrd{$a}, $rrd{$b}) } (keys(%rrd));
+    my $filter = param('fn_FILTER');
+    @files = grep { $rrd{$_} =~ /$filter/ } @files
+        if ( defined(param('fn_FILTER')) && param('fn_FILTER') ne '' );
+    
+    print
+        p({-align=>'center'},
           b(em('Available Database Files')),
           br,
-          submit(-name=>'USERSAID',
-                 -value=>'Refresh'),
+          submit(-name=>'USERSAID', -value=>'Refresh'),
           br,
           scrolling_list(-name=>'db_FILES',
                          -multiple=>'true',
                          -size=>10,
-                         -values=>[sort { &datafnsort($rrd{$a}, $rrd{$b}) }
-                                   (keys(%rrd))],
+                         -values=>\@files,
                          -labels=>\%rrd,
                          -default=>[])),
         p({-align=>'center'},
           b('Data Source filter regexp: '),
-          textfield(-name=>'db_FILTER',
-                    -default=>'',
-                    -size=>40),
+          textfield(-name=>'db_FILTER', -default=>'', -size=>40),
           br,
           b('Data Source RRA(s): '),
           checkbox_group(-name=>'db_RRA',
                          -values=>[@rranames],
                          -label=>\%rranames),
           br,
-          submit(-name=>'USERSAID',
-                 -value=>'Add DB(s) to data sources'));
+          submit(-name=>'USERSAID', -value=>'Add DB(s) to data sources'));
 
     # XXX -- should add an option to simply show DS
+
+    @files = sort { &datafnsort($evt{$a}, $evt{$b}); } (keys(%evt));
+    @files = grep { $evt{$_} =~ /$filter/ } @files
+        if ( defined(param('fn_FILTER')) && param('fn_FILTER') ne '' );
 
     print
         p({-align=>'center'},
           b(em('Available Event Files')),
           br,
-          submit(-name=>'USERSAID',
-                 -value=>'Refresh'),
+          submit(-name=>'USERSAID', -value=>'Refresh'),
           br,
           scrolling_list(-name=>'evt_FILES',
                          -multiple=>'true',
                          -size=>10,
-                         -values=>[sort { &datafnsort($evt{$a}, $evt{$b}); }
-                                   (keys(%evt))],
+                         -values=>\@files,
                          -labels=>\%evt,
                          -default=>[])),
         p({-align=>'center'},
-          submit(-name=>'USERSAID',
-                 -value=>'Add to data sources'));
+          submit(-name=>'USERSAID', -value=>'Add to data sources'));
 
 }
 
