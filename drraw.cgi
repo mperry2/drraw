@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.84 2003-09-16 01:05:15 kalt Exp $
+# $Id: drraw.cgi,v 1.85 2003-09-16 21:50:14 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -1364,6 +1364,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                           img({-src=>&GraphURL($gname, undef,
                                                param('Start'), param('End')),
                                -align=>'center', -border=>0}));
+                } else {
+                    print
+                        table({-align=>'center', -cellpadding=>5, -border=>1},
+                              Tr(td({-align=>'center'},
+                                    b('rrdtool&nbsp;invocation'), br,
+                                    radio_group(-name=>'Code',
+                                                -values=>['Show', 'Hide'],
+                                                -default=>param('Code')))));
                 }
                 print
                     p({-align=>'center'},
@@ -1950,6 +1958,8 @@ sub DSLoad
             $fre =~ s!/+!/!g;
             param(-name=>"${ds}_File", -value=>$fre);
             $DS{$ds} = param("${ds}_File");
+            param(-name=>"${ds}_Type", -value=>'-Nothing-')
+                if ( param("${ds}_Formula") eq "" );
         } elsif ( param("${ds}_File") ne '' ) {
             if ( param("${ds}_File") =~ /^(.+)\/\/(.+).(rrd|evt)$/ ) {
                 $DS{$ds} = $datadirs{$1} . " " . $2;
@@ -3072,7 +3082,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.84 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.85 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
