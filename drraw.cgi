@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.39 2003-03-08 22:02:20 kalt Exp $
+# $Id: drraw.cgi,v 1.40 2003-03-08 22:04:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2351,6 +2351,8 @@ sub TMPLConfig
             } else {
                 $class = 'smallred' if ( $dbname ne &ExpandMatches(param("${ds}_Tmpl"), \@subs) );
             }
+        } else {
+            $class = 'smallred';
         }
         print
             Tr(td({-class=>$class}, $dbname),
