@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.183 2004-09-21 00:26:17 kalt Exp $
+# $Id: drraw.cgi,v 1.184 2004-10-15 00:14:41 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -220,7 +220,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.0';
-my $REVISION = '$Revision: 1.183 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.184 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.17';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2311,7 +2311,7 @@ sub CustomIndex
                     '<blockquote class=padless>';
                 &CustomIndex($$ref{$key}, $nid);
                 print '</blockquote></div>';
-            } elsif ( ref($$ref{$key}) eq 'ARRAY' ) {
+            } else {
                 if ( defined(param('Browse')) && $nid eq param('Browse') ) {
                     # User selected index item, list it
                     print
@@ -2324,12 +2324,20 @@ sub CustomIndex
                         '<blockquote class=padless>',
                         start_table{-width=>'100%'};
                     &Cache_Load;
-                    &GraphIndex($$ref{$key}[0])
-                         if ( defined($$ref{$key}[0]) );
-                    &TemplateIndex($$ref{$key}[1])
-                         if ( defined($$ref{$key}[1]) );
-                    &DashBoardIndex($$ref{$key}[2])
-                         if ( defined($$ref{$key}[2]) );
+                    if ( ref($$ref{$key}) eq 'ARRAY' ) {
+                        &GraphIndex($$ref{$key}[0])
+                            if ( defined($$ref{$key}[0]) );
+                        &TemplateIndex($$ref{$key}[1])
+                            if ( defined($$ref{$key}[1]) );
+                        &DashBoardIndex($$ref{$key}[2])
+                            if ( defined($$ref{$key}[2]) );
+                    } elsif ( ! ref($$ref{$key}) ) {
+                        &GraphIndex($$ref{$key});
+                        &TemplateIndex($$ref{$key});
+                        &DashBoardIndex($$ref{$key});
+                    } else {
+                        die 'Bad %Index entry ['. $key .']: '. ref($$ref{$key}) ."\n";
+                    }
                     print
                         end_table,
                         '</blockquote></div>';
@@ -2340,8 +2348,6 @@ sub CustomIndex
                           img({-src=>$icon_closed, -border=>0}),
                           ' '. $name), br;
                 }
-            } else {
-                die 'Bad %Index entry: '. ref($ref) ."\n";
             }
         }
     } else {
