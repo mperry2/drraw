@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.47 2003-03-12 16:59:28 kalt Exp $
+# $Id: drraw.cgi,v 1.48 2003-03-12 23:43:24 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -944,7 +944,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                   .': '. $TMPL{param('Base')});
         }
         print header('image/' . lc(param('gFormat')));
-        &DRAW(1);
+        &DRAW(( $graph[0] =~ /^\d/ ) ? 1 : 2);
     } else {
         print
             header,
@@ -1305,13 +1305,15 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             param('Code', 'Show') if ( !defined(param('Code')) );
             if ( param('USERSAID') !~ /^Add .*to data sources$/ ) {
                 my $gname = time . "." . $$;
-                Definition_Save($gname);
-                &DRAW(0);
+                if ( &DRAW(0) ) {
+                    Definition_Save($gname);
+                    print
+                        p({-align=>'center'},
+                          img({-src=>&GraphURL($gname, undef,
+                                               param('Start'), param('End')),
+                               -align=>'center', -border=>0}));
+                }
                 print
-                    p({-align=>'center'},
-                      img({-src=>&GraphURL($gname, undef,
-                                           param('Start'), param('End')),
-                           -align=>'center', -border=>0})),
                     p({-align=>'center'},
                       'Start: ', textfield(-name=>'Start'),
                       'End: ', textfield(-name=>'End')),
@@ -2219,10 +2221,13 @@ sub DRAW_Element
 }
 
 # DRAW: Build "rrdtool graph" arguments, and either call it or display them
+# mode: 0 -> Dry run for errors, report any and optionally show the code
+#	1 -> Produce image, be quiet about errors
+#	2 -> Produce image, log errors to STDERR
 sub DRAW
 {
-    croak 'DRAW(image)'	if ( scalar(@_) != 1 );
-    my ( $img ) = ( @_ );
+    croak 'DRAW(mode)'	if ( scalar(@_) != 1 );
+    my ( $mode ) = ( @_ );
     my ( @DEF, @CDEF, @ELEM, @Options ) = ( (), (), (), () );
 
     my $ds;
@@ -2357,16 +2362,21 @@ sub DRAW
     push @Options, '--overlay=' . $overlay if ( -r $overlay );
     push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
 
-    if ( $img ) {
-        RRDs::graph('-', @Options, @DEF, @CDEF, @ELEM);
-          print STDERR 'Failed to produce graph: ' . RRDs::error . "\n"
-              if ( defined(RRDs::error) );
-    } else {
-        print
-            pre({-class=>'code'}, "rrdtool graph - \\\n "
-                . join(" \\\n ", @Options, @DEF, @CDEF, @ELEM))
-            if ( defined(param('Code')) && param('Code') eq 'Show' );
+    RRDs::graph(($mode > 0) ? '-' : '/dev/null', @Options, @DEF, @CDEF, @ELEM);
+    if ( defined(RRDs::error) ) {
+        if ( $mode == 0 ) {
+            &Error(RRDs::error);
+        } elsif ( $mode == 2 ) {
+            print STDERR 'Failed to produce graph: ' . RRDs::error . "\n";
+        }
     }
+    print
+        pre({-class=>'code'}, "rrdtool graph - \\\n "
+            . join(" \\\n ", @Options, @DEF, @CDEF, @ELEM))
+        if ( $mode == 0 && defined(param('Code')) && param('Code') eq 'Show' );
+
+    return 0 if ( defined(RRDs::error) );
+    return 1;
 }
 
 # GraphURL: Return a graph URL
