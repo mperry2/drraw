@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.35 2003-02-25 02:02:10 kalt Exp $
+# $Id: drraw.cgi,v 1.36 2003-03-05 02:01:11 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -902,7 +902,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         &DSLoad;
         if ( $graph[0] =~ /^t/ ) {
             my %tDB;
-            my $ds;
+            my ( $ds, @subs );
             foreach $ds ( sort keys(%DS) ) {
                 next if ( param("${ds}_File") eq '' );
                 if ( defined($tDB{param("${ds}_File")}) ) {
@@ -912,10 +912,21 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         unless ( defined(param("${ds}_Tmpl")));
                     $tDB{param("${ds}_File")} = param("${ds}_File");
                     $tDB{param("${ds}_File")} =~ s/\/\/.*$/\/\//;
-                    $tDB{param("${ds}_File")} .= param("${ds}_Tmpl");
-                    my $base = $graph[1];
-                    $base = dirname($graph[1]) if ( $base =~ /\*\*/ );
-                    $tDB{param("${ds}_File")} =~ s/\*+/$base/;
+                    if ( param("${ds}_Tmpl") !~ /\*/ ) {
+                        if ( scalar(@subs) == 0 ) {
+                            my $dbname = param('Base');
+                            $dbname =~ s/^.*\/\///;
+                            my $ex = param('tRegex');
+                            @subs = ( $dbname =~ /$ex/ );
+                        }
+                        $tDB{param("${ds}_File")} .= &ExpandMatches(param("${ds}_Tmpl"), \@subs );
+                    } else {
+                        # Backward compatibility
+                        $tDB{param("${ds}_File")} .= param("${ds}_Tmpl");
+                        my $base = $graph[1];
+                        $base = dirname($graph[1]) if ( $tDB{param("${ds}_File")} =~ /\*\*/ );
+                        $tDB{param("${ds}_File")} =~ s/\*+/$base/;
+                    }
                     param("${ds}_File", $tDB{param("${ds}_File")});
                 }
             }
@@ -1341,7 +1352,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 if ( param('USERSAID') eq 'Make Template' ) {
                     print p({-class=>'help'},
                             table({-width=>'70%', -align=>'center'},
-                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have a subpattern causing "$1" to be defined (see below)'), li(b('Selection Regular Expression'), ': If defined, this (perl) regular expression is applied to "$1" (result of the base expression).  The resulting subpattern(s) will be displayed to users as a list for choosing which graph to view.'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base expression.  To do this you may use either the * character which will be replaced by "$1" (result of the base expression), or the ** string which will be replaced by dirname($1).')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
+                                  'A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ', ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have at least one subexpression. (see below)'), li(b('Selection Expression'), ': If defined, this expression should contain references ($1, $2, ..) to subexpressions defined in the base regular expression.  The strings resulting from expanding these will be displayed to users as a list for choosing which graph to view.'), li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base regular expression.  As for the selection expression, this should be done by using references ($1, $2, ..) to subexpressions defined by by the base regular expression.')), 'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')));
                 }
 
                 &TMPLFind(param('tRegex'), param('tNiceRegex'));
@@ -2221,20 +2232,28 @@ sub TMPLFind
         unless ( scalar(@_) == 0 || scalar(@_) == 2 );
     my ( $ex, $nex ) = ( @_ );
 
+    my %once;
     %TMPL = ();
     foreach ( @rrdfiles ) {
-        my $file = $_;
-        $file =~ s/.*\/\///;
-        if ( $file =~ /$ex/ ) {
-            my $result = $1;
-            if ( defined($result) ) {
-                if ( defined($nex) && $nex ne '' ) {
-                    $TMPL{$result} = join(' - ', ($result =~ /$nex/));
-                } else {
-                    $TMPL{$result} = $result;
-                }
+        my $label = $_;
+        my $base = $_;
+        $label =~ s/.*\/\///;
+        my @subs = ( $label =~ $ex );
+        next unless ( scalar(@subs) > 0 );
+        if ( defined($nex) && $nex ne '' ) {
+            if ( $nex =~ /\$/ ) {
+                $label = &ExpandMatches($nex, \@subs);
+            } else {
+                # For backward compatibilty
+                $label = join(' - ', ($subs[0] =~ /$nex/ ));
+                $base = $subs[0];
             }
+        } else {
+            $label = join(' - ', ($label =~ /$ex/));
         }
+        next if ( defined($once{$label}) );
+        $once{$label} = 1;
+        $TMPL{$base} = $label;
     }
 }
 
@@ -2259,7 +2278,33 @@ sub TMPLConfig
            td(textfield(-name=>'tNiceRegex', -size=>40, -class=>'small',
                         -default=>param('tNiceRegex'))));
 
-    my ( %once, $ds, $base );
+    my ( %once, $ds, @subs );
+    if ( scalar(keys(%TMPL)) > 0 ) {
+        my ( @tmp, $best, @count );
+        $best = 0;
+        # It'd work better with two passes, but this should be enough
+        foreach $ds ( sort keys(%DS) ) {
+            next if ( param("${ds}_File") eq '' );
+            my $ex = param('tRegex');
+            my $dbname = substr(param("${ds}_File"),
+                                2+index(param("${ds}_File"), '//'));
+            @tmp = ( $dbname =~ /$ex/ );
+            next if ( scalar(@tmp) == 0 );
+            if ( param("${ds}_Tmpl") eq '' ) {
+                param(-name=>"${ds}_Tmpl",
+                      -value=>&ReduceMatches($dbname, \@tmp));
+            } else {
+                next unless ( $dbname eq &ExpandMatches(param("${ds}_Tmpl"),
+                                                        \@tmp) );
+            }
+            @count = ( param("${ds}_Tmpl") =~ /(\$\d+)/g );
+            if ( scalar(@count) > $best ) {
+                @subs = @tmp;
+                $best = scalar(@count);
+            }
+        }
+    }
+
     foreach $ds ( sort keys(%DS) ) {
         next if ( param("${ds}_File") eq '' );
         next if ( $once{$DS{$ds}} );
@@ -2267,38 +2312,12 @@ sub TMPLConfig
         my $dbname = substr(param("${ds}_File"),
                             2+index(param("${ds}_File"),'//'));
         my $class = 'small';
-        if ( scalar(keys(%TMPL)) > 0 ) {
-            if ( !defined($base) ) {
-                foreach ( keys(%TMPL) ) {
-                    $base = $_;
-                    my $test = param("${ds}_Tmpl");
-                    $test =~ s/\*/$base/;
-                    last if ( $test eq $dbname );
-                }
-            }
-            if ( defined($base) ) {
-                if ( param("${ds}_Tmpl") eq '' ) {
-                    if ( $dbname =~ /(.*)$base(.*)/ ) {
-                        param("${ds}_Tmpl", $1 . '*' . $2);
-                    } else {
-                        $class = 'smallred';
-                    }
-                } else {
-                    my $test = param("${ds}_Tmpl");
-                    $base = dirname($base) if ( $test =~ /\*\*/ );
-                    $test =~ s/\*+/$base/;
-                    if ( $test ne $dbname || $test eq param("${ds}_Tmpl") ) {
-                        my ( @a, @b, $prefix );
-                        $prefix = param("${ds}_File");
-                        $prefix =~ s/\/\/.*$/\//;
-                        @a = stat($prefix . $test);
-                        @b = stat($prefix . $dbname);
-                        $class = 'smallred'
-                            unless ( $a[0] == $b[0] && $a[1] == $b[1] );
-                    }
-                }
+        if ( scalar(@subs) > 0 ) {
+            if ( param("${ds}_Tmpl") eq '' ) {
+                param(-name=>"${ds}_Tmpl",
+                      -value=>&ReduceMatches($dbname, \@subs));
             } else {
-                $class = 'smallred';
+                $class = 'smallred' if ( $dbname ne &ExpandMatches(param("${ds}_Tmpl"), \@subs) );
             }
         }
         print
@@ -2613,6 +2632,32 @@ sub DSNew
     param("${name}_XTRAS", ());
     param("${name}_BR", 0);
     return $name;
+}
+
+sub ExpandMatches
+{
+    croak 'ExpandMatches($string, @array)' if ( scalar(@_) != 2 );
+    my ( $str, $arr ) = ( @_ );
+
+    my $i = 0;
+    while ( $i < scalar(@$arr) ) {
+        $i += 1;
+        $str =~ s/\$$i(\D|$)/$$arr[$i-1]$1/g;
+    }
+    return $str;
+}
+
+sub ReduceMatches
+{
+    croak 'ReduceMatches($string, @array)' if ( scalar(@_) != 2 );
+    my ( $str, $arr ) = ( @_ );
+
+    my $i = 0;
+    while ( $i < scalar(@$arr) ) {
+        $i += 1;
+        $str =~ s/$$arr[$i-1]/\$$i/g;
+    }
+    return $str;
 }
 
 sub Error
