@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.9 2004-11-13 20:01:22 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.10 2004-11-13 20:02:05 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -95,6 +95,8 @@ $dsfilter_def = '';
 
 # Viewer automatic refresh timer (seconds)
 $vrefresh = '900';
+# Minimum dashboard automatic refresh timer (seconds)
+$drefresh = 1800;
 
 # Default Views and their names
 @dv_def  = ( 'end - 28 hours', 'end - 1 week', 'end - 1 month', 'end - 1 year' );
@@ -226,7 +228,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.185.2.9 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.10 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
