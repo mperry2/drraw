@@ -10,6 +10,10 @@ Miscellaneous enhancements:
 
   * Detect duplicate DS to avoid having RRD pull the same data several times
 
+  * Presenting graphs as imagemaps for easy navigation
+
+  * Adding links to allow the user to dump the graphed data as CSV
+
 Consider the following enhancements:
   * Dashboard style display for templates & dashboards
     (e.g. multiple base selections)
