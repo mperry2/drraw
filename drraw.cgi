@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.31 2003-02-17 22:16:21 kalt Exp $
+# $Id: drraw.cgi,v 1.32 2003-02-21 21:21:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -50,9 +50,14 @@ use CGI::Carp qw(fatalsToBrowser);
 # Directories where Round Robin Databases may be found
 # They will be searched recursively for files matching *.rrd (Round Robin
 # Database files) and *.evt (Event files).
-my %rrddirs = ('/here/are/some/files'	=> '[Label1] ',
-               '/here/are/other/files'	=> '[Label2] ',
-               );
+my %datadirs = ('/here/are/some/files'	=> '[Label1] ',
+                '/here/are/other/files'	=> '[Label2] ',
+                );
+
+# This function is used to sort *.rrd and *.evt filenames before displaying
+# them for the user to choose from.  It is passed the two arguments that
+# need to be compared.
+sub datafnsort { return $_[0] cmp $_[1]; }
 
 # Names of defined RRAs and the names to use on the graphs
 my @rranames = ( 'MIN', 'AVERAGE', 'MAX', 'LAST' );
@@ -1700,7 +1705,7 @@ sub DBFind
     @rrdfiles = ();
     @evtfiles = ();
     alarm(0); # This may take a while, and that'd be okay..
-    find({wanted=>\&DBFinder, untaint=>1}, keys(%rrddirs)); # Untaint, lame...
+    find({wanted=>\&DBFinder, untaint=>1}, keys(%datadirs)); # Untaint, lame...
     alarm($maxtime);
     Cache_Save;
 }
@@ -1710,7 +1715,7 @@ sub DBFinder
     if ( -f $_ && ( /^.+\.rrd$/ || /^.+\.evt$/ ) ) {
         my $dir = $File::Find::dir;
         my $start;
-        foreach $start ( keys(%rrddirs) ) {
+        foreach $start ( keys(%datadirs) ) {
             $dir =~ s/^${start}\/*//;
             if ( $dir ne $File::Find::dir ) {
                 $dir .= '/' unless ( $dir eq '' );
@@ -1733,14 +1738,14 @@ sub DBChooser
     my $file;
     foreach $file ( sort(@rrdfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.rrd$/ ) {
-            $rrd{$file} = $rrddirs{$1} . " " . $2;
+            $rrd{$file} = $datadirs{$1} . " " . $2;
         } else {
             die "Bad (rrd) filename in DBChooser: $file\n";
         }
     }
     foreach $file ( sort(@evtfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.evt$/ ) {
-            $evt{$file} = $rrddirs{$1} . " " . $2;
+            $evt{$file} = $datadirs{$1} . " " . $2;
         } else {
             die "Bad (evt) filename in DBChooser: $file\n";
         }
@@ -1756,7 +1761,7 @@ sub DBChooser
           scrolling_list(-name=>'db_FILES',
                          -multiple=>'true',
                          -size=>10,
-                         -values=>[sort { $rrd{$a} cmp $rrd{$b} }
+                         -values=>[sort { &datafnsort($rrd{$a}, $rrd{$b}) }
                                    (keys(%rrd))],
                          -labels=>\%rrd,
                          -default=>[])),
@@ -1785,7 +1790,7 @@ sub DBChooser
           scrolling_list(-name=>'evt_FILES',
                          -multiple=>'true',
                          -size=>10,
-                         -values=>[sort { $evt{$a} cmp $evt{$b} }
+                         -values=>[sort { &datafnsort($evt{$a}, $evt{$b}); }
                                    (keys(%evt))],
                          -labels=>\%evt,
                          -default=>[])),
@@ -1845,7 +1850,7 @@ sub DSLoad
         param("${ds}_Seq", $seq++);
         if ( param("${ds}_File") ne '' ) {
             if ( param("${ds}_File") =~ /^(.+)\/\/(.+).(rrd|evt)$/ ) {
-                $DS{$ds} = $rrddirs{$1} . " " . $2;
+                $DS{$ds} = $datadirs{$1} . " " . $2;
             } else {
                 &Error("Invalid filename for DS \"$ds\": "
                        . param("${ds}_File"));
@@ -1890,7 +1895,7 @@ sub DSConfig
     my $file;
     foreach $file ( sort(@rrdfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.rrd$/ ) {
-            $rrd{$file} = $rrddirs{$1} . " " . $2;
+            $rrd{$file} = $datadirs{$1} . " " . $2;
         }
     }
 
@@ -1923,7 +1928,8 @@ sub DSConfig
                    td((param("${ds}_File") eq '' ) ?
                       hidden("${ds}_File", '') :
                       popup_menu(-name=>"${ds}_File", -class=>'small',
-                                 -values=>[sort { $rrd{$a} cmp $rrd{$b} }
+                                 -values=>[sort { &datafnsort($rrd{$a},
+                                                              $rrd{$b}) }
                                            keys(%rrd)],
                                  -labels=>\%rrd,
                                  -default=>$DS{$ds}),
@@ -2578,7 +2584,7 @@ sub DSNew
     if ( $rrdfile eq '' ) {
         $DS{$name} = '';
     } elsif ( $rrdfile =~ /^(.+)\/\/(.+).(rrd|evt)$/ ) {
-        $DS{$name} = $rrddirs{$1} . " " . $2;
+        $DS{$name} = $datadirs{$1} . " " . $2;
     } else {
         die "Bad filename index in DSNew: $rrdfile\n";
     }
