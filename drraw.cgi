@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.160 2004-08-13 00:00:22 kalt Exp $
+# $Id: drraw.cgi,v 1.161 2004-08-13 00:03:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -333,7 +333,7 @@ function DisableToggle(target) {
   var DelElement = document.forms.Editor.elements.namedItem(target +"_DELETE");
   if (!DelElement)
       return;
-  var anElement = document.forms.Editor.elements.firstChild;
+  var anElement;
   var i = 0;
   while (anElement = document.forms.Editor.elements.item(i++)) {
       if (anElement.name.split("_", 1)[0] == target && anElement != DelElement)
@@ -361,6 +361,30 @@ function SetBgColor(src, target) {
       if (colors[i++] == src.value)
           targetElement.bgColor = colors[i];
       i++;
+  }
+}
+
+function ToggleXTRA(target) {
+  var UserChoice;
+  var i = 0;
+  while (UserChoice = document.forms.Editor.XTRAS.item(i++)) {
+      if (UserChoice.checked)
+          break;
+  }
+  if (!UserChoice)
+      return;
+  var anElement;
+  i = 0;
+  while (anElement = document.forms.Editor.elements.item(i++)) {
+      if (anElement.name.split("_", 2)[1] == "XTRAS"
+          && anElement.value == target) {
+          if (UserChoice.value == "On")
+              anElement.checked = true;
+          else if (UserChoice.value == "Off")
+              anElement.checked = false;
+          else if (UserChoice.value == "Not")
+              anElement.checked = !anElement.checked;
+      }
   }
 }
 </script>
@@ -2724,6 +2748,8 @@ sub DSConfig
         }
     }
 
+    my %rra = map{ $_ => '' } @rranames;
+    
     my $ds;
     foreach $ds ( keys(%DS) ) {
         print
@@ -2745,7 +2771,14 @@ sub DSConfig
                                      .')',
                                      'RRA'. br .'CDEF',
                                      'Type'. br .'Color', 'Label / Format',
-                                     'Additional GPRINTs', 'BR']));
+                                     'Additional GPRINTs'. br .
+                                     small({-style=>'cursor:pointer'},
+                                           join('/', map { span({-onclick=>"ToggleXTRA(\"$_\")"}, $rranames{$_}) } @rranames)). br .
+                                     small(radio_group(-name=>'XTRAS',
+                                                       -values=>['On',
+                                                                 'Off',
+                                                                 'Not'])),
+                                     'BR']));
 
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
@@ -2826,9 +2859,10 @@ sub DSConfig
                    td(textfield(-name=>"${ds}_Label", -class=>'small',
                                 -default=>param("${ds}_Label"),
                                 -size=>15)),
-                   td(checkbox_group(-name=>"${ds}_XTRAS",
+                   td({-align=>'center'},
+                      checkbox_group(-name=>"${ds}_XTRAS",
                                      -values=>[@rranames],
-                                     -labels=>\%rranames,
+                                     -labels=>\%rra,
                                      -defaults=>param("${ds}_XTRAS"))),
                    td({-align=>'center'},
                       checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y')));
@@ -4206,7 +4240,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.160 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.161 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
