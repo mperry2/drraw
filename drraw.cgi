@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.147 2004-04-28 01:05:14 kalt Exp $
+# $Id: drraw.cgi,v 1.148 2004-05-02 23:54:52 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2995,7 +2995,7 @@ sub DRAW
                 $hit =~ s/.+cached-image-[^-]+-//;
                 if ( $hit eq '' ) {
                     if ( $cached[0] =~ /(.+)/
-                         && (time - (stat($cached[0]))[7]) > 900 ) {
+                         && (time - (stat($cached[0]))[9]) > 900 ) {
                         unlink $1; # Untaint
                     }
                 } elsif ( -z $cached[0] || $hit < time ) {
@@ -3075,9 +3075,9 @@ sub DRAW
                 my $expires = $cached[0];
                 $expires =~ s/.+cached-image-[^-]+-//;
                 if ( $expires eq '' ) {
-                    # Should never happen, but..
+                    # Should only happen for files _being_ generated, but..
                     if ( $cached[0] =~ /(.+)/
-                         && (time - (stat($cached[0]))[7]) > 900 ) {
+                         && (time - (stat($cached[0]))[9]) > 900 ) {
                         unlink $1; # Untaint
                     }
                 } elsif ( $expires < time ) {
@@ -3869,7 +3869,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.147 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.148 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
