@@ -1,4 +1,18 @@
-$Id: CHANGES,v 1.4 2003-02-17 22:16:20 kalt Exp $
+$Id: CHANGES,v 1.5 2003-03-11 02:43:18 kalt Exp $
+
+Changes since 0.5a [2003/02/17]:
+
+- Graph DS may now be generated on the fly, along with associated CDEF.
+- Added graph type ("Nothing") to simplify defining a DS without plotting it.
+- Graph/Template editor now allows changing DS files for events as well.
+- New more flexible template syntax supports perl-like string substitutions.
+  NOTE: Old definitions should still work (but expect support for these to be
+      > removed before 1.0 release) but will be shown as erroneous (e.g. in
+      > red) in the edition page.
+- Added $dsfilter_def configuration setting (suggested by Kim Taylor).
+- RRD and DB file lists may now be filtered.
+- %rranames is now used in editing pages.
+- Sorting of RRD/EVT filenames is now configurable (suggested by Kim Taylor).
 
 Changes since 0.4a [2002/12/28]:
 

@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.41 2003-03-11 02:41:40 kalt Exp $
+# $Id: drraw.cgi,v 1.42 2003-03-11 02:43:18 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -145,7 +145,7 @@ my $CSS = <<END;
 -->
 END
 
-my $VERSION = '0.5a';
+my $VERSION = '0.6a';
 my $DEBUG = 0;
 
 # This one should be configurable

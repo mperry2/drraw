@@ -5,17 +5,15 @@
 	- redefined PRINT/GPRINT
 	- STACK/HRULE deprecation
 
-* (Server side) graph cache
+Miscellaneous enhancements:
+  * (Server side) graph cache
 
-Expand the template concept to allow:
-  * Automatic generation of simple CDEFs.  (Example: Sum of all DB/DS
-    matching a regex.)
-
-  * Automatic generation of graphs DSs.  (Example: Stack all DB/DS matching a
-    regex.)
+  * Detect duplicate DS to avoid having RRD pull the same data several times
 
 Consider the following enhancements:
   * Dashboard style display for templates & dashboards
     (e.g. multiple base selections)
 
   * Allowing to filter grouped dashboards
+
+* Provide links for the help on edition pages in addition to the auto-help

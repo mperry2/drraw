@@ -1,28 +1,33 @@
 -- drraw status
 
-Here is the fourth public release of drraw.  Using drraw is fairly straight
-forward, especially if you are already familiar with RRDtool.
+Here is the fifth public release of drraw, and quite possibly the last alpha
+release prior to version 1.0 as no new major features are expected to be added
+in the near future.
+
+Using drraw is fairly straight forward, especially if you are already familiar
+with RRDtool.
 
 -- drraw dependencies
 
-drraw requires a working perl with the CGI module.  It was written and
-tested using version 5.6.1.  The RRDtool Perl module "RRDs" is also
-(unsurprisingly) needed.  It is known to run fine on UNIX as well as
-Windows (in both cases with Apache).
+drraw requires a working perl with the CGI module.  It was written and tested
+using version 5.6.1.  The RRDtool Perl module "RRDs" is also (unsurprisingly)
+needed.  It is known to run fine on UNIX (with Apache) as well as Windows
+(with Apache and IIS).
+Note that on Windows, ActivePerl 5.8.0 is required but that earlier versions
+may work as long as you comment out lines with calls to alarm().
 
 -- drraw installation notes
 
 drraw is a single standalone CGI script.  All you need to do is edit the
-"CONFIGURATION" section found at the beginning of the file and to install
-the updated file as a CGI script for your web server.
+"CONFIGURATION" section found at the beginning of the file and to install the
+updated file as a CGI script for your web server.
 
 -- drraw security
 
-Don't believe that because drraw is open source, it is secure.  This is
-just stupid anti Microsoft propaganda.  To my knowledge, noone has ever
-thoroughly reviewed drraw's code, meaning that while some care was taken to
-write a safe tool, it comes with NO GUARANTEE at all.  Run it at your own
-risk.
+Don't believe that because drraw is open source, it is secure.  This is just
+stupid anti Microsoft propaganda.  To my knowledge, noone has ever thoroughly
+reviewed drraw's code, meaning that while some care was taken to write a safe
+tool, it comes with NO GUARANTEE at all.  Run it at your own risk.
 
 This said, drraw uses Perl's "taint mode", and has a simple (and optional)
 security system built-in to allow restricting read-write access.  In other
@@ -38,13 +43,13 @@ or simply visit the following web page:
 
 Send bug reports to `drraw-bugs@taranis.org'.  A bug report is an adequate
 description of the environment (versions of this package, the OS, fping and
-ssh) and of the problem: your input, what you expected, what you got, and
-why you believe it to be wrong.  Diffs are welcome, but they only describe
-a solution, from which the problem might be difficult to infer.
+ssh) and of the problem: your input, what you expected, what you got, and why
+you believe it to be wrong.  Diffs are welcome, but they only describe a
+solution, from which the problem might be difficult to infer.
 
 Your feedback will help to make a better and more portable package.
 Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.4 2003-02-17 22:16:20 kalt Exp $
+-- $Id: INSTALL,v 1.5 2003-03-11 02:43:18 kalt Exp $
