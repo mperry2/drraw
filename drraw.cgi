@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.3 2004-08-19 00:15:33 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.4 2004-08-19 00:51:54 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -692,7 +692,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 # Save what we need later on
                 my $board = param('Dashboard');
                 my $base = param('Base');
-                my $filter = param('Filter');
+                my $filter = ( defined(param('Filter')) ) ? param('Filter'):'';
                 my $view = param('View');
                 my $start = param('Start');
                 my $end = param('End');
@@ -810,7 +810,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                           $TemplatesById{$titem}{'Display'});
                                 foreach ( param("${item}_list") ) {
                                     push @list, $_
-                                        if ( !defined($filter)
+                                        if ( $filter eq ''
                                              || $TMPL{$_} =~ /$filter/ );
                                 }
                             } elsif ( param("${item}_type") eq 'Regex' ) {
@@ -820,7 +820,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 foreach ( keys(%TMPL) ) {
                                     push @list, $_
                                         if ( $TMPL{$_} =~ /$rx/
-                                             && ( !defined($filter)
+                                             && ( $filter eq ''
                                                   || $TMPL{$_} =~ /$filter/ ));
                                 }
                             } elsif ( param("${item}_type") eq 'All' ) {
@@ -829,7 +829,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 foreach ( sort { $TMPL{$a} cmp $TMPL{$b} }
                                           keys(%TMPL) ) {
                                     push @list, $_
-                                        if ( !defined($filter)
+                                        if ( $filter eq ''
                                              || $TMPL{$_} =~ /$filter/ );
                                }
                             } elsif ( param("${item}_type") eq 'Base' ) {
@@ -893,7 +893,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             if ( param("${item}_type") eq 'List' ) {
                                 foreach ( param("${item}_list") ) {
                                     push @list, $_
-                                        if ( !defined($filter)
+                                        if ( $filter eq ''
                                              || $TMPL{$_} =~ /$filter/ );
                                 }
                             } elsif ( param("${item}_type") eq 'Regex' ) {
@@ -901,13 +901,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 foreach ( keys(%TMPL) ) {
                                     push @list, $_
                                         if ( $TMPL{$_} =~ /$rx/
-                                             && ( !defined($filter)
+                                             && ( $filter eq ''
                                                   || $TMPL{$_} =~ /$filter/ ));
                                 }
                             } elsif ( param("${item}_type") eq 'All' ) {
                                 foreach ( keys(%TMPL) ) {
                                     push @list, $_
-                                        if ( !defined($filter)
+                                        if ( $filter eq ''
                                              || $TMPL{$_} =~ /$filter/ );
                                 }
                             } else {
@@ -3870,7 +3870,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.3 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.4 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
