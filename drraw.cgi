@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.79 2003-09-14 22:18:02 kalt Exp $
+# $Id: drraw.cgi,v 1.80 2003-09-16 00:04:16 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2011,8 +2011,8 @@ sub DSConfig
                                      -value=>'Update')),
         start_table({-border=>1,-width=>'100%'}),
         caption(em(b('Data Source Configuration'),
-                   a({-href=>MakeURL('Browse', 'Help') . '#dsconfig'},
-                     small('Help')))),
+                   a({-href=>MakeURL('Browse', 'Help') . '#dsconfig',
+                      -target=>'drrawhelp'}, small('Help')))),
         Tr({-bgcolor=>'silver'}, th(['DEL'. br .'?',
                                      'Name'. br .'Seq',
                                      'Data Source ('.
@@ -2479,8 +2479,8 @@ sub TMPLConfig
                                      -value=>'Update')),
         start_table({-border=>1,-align=>'center'},
                     caption(em(b('Template Settings')),
-                            a({-href=>MakeURL('Browse', 'Help') .'#templates'},
-                              small('Help'))),
+                            a({-href=>MakeURL('Browse', 'Help') .'#templates',
+                               -target=>'drrawhelp'}, small('Help'))),
                     '<COLGROUP width="50%" align=right>',
                     '<COLGROUP width="50%" align=center>'),
         Tr(th({-align=>'center'}, 'Setting'),
@@ -2608,8 +2608,8 @@ sub BoardOptions
     print
         table({-border=>1,-align=>'center'},
               caption(em(b('Dashboard Options'),
-                         a({-href=>MakeURL('Browse', 'Help') . '#dbintro'},
-                           small('Help')))),
+                         a({-href=>MakeURL('Browse', 'Help') . '#dbintro',
+                            -target=>'drrawhelp'}, small('Help')))),
               '<COLGROUP width="50%" align=right>',
               '<COLGROUP width="50%" align=center>',
               Tr(th({-align=>'center'}, 'Options'),
@@ -2693,8 +2693,8 @@ sub BoardConfig
     print
         start_table({-border=>1, -align=>'center'}),
         caption(em(b('Dashboard Configuration'),
-                   a({-href=>MakeURL('Browse', 'Help') . '#dbconfig'},
-                     small('Help')))),
+                   a({-href=>MakeURL('Browse', 'Help') . '#dbconfig',
+                      -target=>'drrawhelp'}, small('Help')))),
         Tr(th(['DEL ?', 'Seq',
                ( defined(param('dGrouped')) ) ? 'Template' . br
                . 'Available Template Selections'
@@ -3056,7 +3056,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.79 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.80 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
