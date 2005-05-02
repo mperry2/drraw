@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.15 2004-11-30 21:43:56 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.16 2005-05-02 23:53:24 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2166,7 +2166,7 @@ sub DBChooser
           textfield(-name=>'db_FILTER', -default=>$dsfilter_def, -size=>40),
           br,
           b('Data Source RRA(s): '),
-          checkbox_group(-name=>'db_RRA',
+          checkbox_group(-name=>'db_RRAS',
                          -values=>[@rranames],
                          -label=>\%rranames),
           br,
@@ -2200,7 +2200,7 @@ sub DBAdd
 {
     my ( $cf, $file );
 
-    if ( !defined(param('db_RRA')) ) {
+    if ( !defined(param('db_RRAS')) ) {
         &Error('You must specify at least one RRA to add!');
         return;
     }
@@ -2211,7 +2211,7 @@ sub DBAdd
         return;
     }
 
-    foreach $cf ( param('db_RRA') ) {
+    foreach $cf ( param('db_RRAS') ) {
         foreach $file ( param('db_FILES') ) {
             my ($start, $step, $DSnames, $data)
                 = RRDs::fetch($file, $cf, '-s', 0, '-e', 0);
@@ -3878,7 +3878,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.15 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.16 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
