@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.13 2005-05-02 23:43:45 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.14 2005-05-02 23:46:57 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1.1';
-my $REVISION = '$Revision: 1.185.2.13 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.14 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185.2.11';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2556,7 +2556,7 @@ sub DBChooser
           textfield(-name=>'db_FILTER', -default=>$dsfilter_def, -size=>40),
           br,
           b('Data Source RRA(s): '),
-          checkbox_group(-name=>'db_RRA',
+          checkbox_group(-name=>'db_RRAS',
                          -values=>[@rranames],
                          -label=>\%rranames),
           br,
@@ -2590,7 +2590,7 @@ sub DBAdd
 {
     my ( $cf, $file );
 
-    if ( !defined(param('db_RRA')) ) {
+    if ( !defined(param('db_RRAS')) ) {
         &Error('You must specify at least one RRA to add!');
         return;
     }
@@ -2601,7 +2601,7 @@ sub DBAdd
         return;
     }
 
-    foreach $cf ( param('db_RRA') ) {
+    foreach $cf ( param('db_RRAS') ) {
         foreach $file ( param('db_FILES') ) {
             my ($start, $step, $DSnames, $data)
                 = RRDs::fetch($file, $cf, '-s', 0, '-e', 0);
