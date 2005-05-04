@@ -10,6 +10,7 @@ drraw requires:
 * The RRDtool Perl module "RRDs" is also (unsurprisingly) needed.
   It is strongly recommended to use version 1.0.47 or above if possible,
   and version 1.0.36 at the very least.
+  RRDtool 1.2.0 is to be avoided, use 1.2.1 or later.
 
 -- drraw installation notes
 
@@ -68,4 +69,4 @@ Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.11 2004-07-16 01:51:14 kalt Exp $
+-- $Id: INSTALL,v 1.11.2.1 2005-05-04 00:26:29 kalt Exp $

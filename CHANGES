@@ -1,4 +1,13 @@
-$Id: CHANGES,v 1.17.2.1 2004-11-13 21:59:48 kalt Exp $
+$Id: CHANGES,v 1.17.2.2 2005-05-04 00:26:29 kalt Exp $
+
+Changes since 2.1.1 [2004/11/13]:
+
+- basic rrdtool 1.2.x support:
+  + Three new image formats: SVG, EPS and PDF.
+  + GIF is no longer supported, automatically switch to PNG.
+  + Removed support for deprecated --overlay parameter.
+- Fixed CGI parameter collision (courtesy of John Milton).
+- Disabled generation of hidden .submit and .cgifields.
 
 Changes since 2.1 [2004/10/14]:
 

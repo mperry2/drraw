@@ -1,6 +1,6 @@
 #! /usr/local/bin/perl -T
 #
-# Copyright (C) 2002, 2003, 2004 Christophe Kalt
+# Copyright (C) 2002, 2003, 2004, 2005 Christophe Kalt
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.14 2005-05-02 23:46:57 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.15 2005-05-04 00:26:29 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -233,9 +233,9 @@ if ( !defined(%datadirs) ) {
     exit 1;
 }
 
-my $VERSION = '2.1.1';
-my $REVISION = '$Revision: 1.185.2.14 $';  $REVISION =~ s/[^.0-9]+//g;
-my $RELEASE = '1.185.2.11';
+my $VERSION = '2.1.2';
+my $REVISION = '$Revision: 1.185.2.15 $';  $REVISION =~ s/[^.0-9]+//g;
+my $RELEASE = '1.185.2.15';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
