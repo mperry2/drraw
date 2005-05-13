@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.197 2005-05-04 00:24:13 kalt Exp $
+# $Id: drraw.cgi,v 1.198 2005-05-13 01:42:06 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.197 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.198 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3327,7 +3327,7 @@ sub DRAW
     }
     push @Options, '--rigid' if ( defined(param('gRigid')) );
     if ( param('gYGrid') eq 'None' ) {
-        push @Options, '--y-grid none';
+        push @Options, '--y-grid', 'none';
     } elsif ( param('gYGrid') eq 'Alternate' ) {
         push @Options, '--alt-y-grid';
     } elsif ( param('gYGrid') eq 'MRTG' ) {
