@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.17 2005-05-04 00:24:56 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.18 2005-05-13 01:41:31 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2893,7 +2893,7 @@ sub DRAW
     }
     push @Options, '--rigid' if ( defined(param('gRigid')) );
     if ( param('gYGrid') eq 'None' ) {
-        push @Options, '--y-grid none';
+        push @Options, '--y-grid', 'none';
     } elsif ( param('gYGrid') eq 'Alternate' ) {
         push @Options, '--alt-y-grid';
     } elsif ( param('gYGrid') eq 'MRTG' ) {
@@ -3838,7 +3838,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.17 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.18 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
