@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.16 2005-05-13 01:40:43 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.17 2005-05-18 01:41:21 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1.2';
-my $REVISION = '$Revision: 1.185.2.16 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.17 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185.2.15';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2915,11 +2915,10 @@ sub DSConfig
                                                -default=>param("${ds}_Seq"),
                                                -size=>2)),
                    td($filecell),
-                   td(( $DS{$ds} ne '' ) ?
-                      popup_menu(-name=>"${ds}_RRA", -class=>'small',
+                   td(popup_menu(-name=>"${ds}_RRA", -class=>'small',
                                  -values=>[@rranames],
                                  -labels=>\%rranames,
-                                 -default=>param("${ds}_RRA")) . br : '',
+                                 -default=>param("${ds}_RRA")) . br,
                       textfield(-name=>"${ds}_CDEF", -class=>'small',
                                 -default=>param("${ds}_CDEF"),
                                 -size=>11)),
@@ -3092,7 +3091,7 @@ sub DRAW_Element
     if ( $type eq 'COMMENT' ) {
         push @ELEM, join(':', $type, $label . (( $gp == -1 ) ? $br : ''));
     } elsif ( $type =~ /PRINT$/ ) {
-        push @ELEM, join(':', $type, $ds, $rra,
+        push @ELEM, join(':', $type, (( $cdef eq '' ) ? $ds : uc($ds)), $rra,
                          $label . (( $gp == -1 ) ? $br : ''));
     } elsif ( $type =~ /RULE$/ ) {
         push @ELEM, join(':', $type, $cdef . $colors{$color},
