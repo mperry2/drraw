@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.151.2.18 2005-05-13 01:41:31 kalt Exp $
+# $Id: drraw.cgi,v 1.151.2.19 2005-05-18 01:43:34 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -2517,11 +2517,10 @@ sub DSConfig
                                                -default=>param("${ds}_Seq"),
                                                -size=>2)),
                    td($filecell),
-                   td(( $DS{$ds} ne '' ) ?
-                      popup_menu(-name=>"${ds}_RRA", -class=>'small',
+                   td(popup_menu(-name=>"${ds}_RRA", -class=>'small',
                                  -values=>[@rranames],
                                  -labels=>\%rranames,
-                                 -default=>param("${ds}_RRA")) . br : '',
+                                 -default=>param("${ds}_RRA")) . br,
                       textfield(-name=>"${ds}_CDEF", -class=>'small',
                                 -default=>param("${ds}_CDEF"),
                                 -size=>11)),
@@ -2685,7 +2684,7 @@ sub DRAW_Element
     if ( $type eq 'COMMENT' ) {
         push @ELEM, join(':', $type, $label . (( $gp == -1 ) ? $br : ''));
     } elsif ( $type =~ /PRINT$/ ) {
-        push @ELEM, join(':', $type, $ds, $rra,
+        push @ELEM, join(':', $type, (( $cdef eq '' ) ? $ds : uc($ds)), $rra,
                          $label . (( $gp == -1 ) ? $br : ''));
     } elsif ( $type =~ /RULE$/ ) {
         push @ELEM, join(':', $type, $cdef . $colors{$color},
@@ -3838,7 +3837,7 @@ sub help_version
 {
     return table({-align=>'center', -cellpadding=>'5%', -border=>2},
                  Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.18 $)')),
+                    td({-align=>'left', -width=>'50%'}, $VERSION .'($Revision: 1.151.2.19 $)')),
                  Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
                     td({-align=>'left', -width=>'50%'}, "$]")),
                  Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
