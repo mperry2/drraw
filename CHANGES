@@ -1,8 +1,13 @@
-$Id: CHANGES,v 1.17.2.2 2005-05-04 00:26:29 kalt Exp $
+$Id: CHANGES,v 1.17.2.3 2005-06-19 18:20:50 kalt Exp $
+
+Changes since 2.1.2 [2005/05/03]:
+
+- [G]PRINTs were not handled correctly for CDEFs (courtesy of Jim Pirzyk).
+- Fixed "None" choice for "Y Grid" graph option (courtesy of Darryl Dunkin).
 
 Changes since 2.1.1 [2004/11/13]:
 
-- basic rrdtool 1.2.x support:
+- Basic rrdtool 1.2.x support:
   + Three new image formats: SVG, EPS and PDF.
   + GIF is no longer supported, automatically switch to PNG.
   + Removed support for deprecated --overlay parameter.

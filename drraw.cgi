@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.17 2005-05-18 01:41:21 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.18 2005-06-19 18:20:50 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -233,9 +233,9 @@ if ( !defined(%datadirs) ) {
     exit 1;
 }
 
-my $VERSION = '2.1.2';
-my $REVISION = '$Revision: 1.185.2.17 $';  $REVISION =~ s/[^.0-9]+//g;
-my $RELEASE = '1.185.2.15';
+my $VERSION = '2.1.3';
+my $REVISION = '$Revision: 1.185.2.18 $';  $REVISION =~ s/[^.0-9]+//g;
+my $RELEASE = '1.185.2.18';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
