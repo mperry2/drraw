@@ -1,4 +1,15 @@
-$Id: CHANGES,v 1.16.2.3 2004-11-12 01:22:19 kalt Exp $
+$Id: CHANGES,v 1.16.2.4 2005-06-19 18:35:42 kalt Exp $
+
+Changes since 2.0.3 [2004/11/11]:
+
+- [G]PRINTs were not handled correctly for CDEFs (courtesy of Jim Pirzyk).
+- Fixed "None" choice for "Y Grid" graph option (courtesy of Darryl Dunkin).
+- Basic rrdtool 1.2.x support:
+  + Three new image formats: SVG, EPS and PDF.
+  + GIF is no longer supported, automatically switch to PNG.
+  + Removed support for deprecated --overlay parameter.
+- Fixed CGI parameter collision (courtesy of John Milton).
+- Disabled generation of hidden .submit and .cgifields.
 
 Changes since 2.0.2 [2004/09/13]:
 
