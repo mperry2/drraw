@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.199 2005-05-18 01:44:03 kalt Exp $
+# $Id: drraw.cgi,v 1.200 2006-04-18 00:20:01 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -192,10 +192,6 @@ my %Mime = ( 'PNG' => 'image/png',
 my @ImgFormat = ( 'PNG', 'SVG', 'PDF', 'EPS' );
 @ImgFormat = ( 'PNG', 'GIF' ) if ( $RRDs::VERSION < 1.2 );
 
-# This needs to be manually set for stupid stupid File::Find to work
-# in tainted mode.
-$ENV{'PATH'} = '/bin:/usr/bin';
-
 ###############################################################################
 ##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
 ##                                                                           ##
@@ -234,7 +230,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.199 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.200 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2480,7 +2476,7 @@ sub DBFind
     @rrdfiles = ();
     @evtfiles = ();
     alarm(0); # This may take a while, and that'd be okay..
-    find({wanted=>\&DBFinder, untaint=>1, # Untaint, lame...
+    find({wanted=>\&DBFinder, no_chdir=>1, untaint=>1, # Untaint, lame...
           untaint_pattern=>qr|^([-+@\w./:]+)$|}, keys(%datadirs));
     alarm($maxtime);
     Cache_Save;
@@ -2488,17 +2484,15 @@ sub DBFind
 
 sub DBFinder
 {
-    if ( -f $_ && ( /^.+\.rrd$/ || /^.+\.evt$/ ) ) {
-        my $dir = $File::Find::dir;
+    if ( -f $_ && ( /.\.rrd$/ || /.\.evt$/ ) ) {
         my $start;
         foreach $start ( keys(%datadirs) ) {
-            $dir =~ s/^${start}(\/|$)//;
-            if ( $dir ne $File::Find::dir ) {
-                $dir .= '/' unless ( $dir eq '' );
+            if ( $_ =~ /^${start}\/(.+)$/ ) {
+                my $end = $1;
                 if ( $_ =~ /\.rrd$/ ) {
-                    push @rrdfiles, $start . '//' . $dir . $_;
+                    push @rrdfiles, $start . '//' . $end;
                 } else {
-                    push @evtfiles, $start . '//' . $dir . $_;
+                    push @evtfiles, $start . '//' . $end;
                 }
                 return;
             }
