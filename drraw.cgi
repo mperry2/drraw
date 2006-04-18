@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.200 2006-04-18 00:20:01 kalt Exp $
+# $Id: drraw.cgi,v 1.201 2006-04-18 00:30:03 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -230,7 +230,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.200 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.201 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3006,6 +3006,7 @@ sub DSConfig
 
     print
         end_table,
+        '<script type="text/javascript">DisableToggle("'. $new .'")</script>',
         p({-align=>'center'}, submit(-name=>'USERSAID',
                                      -value=>'Update'));
 }
