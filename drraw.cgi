@@ -1,6 +1,6 @@
 #! /usr/local/bin/perl -T
 #
-# Copyright (C) 2002, 2003, 2004 Christophe Kalt
+# Copyright (C) 2002, 2003, 2004, 2005, 2006 Christophe Kalt
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.201 2006-04-18 00:30:03 kalt Exp $
+# $Id: drraw.cgi,v 1.202 2006-07-04 18:02:18 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -230,7 +230,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.201 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.202 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2802,8 +2802,10 @@ sub DSConfig
     }
     print ']</script>';
 
-    my $new = &DSNew('', '', '');
-    param("${new}_DELETE", 'Y');
+    my @new = ( &DSNew('', '', ''), &DSNew('', '', ''), &DSNew('', '', '') );
+    param("$new[0]_DELETE", 'Y');
+    param("$new[1]_DELETE", 'Y');
+    param("$new[2]_DELETE", 'Y');
 
     my ( %rrd, %evt );
     my $file;
@@ -2853,160 +2855,190 @@ sub DSConfig
 
     foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
-        Delete("${ds}_DELETE") unless ( $ds eq $new );
-        if ( $ds eq $new ) {
+        Delete("${ds}_DELETE") unless ( grep(/^$ds$/, @new) );
+        # Extra rows for "new" DS entries
+        if ( $ds eq $new[0] ) {
             print
-                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to add a new CDEF to the graph, or to define a DS based on a perl regular expression.'));
+                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to define a new CDEF or VDEF.'));
+        } elsif ( $ds eq $new[1] ) {
+            print
+                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to add a new RULE to the graph.'));
+        } elsif ( $ds eq $new[2] ) {
+            print
+                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to define a DS based on a perl regular expression.'));
         }
-        if ( param("${ds}_File") =~ /\.rrd$/ || param("${ds}_File") eq ''
-             || defined(param("${ds}_Formula")) ) {
-            my $rowcount = 1;
-            my $filecell;
-            if ( defined(param("${ds}_Formula")) || $ds eq $new ) {
-                # CDEF Template
-                $filecell = br .'File&nbsp;RE:'
-                    .textfield(-name=>"${ds}_File", -class=>'small',
-                               -default=>param("${ds}_File"), -size=>40)
-                    .br .'DS:'
-                    .textfield(-name=>"${ds}_DS", -class=>'small',
-                               -default=>param("${ds}_DS"))
-                    .br .'Element:'
-                    .textfield(-name=>"${ds}_Element", -class=>'small',
-                               -default=>param("${ds}_Element"))
-                    .'Formula:'
-                    .textfield(-name=>"${ds}_Formula", -class=>'small',
-                               -default=>param("${ds}_Formula"));
-                $filecell .= hidden("${ds}_NEW", '');
-                $rowcount = 2 unless ( $ds eq $new );
-            } elsif ( param("${ds}_File") eq '' ) {
+
+        # Figure out once and for all what we're dealing with
+        my $type;
+        my $rowcount = 1;
+        if ( defined(param("${ds}_Formula")) || $ds eq $new[2] ) {
+            # DS Template
+            $type = 'tmpl';
+            $rowcount = 2 unless ( $ds eq $new[2] );
+        } elsif ( param("${ds}_File") eq '' ) {
+            if ( param("${ds}_Type") !~ /RULE$/ && $ds ne $new[1] ) {
                 # Pure CDEF
-                $filecell = 'CDEF&nbsp;Definition'. hidden("${ds}_File", '');
+                $type = 'cdef';
             } else {
-                # Regular DS
-                if ( defined(param('DSFList')) && param('DSFList') eq 'Y' )
-                {
-                    $filecell = popup_menu(-name=>"${ds}_File",
-                                           -class=>'small',
-                                   -values=>[sort { &datafnsort($rrd{$a},
-                                                                $rrd{$b}) }
-                                             keys(%rrd)],
-                                           -labels=>\%rrd,
-                                           -default=>$DS{$ds});
-                } else {
-                    $filecell = hidden("${ds}_File") . $DS{$ds};
-                }
-                $filecell .= br .b(param("${ds}_DS"))
-                    .hidden("${ds}_DS", param("${ds}_DS"));
+                # RULE
+                $type = 'rule';
             }
-            print
-                Tr({-class=>'small'},
-                   td({-align=>'center', -rowspan=>$rowcount},
-                      checkbox(-name=>"${ds}_DELETE",
-                               -label=>'', -value=>'Y',
-                               -onclick=>"DisableToggle(\"${ds}\")")),
-                   td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
-                                               -class=>'small',
-                                               -default=>param("${ds}_Seq"),
-                                               -size=>2)),
-                   td($filecell),
-                   td(popup_menu(-name=>"${ds}_RRA", -class=>'small',
-                                 -values=>[@rranames],
-                                 -labels=>\%rranames,
-                                 -default=>param("${ds}_RRA")) . br,
-                      textfield(-name=>"${ds}_CDEF", -class=>'small',
-                                -default=>param("${ds}_CDEF"),
-                                -size=>11)),
-                   td({-bgcolor=>$colors{param("${ds}_Color")},
-                       -id=>"${ds}_Colorize"},
-                      popup_menu(-name=>"${ds}_Type", -class=>'small',
-                                 -values=>[@graphtypes],
-                                 -default=>param("${ds}_Type"),
-                                 -onchange=>"CheckBgColor(this, \"${ds}_Colorize\")"),
-                      popup_menu(-name=>"${ds}_Color", -class=>'small',
-                                 -values=>[sort Sort_Colors keys(%colors)],
-                                 -default=>param("${ds}_Color"),
-                                 -onchange=>"SetBgColor(this, \"${ds}_Colorize\")")),
-                   td(textfield(-name=>"${ds}_Label", -class=>'small',
-                                -default=>param("${ds}_Label"),
-                                -size=>15)),
-                   td({-align=>'center'},
-                      checkbox_group(-name=>"${ds}_XTRAS",
-                                     -values=>[@rranames],
-                                     -labels=>\%rra,
-                                     -defaults=>param("${ds}_XTRAS"))),
-                   td({-align=>'center'},
-                      checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y')));
-            print
-                Tr({-class=>'small'},
-                   td({-align=>'center'}, 'N/A'),
-                   td(checkbox_group(-name=>"${ds}_tColors",
-                                     -values=>[sort Sort_Colors keys(%colors)],
-                                     -defaults=>param("${ds}_tColors"))),
-                   td($rranames{param("${ds}_RRA")}, br,
-                      textfield(-name=>"${ds}_tCDEF", -class=>'small',
-                                -size=>11,
-                                -default=>param("${ds}_tCDEF"))),
-                   td(popup_menu(-name=>"${ds}_tType", -class=>'small',
-                                 -values=>[grep(!/RULE/, @graphtypes)],
-                                 -default=>param("${ds}_tType")),
-                      checkbox(-name=>"${ds}_tSTACK", -values=>'Y',
-                               -label=>'STACK?')),
-                   td(textfield(-name=>"${ds}_tLabel", -class=>'small',
-                                -size=>15,
-                                -default=>param("${ds}_tLabel"))),
-                   td({-align=>'center'},
-                      checkbox_group(-name=>"${ds}_tXTRAS",
-                                     -values=>[@rranames],
-                                     -labels=>\%rra,
-                                     -defaults=>param("${ds}_tXTRAS"))),
-                   td({-align=>'center'},
-                      checkbox(-name=>"${ds}_tBR", -label=>'', -value=>'Y')))
-                if ( $rowcount == 2 );
+        } elsif ( param("${ds}_File") =~ /\.rrd$/ ) {
+            # Regular DS
+            $type = 'ds';
         } elsif ( param("${ds}_File") =~ /\.evt$/ ) {
-            print
-                Tr({-class=>'small'},
-                   td({-align=>'center'},
-                      checkbox(-name=>"${ds}_DELETE",
-                               -label=>'', -value=>'Y',
-                               -onclick=>"DisableToggle(\"${ds}\")")),
-                   td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
-                                               -class=>'small',
-                                               -default=>param("${ds}_Seq"),
-                                               -size=>2)),
-                   td(( defined(param('DSFList')) && param('DSFList') eq 'Y' )?
-                      popup_menu(-name=>"${ds}_File", -class=>'small',
-                                 -values=>[sort { &datafnsort($evt{$a},
-                                                              $evt{$b}) }
-                                           keys(%evt)],
-                                 -labels=>\%evt,
-                                 -default=>$DS{$ds})
-                      : (hidden("${ds}_File") . $DS{$ds}),
-                      br, 'Event Filter Regex: ',
-                      textfield(-name=>"${ds}_EvtFilter", -class=>'small',
-                                -default=>param("${ds}_EvtFilter"))),
-                   td({-align=>'center'}, 'N/A'),
-                   td({-bgcolor=>$colors{param("${ds}_Color")},
+            # Event file
+            $type = 'evt';
+        } else {
+            print Tr(td({-rowspan=>8, -class=>'error', -align=>'center'},
+                        "Skipping invalid DS $ds"));
+            next;
+        }
+
+        print "<tr class='small'>";
+        # Delete box
+        print td({-align=>'center', -rowspan=>$rowcount},
+                 checkbox(-name=>"${ds}_DELETE",
+                          -label=>'', -value=>'Y',
+                          -onclick=>"DisableToggle(\"${ds}\")"));
+
+        # Name/Seq
+        print td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
+                                          -class=>'small',
+                                          -default=>param("${ds}_Seq"),
+                                          -size=>2));
+
+        # Data Source.. ouch
+        if ( $type eq 'ds' ) {
+            print td(( defined(param('DSFList')) && param('DSFList') eq 'Y' )?
+                     popup_menu(-name=>"${ds}_File", -class=>'small',
+                                -values=>[sort { &datafnsort($rrd{$a},
+                                                             $rrd{$b}) }
+                                          keys(%rrd)],
+                                -labels=>\%rrd,
+                                -default=>$DS{$ds})
+                     : (hidden("${ds}_File") . $DS{$ds}),
+                     br,
+                     b(param("${ds}_DS")),
+                     hidden("${ds}_DS", param("${ds}_DS")));
+        } elsif ( $type eq 'evt' ) {
+            print td(( defined(param('DSFList')) && param('DSFList') eq 'Y' )?
+                     popup_menu(-name=>"${ds}_File", -class=>'small',
+                                -values=>[sort { &datafnsort($evt{$a},
+                                                             $evt{$b}) }
+                                          keys(%evt)],
+                                -labels=>\%evt,
+                                -default=>$DS{$ds})
+                     : (hidden("${ds}_File") . $DS{$ds}),
+                     br, 'Event Filter Regex: ',
+                     textfield(-name=>"${ds}_EvtFilter", -class=>'small',
+                               -default=>param("${ds}_EvtFilter"))),
+                     td({-align=>'center'}, 'N/A');
+        } elsif ( $type eq 'tmpl' ) {
+            print td('File&nbsp;RE:',
+                     textfield(-name=>"${ds}_File", -class=>'small',
+                               -default=>param("${ds}_File"), -size=>40), br,
+                     'DS:', textfield(-name=>"${ds}_DS", -class=>'small',
+                                      -default=>param("${ds}_DS")), br,
+                     'Element:',
+                     textfield(-name=>"${ds}_Element", -class=>'small',
+                               -default=>param("${ds}_Element")),
+                     'Formula:',
+                     textfield(-name=>"${ds}_Formula", -class=>'small',
+                               -default=>param("${ds}_Formula")),
+                     hidden("${ds}_NEW", ''));
+        } elsif ( $type eq 'cdef' ) {
+            print td({-align=>'center'}, 'CDEF Definition',
+                     hidden("${ds}_File", ''));
+        } elsif ( $type eq 'rule' ) {
+            print td({-align=>'center'}, 'RULE Definition',
+                     hidden("${ds}_File", ''));
+        } else {
+            die "Ugh, we should not be here!";
+        }
+
+        # RRA/CDEF
+        print td(( $type eq 'rule' ) ? 'Value:'
+                 : popup_menu(-name=>"${ds}_RRA", -class=>'small',
+                              -values=>[@rranames],
+                              -labels=>\%rranames,
+                              -default=>param("${ds}_RRA")),
+                 br,
+                 textfield(-name=>"${ds}_CDEF", -class=>'small',
+                           -default=>param("${ds}_CDEF"),
+                     -size=>11))
+            unless ( $type eq 'evt' );
+
+        # Type/Color
+        my @gt = @graphtypes;
+        @gt = grep(/RULE$/, @graphtypes) if ( $type eq 'rule' );
+        @gt = ( 'VRULE' ) if ( $type eq 'evt' );
+
+        print td({-bgcolor=>$colors{param("${ds}_Color")},
                        -id=>"${ds}_Colorize"},
                       popup_menu(-name=>"${ds}_Type", -class=>'small',
-                                 -values=>['VRULE'],
+                                 -values=>[@gt],
                                  -default=>param("${ds}_Type"),
                                  -onchange=>"CheckBgColor(this, \"${ds}_Colorize\")"),
                       popup_menu(-name=>"${ds}_Color", -class=>'small',
                                  -values=>[sort Sort_Colors keys(%colors)],
                                  -default=>param("${ds}_Color"),
-                                 -onchange=>"SetBgColor(this, \"${ds}_Colorize\")")),
-                   td(textfield(-name=>"${ds}_Label", -class=>'small',
-                                -default=>param("${ds}_Label"),
-                                -size=>15)),
-                   td({-align=>'center'}, 'N/A'),
-                   td({-align=>'center'},
-                      checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y')));
+                                 -onchange=>"SetBgColor(this, \"${ds}_Colorize\")"));
+
+        # Label/Format
+        print td(textfield(-name=>"${ds}_Label", -class=>'small',
+                           -default=>param("${ds}_Label"),
+                           -size=>15));
+
+        # GPRINTs
+        if ( $type ne 'evt' && $type ne 'rule' ) {
+            print td({-align=>'center'},
+                     checkbox_group(-name=>"${ds}_XTRAS",
+                                    -values=>[@rranames],
+                                    -labels=>\%rra,
+                                    -defaults=>param("${ds}_XTRAS")));
+        } else {
+            print td({-align=>'center'}, 'N/A');
         }
+
+        # BR
+        print td({-align=>'center'},
+                 checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y'));
+
+        print "</tr>\n\n";
+
+        next unless ( $rowcount == 2 );
+
+        print
+            Tr({-class=>'small'},
+               td({-align=>'center'}, 'N/A'),
+               td(checkbox_group(-name=>"${ds}_tColors",
+                                 -values=>[sort Sort_Colors keys(%colors)],
+                                 -defaults=>param("${ds}_tColors"))),
+               td($rranames{param("${ds}_RRA")}, br,
+                  textfield(-name=>"${ds}_tCDEF", -class=>'small',
+                            -size=>11,
+                            -default=>param("${ds}_tCDEF"))),
+               td(popup_menu(-name=>"${ds}_tType", -class=>'small',
+                             -values=>[grep(!/RULE/, @graphtypes)],
+                             -default=>param("${ds}_tType")),
+                  checkbox(-name=>"${ds}_tSTACK", -values=>'Y',
+                           -label=>'STACK?')),
+               td(textfield(-name=>"${ds}_tLabel", -class=>'small',
+                            -size=>15,
+                            -default=>param("${ds}_tLabel"))),
+               td({-align=>'center'},
+                  checkbox_group(-name=>"${ds}_tXTRAS",
+                                 -values=>[@rranames],
+                                 -labels=>\%rra,
+                                 -defaults=>param("${ds}_tXTRAS"))),
+               td({-align=>'center'},
+                  checkbox(-name=>"${ds}_tBR", -label=>'', -value=>'Y')));
     }
 
     print
         end_table,
-        '<script type="text/javascript">DisableToggle("'. $new .'")</script>',
+        '<script type="text/javascript">DisableToggle("'. $new[0] .'");DisableToggle("'. $new[1] .'");DisableToggle("'. $new[2] .'")</script>',
         p({-align=>'center'}, submit(-name=>'USERSAID',
                                      -value=>'Update'));
 }
@@ -4215,7 +4247,7 @@ sub help_dsconfig
              li(b('Type'), ': Graph element type'),
              li(b('Color'), ': Graph element color (if applicable)'),
              li(b('Label / Format'), ': Legend label, or format.  For convenience, the first label of each line (in the legend area) is padded with spaces so that all such labels are of the same length.  No padding is done if the label contains a % or \\ character.'),
-             li(b('Additional GPRINTs'), ': For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF is defined) and added to the legend.'),
+             li(b('Additional GPRINTs'), ': For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF if it is defined) and added to the legend.'),
              li(b('BR'), ': Whether or not to add a line break (in the legend area) after this element')));
 }
 
