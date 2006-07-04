@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.202 2006-07-04 18:02:18 kalt Exp $
+# $Id: drraw.cgi,v 1.203 2006-07-04 18:03:49 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -230,7 +230,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.202 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.203 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3046,6 +3046,12 @@ sub DSConfig
 # GOptions: Lists general options for the user to set
 sub GOptions
 {
+    my $nogridfit = Tr(td('No Grid Fit'),
+                       td(checkbox(-name=>'gNoGridFit', -label=>'',
+                                   -class=>'normal',
+                                   -default=>param('gNoGridFit'))));
+    $nogridfit = '' unless ( $RRDs::VERSION >= 1.2 );
+
     print
         table({-border=>1,-align=>'center'},
               caption(em(b('Graph Options'))),
@@ -3093,6 +3099,7 @@ sub GOptions
               Tr(td('Logarithmic Auto Scaling'),
                  td(checkbox(-name=>'gLog', -label=>'', -class=>'normal',
                              -default=>param('gLog')))),
+              $nogridfit,
               Tr(td('Image Format'),
                  td(popup_menu(-name=>'gFormat', -class=>'normal',
                                -values=>[@ImgFormat],
@@ -3365,6 +3372,8 @@ sub DRAW
         push @Options, '--alt-autoscale-max';
     }
     push @Options, '--logarithmic' if ( defined(param('gLog')) );
+    push @Options, '--no-gridfit'
+        if ( defined(param('gNoGridFit')) && $RRDs::VERSION >= 1.2 );
     push @Options, '--interlaced';
     push @Options, '--no-legend' if ( defined(param('gNoLegend')) );
     push @Options, split(/ /, param('gRaw')) if ( defined(param('gRaw')) );
