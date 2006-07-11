@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.203 2006-07-04 18:03:49 kalt Exp $
+# $Id: drraw.cgi,v 1.204 2006-07-11 23:46:37 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -230,7 +230,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1';
-my $REVISION = '$Revision: 1.203 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.204 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -259,8 +259,11 @@ my %colors = ( 'Black'  => '#000000',
 my %colorsidx = ();
 
 # Additions require changes to &DRAW()
-my @graphtypes = ( 'LINE1', 'LINE2', 'LINE3', 'AREA', 'STACK',
-                   'GPRINT', 'COMMENT', 'HRULE', 'VRULE', '-Nothing-' );
+my @graphtypes = ( 'LINE1', 'LINE2', 'LINE3', 'LINE?', 'AREA', 'STACK', 'TICK',
+                   'GPRINT', 'COMMENT',
+                   'HRULE', 'VRULE',
+                   'SHIFT',
+                   '-Nothing-' );
 
 my %goptions = ( 'gTitle'   => '--title',
                  'gVLabel'  => '--vertical-label',
@@ -280,7 +283,7 @@ my $drrawhome = hr . p({-align=>'right'}, 'Brought to you by ',
 my $IndexJS = <<END;
 <script language="JavaScript">
 function IndexClick(srcElement) {
-  var iconElement, targetElement;
+ var iconElement, targetElement;
   iconElement = document.getElementById(srcElement.id + "-icon");
   targetElement = document.getElementById(srcElement.id + "-child");
   if (targetElement.style.display == "none") {
@@ -341,35 +344,64 @@ my $EditorJS = <<END;
 // This should be callable onchange rather than onclick
 // BUT Opera 7.23 does not implement this at all, and IE 6.0 handles it poorly.
 function ShowHideChange(srcElement, target) {
-  var targetElement = document.getElementById(target);
+  var targetElement = document.getElementById(target)
   if (!targetElement)
-      return;
+      return
   if (srcElement.value == "Show") {
       targetElement.style.display = "";
   } else if (srcElement.value == "Hide") {
-      targetElement.style.display = "none";
+      targetElement.style.display = "none"
   }
 }
 
 function DisableToggle(target) {
-  var DelElement = document.forms.Editor.elements.namedItem(target +"_DELETE");
+  var DelElement = document.forms.Editor.elements.namedItem(target +"_DELETE")
   if (!DelElement)
-      return;
-  var anElement;
+      return
+  var anElement
   var i = 0;
   while (anElement = document.forms.Editor.elements.item(i++)) {
       if (anElement.name.split("_", 1)[0] == target && anElement != DelElement)
-          anElement.disabled = DelElement.checked;
+          anElement.disabled = DelElement.checked
+  }
+  anElement = document.getElementById(target + "_Type")
+  if (anElement) {
+      TypeCB(anElement.value, target)
   }
 }
 
-function CheckBgColor(src, target) {
-  var targetElement = document.getElementById(target);
-  if (!targetElement)
-      return;
-  if ( src.value == "PRINT" || src.value == "GPRINT"
-       || src.value == "COMMENT" || src.value == "-Nothing-" )
-      targetElement.bgColor = "white";
+function TypeCB(value, target) {
+  var targetElement = document.getElementById(target + "_Colorize");
+  if (targetElement) {
+      if (value == "PRINT" || value == "GPRINT" || value == "SHIFT"
+          || value == "COMMENT" || value == "-Nothing-")
+          targetElement.bgColor = "white";
+  }
+  targetElement = document.getElementById(target + "_STACK");
+  if (targetElement) {
+      if (value.substring(0, 4) == "LINE" || value == "AREA") {
+          targetElement.disabled = 0
+      } else {
+          targetElement.disabled = 1
+      }
+  }
+  targetElement = document.getElementById(target + "_Width");
+  if (targetElement) {
+      if (value == "LINE?" || value == "TICK") {
+          if (targetElement.disabled == 1) {
+              if (value == "TICK") {
+                  targetElement.value = "0.1"
+              } else {
+                  targetElement.value = "1"
+              }
+          }
+          targetElement.disabled = 0
+      } else {
+          targetElement.value = "N/A"
+          targetElement.disabled = 1
+      }
+  }
+  return
 }
 
 function SetBgColor(src, target) {
@@ -2771,6 +2803,11 @@ sub DSLoad
         }
         param(-name=>"${ds}_Color", -value=>'White')
             if ( param("${ds}_Type") =~ /(PRINT|COMMENT|-Nothing-)/ );
+        param(-name=>"${ds}_Width", -value=>'')
+            unless ( defined(param("${ds}_Width")) );
+        param(-name=>"${ds}_tWidth", -value=>'')
+            if ( defined(param("${ds}_Formula"))
+                 && !defined(param("${ds}_tWidth")) );
     }
     param(-name=>'DS', -value=>[keys(%DS)]);
 }
@@ -2839,6 +2876,7 @@ sub DSConfig
                                      'Name'. br .'Seq',
                                      'Data Source ('.
                                      checkbox(-name=>'DSFList',
+                                              -title=>'Select to enable drop-down filename lists',
                                               -label=>'Lists', -value=>'Y')
                                      .')',
                                      'RRA'. br .'CDEF',
@@ -2847,6 +2885,7 @@ sub DSConfig
                                      small({-style=>'cursor:pointer'},
                                            join('/', map { span({-onclick=>"ToggleXTRA(\"$_\")"}, $rranames{$_}) } @rranames)). br .
                                      small(radio_group(-name=>'XTRAS',
+                                                       -title=>'Click above to toggle all additional GPRINTs and BR checkboxes',
                                                        -values=>['On',
                                                                  'Off'])),
                                      small({-style=>'cursor:pointer',
@@ -2876,9 +2915,11 @@ sub DSConfig
             $type = 'tmpl';
             $rowcount = 2 unless ( $ds eq $new[2] );
         } elsif ( param("${ds}_File") eq '' ) {
-            if ( param("${ds}_Type") !~ /RULE$/ && $ds ne $new[1] ) {
+            if ( param("${ds}_Type") !~ /RULE$/
+                 && !&IsNum(param("${ds}_CDEF"))
+                 && $ds ne $new[1] ) {
                 # Pure CDEF
-                $type = 'cdef';
+                $type = 'def';
             } else {
                 # RULE
                 $type = 'rule';
@@ -2899,11 +2940,13 @@ sub DSConfig
         # Delete box
         print td({-align=>'center', -rowspan=>$rowcount},
                  checkbox(-name=>"${ds}_DELETE",
+                          -title=>'If checked, this row will be deleted on the next update',
                           -label=>'', -value=>'Y',
                           -onclick=>"DisableToggle(\"${ds}\")"));
 
         # Name/Seq
-        print td(b($ds) . ':' . textfield(-name=>"${ds}_Seq", 
+        print td(b($ds) . ':' . textfield(-name=>"${ds}_Seq",
+                                          -title=>'Change to reorder the table rows',
                                           -class=>'small',
                                           -default=>param("${ds}_Seq"),
                                           -size=>2));
@@ -2937,18 +2980,24 @@ sub DSConfig
         } elsif ( $type eq 'tmpl' ) {
             print td('File&nbsp;RE:',
                      textfield(-name=>"${ds}_File", -class=>'small',
+                               -title=>'All files matching the regular expression will automatically be generated Data Sources on the graph',
                                -default=>param("${ds}_File"), -size=>40), br,
                      'DS:', textfield(-name=>"${ds}_DS", -class=>'small',
+                                      -title=>'Name of the Data Source to use',
                                       -default=>param("${ds}_DS")), br,
                      'Element:',
                      textfield(-name=>"${ds}_Element", -class=>'small',
+                               -title=>'Use this to define a CDEF for each individual Data Source',
                                -default=>param("${ds}_Element")),
                      'Formula:',
                      textfield(-name=>"${ds}_Formula", -class=>'small',
+                               -title=>'Operation to use to combine all Data Sources into one, for example, for the total, use "+"',
                                -default=>param("${ds}_Formula")),
                      hidden("${ds}_NEW", ''));
-        } elsif ( $type eq 'cdef' ) {
-            print td({-align=>'center'}, 'CDEF Definition',
+        } elsif ( $type eq 'def' ) {
+            my $v = '';
+            $v = '/VDEF' if ( $RRDs::VERSION >= 1.2 );
+            print td({-align=>'center'}, "CDEF${v} Definition",
                      hidden("${ds}_File", ''));
         } elsif ( $type eq 'rule' ) {
             print td({-align=>'center'}, 'RULE Definition',
@@ -2958,37 +3007,82 @@ sub DSConfig
         }
 
         # RRA/CDEF
+        my @rra = @rranames;
+        if ( $RRDs::VERSION >= 1.2 && $type eq 'def' ) {
+            if ( param("${ds}_Type") ne 'GPRINT'
+                 || param("${ds}_RRA") =~ /^.DEF$/ ) {
+                @rra = ();
+                param("${ds}_RRA", 'CDEF')
+                    unless ( param("${ds}_RRA") =~ /^.DEF$/ );
+            }
+            push @rra, 'VDEF', 'CDEF';
+        }            
         print td(( $type eq 'rule' ) ? 'Value:'
                  : popup_menu(-name=>"${ds}_RRA", -class=>'small',
-                              -values=>[@rranames],
+                              -values=>[@rra],
                               -labels=>\%rranames,
                               -default=>param("${ds}_RRA")),
                  br,
                  textfield(-name=>"${ds}_CDEF", -class=>'small',
+                           -title=>'CDEF/VDEF formula, or source Data Source for SHIFT commands',
                            -default=>param("${ds}_CDEF"),
-                     -size=>11))
+                           -size=>11))
             unless ( $type eq 'evt' );
 
         # Type/Color
-        my @gt = @graphtypes;
-        @gt = grep(/RULE$/, @graphtypes) if ( $type eq 'rule' );
-        @gt = ( 'VRULE' ) if ( $type eq 'evt' );
+        my @gt;
+        if ( $type eq 'evt' ) {
+            @gt = ( 'VRULE' );
+        } elsif ( $type eq 'rule' ) {
+            # HRULE deprecated in 1.2
+            if ( $RRDs::VERSION >= 1.2 ) {
+                if ( param("${ds}_Type") eq 'VRULE' ) {
+                    @gt = ( 'VRULE' );
+                } else {
+                    @gt = grep(/(RULE$|^LINE)/, @graphtypes);
+                }
+            } else {
+                @gt = grep(/RULE$/, @graphtypes);
+            }
+        } elsif ( $RRDs::VERSION >= 1.2 ) {
+            # HRULE & STACK deprecated in 1.2
+            if ( param("${ds}_Type") ne 'STACK' ) {
+                @gt = grep(!/^(HRULE|STACK)$/, @graphtypes);
+            } else {
+                @gt = grep(!/^HRULE$/, @graphtypes);
+            }
+        } else {
+            @gt = grep(!/^(LINE\?|SHIFT|TICK)$/, @graphtypes);
+        }
 
         print td({-bgcolor=>$colors{param("${ds}_Color")},
-                       -id=>"${ds}_Colorize"},
-                      popup_menu(-name=>"${ds}_Type", -class=>'small',
-                                 -values=>[@gt],
-                                 -default=>param("${ds}_Type"),
-                                 -onchange=>"CheckBgColor(this, \"${ds}_Colorize\")"),
-                      popup_menu(-name=>"${ds}_Color", -class=>'small',
-                                 -values=>[sort Sort_Colors keys(%colors)],
-                                 -default=>param("${ds}_Color"),
-                                 -onchange=>"SetBgColor(this, \"${ds}_Colorize\")"));
+                  -id=>"${ds}_Colorize"},
+                 popup_menu(-name=>"${ds}_Type", -class=>'small',
+                            -id=>"${ds}_Type",
+                            -values=>[@gt],
+                            -default=>param("${ds}_Type"),
+                            -onchange=>"TypeCB(this.value, \"${ds}\")"),
+                 ( $RRDs::VERSION >= 1.2 && $type eq 'ds' ) ?
+                 checkbox(-id=>"${ds}_STACK", -name=>"${ds}_STACK",
+                          -title=>'Whether to stack this element on top of the previous one',
+                          -label=>'', -value=>'Y') : '',
+                 popup_menu(-name=>"${ds}_Color", -class=>'small',
+                            -values=>[sort Sort_Colors keys(%colors)],
+                            -default=>param("${ds}_Color"),
+                            -onchange=>"SetBgColor(this, \"${ds}_Colorize\")"));
 
         # Label/Format
+        my $width = textfield(-name=>"${ds}_Width", -class=>'small',
+                              -title=>'Width for TICK (0 to 1) and LINE? commands',
+                              -id=>"${ds}_Width",
+                              -size=>3,
+                              -default=>param("${ds}_Width"));
+        $width = '' unless ( $RRDs::VERSION >= 1.2 );
         print td(textfield(-name=>"${ds}_Label", -class=>'small',
+                           -title=>'Graph label, format for GPRINT commands, offset for SHIFT commands',
                            -default=>param("${ds}_Label"),
-                           -size=>15));
+                           -size=>15),
+                 $width);
 
         # GPRINTs
         if ( $type ne 'evt' && $type ne 'rule' ) {
@@ -3003,12 +3097,28 @@ sub DSConfig
 
         # BR
         print td({-align=>'center'},
-                 checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y'));
+                 checkbox(-name=>"${ds}_BR", -label=>'', -value=>'Y',
+                          -title=>'Whether or not to add a line break (in the legend area) after this element'));
+
+        print '<script type="text/javascript">TypeCB("'. param("${ds}_Type")
+            .'", "'. $ds .'")</script>';
 
         print "</tr>\n\n";
 
         next unless ( $rowcount == 2 );
 
+        if ( $RRDs::VERSION >= 1.2 ) {
+            # STACK deprecated in 1.2
+            @gt = grep(!/^(.RULE|SHIFT|STACK)$/, @graphtypes);
+        } else {
+            @gt = grep(!/^(.RULE|LINE\?|SHIFT|TICK)$/, @graphtypes);
+        }
+        $width = textfield(-name=>"${ds}_tWidth", -class=>'small',
+                           -title=>'Width for TICK (0 to 1) and LINE? commands',
+                           -id=>"${ds}_tWidth",
+                           -size=>3,
+                           -default=>param("${ds}_tWidth"))
+            if ( $RRDs::VERSION >= 1.2 );
         print
             Tr({-class=>'small'},
                td({-align=>'center'}, 'N/A'),
@@ -3017,20 +3127,16 @@ sub DSConfig
                                  -defaults=>param("${ds}_tColors"))),
                td($rranames{param("${ds}_RRA")}, br,
                   textfield(-name=>"${ds}_tCDEF", -class=>'small',
-                            -size=>11,
-                            -default=>param("${ds}_tCDEF"))),
+                            -size=>11, -default=>param("${ds}_tCDEF"))),
                td(popup_menu(-name=>"${ds}_tType", -class=>'small',
-                             -values=>[grep(!/RULE/, @graphtypes)],
-                             -default=>param("${ds}_tType")),
-                  checkbox(-name=>"${ds}_tSTACK", -values=>'Y',
-                           -label=>'STACK?')),
+                             -values=>[@gt], -default=>param("${ds}_tType")),
+                  checkbox(-name=>"${ds}_tSTACK", -values=>'Y', -label=>'')),
                td(textfield(-name=>"${ds}_tLabel", -class=>'small',
-                            -size=>15,
-                            -default=>param("${ds}_tLabel"))),
+                            -size=>15, -default=>param("${ds}_tLabel")),
+                  $width),
                td({-align=>'center'},
                   checkbox_group(-name=>"${ds}_tXTRAS",
-                                 -values=>[@rranames],
-                                 -labels=>\%rra,
+                                 -values=>[@rranames], -labels=>\%rra,
                                  -defaults=>param("${ds}_tXTRAS"))),
                td({-align=>'center'},
                   checkbox(-name=>"${ds}_tBR", -label=>'', -value=>'Y')));
@@ -3113,7 +3219,7 @@ sub GOptions
 
 sub DRAW_Element
 {
-    my ( $ds, $rra, $cdef, $type, $color, $label, $br, @xtras ) = ( @_ );
+    my ( $ds, $rra, $cdef, $type, $width, $stack, $color, $label, $br, @xtras ) = ( @_ );
 
     return () if ( $type eq '-Nothing-' );
 
@@ -3124,23 +3230,47 @@ sub DRAW_Element
 
     if ( $type eq 'COMMENT' ) {
         push @ELEM, join(':', $type, $label . (( $gp == -1 ) ? $br : ''));
+    } elsif ( $type eq 'SHIFT' ) {
+        push @ELEM, join(':', $type, $cdef, $label);
     } elsif ( $type =~ /PRINT$/ ) {
-        push @ELEM, join(':', $type, (( $cdef eq '' ) ? $ds : uc($ds)), $rra,
+        my @rra = ( $rra );
+        @rra = () if ( $rra =~ /^.DEF$/ );
+        push @ELEM, join(':', $type, (( $cdef eq '' ) ? $ds : uc($ds)), @rra,
                          $label . (( $gp == -1 ) ? $br : ''));
     } elsif ( $type =~ /RULE$/ ) {
+        # HRULE is deprecated in 1.2
+        $type = 'LINE1' if ( $type eq 'HRULE' && $RRDs::VERSION >= 1.2 );
         push @ELEM, join(':', $type, $cdef . $colors{$color},
                          $label . (( $gp == -1 ) ? $br : ''));
     } else {
+        if ( &IsNum($cdef) ) {
+            # It's a value, not a valid CDEF
+            $ds = $cdef;
+            $cdef = '';
+        }
+        $type = 'LINE'. $width if ( $type eq 'LINE?' );
+        my @stack = ();
+        @stack = ( 'STACK' ) if ( $stack );
         push @ELEM, join(':', $type,
                          (( $cdef eq '' ) ? $ds : uc($ds)) . $colors{$color},
-                         $label . (( $gp == -1 ) ? $br : ''));
+                         (( $type eq 'TICK' ) ? $width .':' : '' )
+                          . $label . (( $gp == -1 ) ? $br : ''), @stack);
     }
+
+    return @ELEM if ( &IsNum($ds) );
 
     my $i = 0;
     while ( $i <= $gp ) {
-        push @ELEM, join(':', 'GPRINT',
-                         (( $cdef eq '' ) ? $ds : uc($ds) ), $xtras[$i],
-                         $rranames{$xtras[$i]}
+        my $vname = ( $cdef eq '' ) ? $ds : uc($ds);
+        my @rra = ( $xtras[$i] );
+        if ( $RRDs::VERSION >= 1.2 ) {
+            push @ELEM, 'VDEF:'. $vname .'_'. $xtras[$i]
+                .'='. $vname .','. $xtras[$i]
+                . ( ( length($xtras[$i]) == 3 ) ? 'IMUM' : '' );
+            $vname .= '_'. $xtras[$i];
+            @rra = ();
+        }
+        push @ELEM, join(':', 'GPRINT', $vname, @rra, $rranames{$xtras[$i]}
                          . "\\: ". $gformat ."%s" . (( $i == $gp ) ? $br : ''));
         $i += 1;
     }
@@ -3226,14 +3356,21 @@ sub DRAW
                         my @subs = ( $file =~ /$re/ );
                         $label = &ExpandMatches($label, \@subs);
                         $pad = "" if ( $label =~ /(%|\\)/ || $label =~ /^\s*$/);
-                        my $type = param("${ds}_tType");
-                        $type = 'STACK'
-                            if ( $count > 0 && defined(param("${ds}_tSTACK"))
-                                 && param("${ds}_tSTACK") );
+                        my ( $type, $stack ) = ( param("${ds}_tType"), 0 );
+                        if ( $count > 0 && defined(param("${ds}_tSTACK"))
+                             && param("${ds}_tSTACK") ) {
+                            if ( $RRDs::VERSION >= 1.2 ) {
+                                $stack = 1;
+                            } else {
+                                $type = 'STACK';
+                            }
+                        }
                         push @ELEM, &DRAW_Element($ds . $count,
                                                   param("${ds}_RRA") .'',
                                                   param("${ds}_tCDEF"),
                                                   $type,
+                                                  param("${ds}_tWidth"),
+                                                  $stack,
                                                   ( scalar(@colors) == 0 ) ?
                                                   param("${ds}_Color") :
                                           $colors[$count%scalar(@colors)],
@@ -3256,10 +3393,12 @@ sub DRAW
                     unless ( param("${ds}_File") eq '' );
             }
             if ( param("${ds}_CDEF") ne ''
-                 && param("${ds}_Type") !~ /RULE$/ ) {
+                 && param("${ds}_Type") !~ /RULE$/
+                 && !&IsNum(param("${ds}_CDEF")) ) {
                 my $cdef = param("${ds}_CDEF");
                 $cdef =~ s/\$/$ds/g;
-                push @CDEF, join(':', 'CDEF', uc($ds) .'='. $cdef);
+                push @CDEF, join(':', ( param("${ds}_RRA") eq 'VDEF' )
+                                 ? 'VDEF' : 'CDEF', uc($ds) .'='. $cdef);
             }
             $pad = ""
                 if ( param("${ds}_Label") =~ /(%|\\)/
@@ -3267,6 +3406,8 @@ sub DRAW
             push @ELEM, &DRAW_Element($ds, param("${ds}_RRA") .'',
                                       param("${ds}_CDEF"),
                                       param("${ds}_Type"),
+                                      param("${ds}_Width"),
+                                      defined(param("${ds}_STACK")),
                                       param("${ds}_Color"),
                                       $pad . param("${ds}_Label") . $pad,
                                       defined(param("${ds}_BR")) ? '\n' : '',
@@ -4111,8 +4252,10 @@ sub DSNew
     param("${name}_RRA", $CFname);
     param("${name}_Seq", scalar(keys(%DS))+1);
     param("${name}_Label", "$DSname $CFname");
+    param("${name}_Width", '');
     param("${name}_CDEF", '');
     param("${name}_Type", 'LINE1');
+    param("${name}_STACK", 0);
     param("${name}_Color", (sort Sort_Colors keys(%colors))
           [(param("${name}_Seq") -1) % scalar(keys(%colors))]);
     param("${name}_XTRAS", ());
@@ -4160,6 +4303,13 @@ sub time2str
     my ( $sec, $min, $hour, $mday, $mon, $year, $wday) = gmtime($time);
     return sprintf("%s, %02d %s %0d %02d:%02d:%02d GMT", $weekday[$wday],
                    $mday, $month[$mon], $year + 1900, $hour, $min, $sec);
+}
+
+sub IsNum
+{
+    croak 'IsNum($str)' if ( scalar(@_) != 1 );
+
+    return ( $_[0] =~ /^-?\d+\.?\d*$/ );
 }
 
 sub Error
@@ -4241,23 +4391,25 @@ sub help_graphfiles
 sub help_dsconfig
 {
     return
-        p('Data Source configuration is contained into a single table which allows configuring graph elements from these Data Sources.  Each line typically allows configuring a single Data Source and/or CDEF:',
+        p('Data Source configuration is contained into a single table which allows configuring graph elements from these Data Sources.  The basic format is for each row to allow configuring a single Data Source and/or CDEF, although various elements are displayed slightly differently.  It is important to understand and realize that ', em('drraw'), ' does not fully check what you specify to be valid.  It does, however, try to steer you away from simple mistakes, but ultimately, only ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' fully checks the syntax of your settings.  The table columns are as follows:',
           ul(li(b('DEL?'), ': Check to remove this line'),
              li(b('Name'), ': Data Source virtual name.  This is the name that you can reference in CDEFs.'),
              li(b('Seq'), ': Sequence'),
              li(b('Data Source'), ': Configuration depends on the type of Data Source being configured:',
                 ul(li(b('Regular Data Source'), ': this is the RRD File and Data Source defined'),
-                   li('"pure" ', b('CDEF'), ': this is blank'),
-                   li(b('Event Data Sources'), ': this is the Event File.  These files contain one event per line, prefixed by the event timestamp (the number of non-leap seconds since whatever time the system considers to be the epoch) followed by a space.  These events are automatically added to the graph as VRULE elements.'),
+                   li(b('HRULE'), ', ', b('VRULE'), ' graph elements as well as "pure" ', b('CDEF'), ' or ', b('VDEF'), ': this is blank'),
+                   li(b('Event Data Sources'), ': this is the Event File.  These files contain one event per line, prefixed by the event timestamp (the number of non-leap seconds since whatever time the system considers to be the epoch) followed by a space.  These events are automatically added to the graph as ', b('VRULE'), ' elements.'),
                    li(b('Data Source Template'), ': this defines how Data Sources will be automatically generated by ', em('drraw'), ':', br, 'For each RRD File matching the "File RE", a Data Source will be created for the specified Data Source name.  The second row allows defining how each created Data Source will be displayed as if it was a Regular Data Sources.  The "Label" entry may contain references ($1, $2, ..) to subexpressions defined by the "File RE".  All these Data Sources may be combined into one Data Source by using the "Element" and "Formula" fields.  The former is applied to each Data Source individually, and the latter used to combine them together.  For example, to get the sum of all Data Sources, use "+" as "Formula".  In addition, if you want to make sure you get a real value for the combined Data Source and not NaN whenever one of the element values is NaN, you may use "UN,0,$,IF" in the "Element" field.')),
                 'Checking the "Lists" option allows changing the Data Source file for Regular and Event Data Sources'),
-             li(b('RRA'), ': RRA selection for Data Sources'),
-             li(b('CDEF'), ': If defined, this will be used to create a CDEF that will be used in place of the Data Source.  The CDEF virtual name is the Data Source virtual name in uppercase (see below).  The character "$" will automatically be replaced by the Data Source virtual name.'),
+             li(b('RRA'), ': RRA selection for Data Sources, or ', b('CDEF'), '/', b('VDEF'), ' choice'),
+             li(b('CDEF'), ': If defined, this will be used to create a ', b('CDEF'), ' that will be used in place of the Data Source.  The ', b('CDEF'), ' virtual name is the Data Source virtual name in uppercase (see below).  The character "$" will automatically be replaced by the Data Source virtual name.  This is also used as the formula for "pure"', b('CDEF'), ' and ', b('VDEF'), ' definitions, as well as the value for ', b('HRULE'), ' and ', b('VRULE'), ' graph elements.'),
              li(b('Type'), ': Graph element type'),
              li(b('Color'), ': Graph element color (if applicable)'),
              li(b('Label / Format'), ': Legend label, or format.  For convenience, the first label of each line (in the legend area) is padded with spaces so that all such labels are of the same length.  No padding is done if the label contains a % or \\ character.'),
+             li(b('Width'), ': Width for ', b('TICK'), ' and ', b('LINE?'), ' graph elements.  (', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' 1.2 and above only)'),
              li(b('Additional GPRINTs'), ': For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF if it is defined) and added to the legend.'),
-             li(b('BR'), ': Whether or not to add a line break (in the legend area) after this element')));
+             li(b('BR'), ': Whether or not to add a line break (in the legend area) after this element'))).
+        p(b('Note'), ':  If you are using ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' 1.2 or above, ', em('drraw'), ' automatically enables new features available with it, and silently disables deprecated features.  However, deprecated features used in previously saved graphs are ', b('not'), ' automatically updated if you edit the graph and save it again.  When possible, deprecated features in use in previously saved graphs are nonetheless converted when running ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'));
 }
 
 sub help_templates
@@ -4307,8 +4459,9 @@ sub help_urls
 sub help_contact
 {
     return
-        h4('Mailing list') .
+        h4('Mailing lists') .
         p('If you want to be informed about important news about ', em('drraw'), ', such as new releases, subscribe to the drraw-announce mailing list, either by sending a mail including the "subscribe" keyword to ', a({-href=>'mailto:drraw-announce-request@taranis.org?body=subscribe'}, 'drraw-announce-request@taranis.org'), 'or simply visit the following web page: ', a({-href=>'http://web.taranis.org/mailman/listinfo/drraw-announce'}, 'http://web.taranis.org/mailman/listinfo/drraw-announce'), '.') .
+        p('For other discussions or if you have questions about ', em('drraw'), ', subscribe to the drraw-users mailing list, either by sending a mail including the "subscribe" keyword to ', a({-href=>'mailto:drraw-users-request@taranis.org?body=subscribe'}, 'drraw-users-request@taranis.org'), 'or simply visit the following web page: ', a({-href=>'http://web.taranis.org/mailman/listinfo/drraw-users'}, 'http://web.taranis.org/mailman/listinfo/drraw-users'), '.  You must be a subscriber to post on this list.') .
         h4('Bugs') .
         p('Send bug reports to ', a({-href=>"mailto:drraw-bugs\@taranis.org?subject=drraw bug report&body=drraw version: $VERSION, Perl $], CGI $CGI::VERSION, RRD $RRDs::VERSION on $^O with ". $ENV{'SERVER_SOFTWARE'}}, 'drraw-bugs@taranis.org'), '.  A bug report is an adequate description of the environment (versions of this package, the OS, Perl, the CGI module and RRDtool) and of the problem: your input, what you expected, what you got, and why you believe it to be wrong.  Diffs are welcome, but they only describe a solution, from which the problem might be difficult to infer.') .
         h4('Others') .
