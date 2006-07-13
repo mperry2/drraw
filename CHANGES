@@ -1,4 +1,36 @@
-$Id: CHANGES,v 1.17 2004-10-15 00:21:02 kalt Exp $
+$Id: CHANGES,v 1.18 2006-07-13 02:12:54 kalt Exp $
+
+Changes since 2.1.3 [2005/06/19]:
+- Various improvements for the graph editor:
+  + Extensive code rewrite/cleanup.
+  + Added simple HTML tooltips to provide (some) contextual help.
+  + Extended JavaScript automation.
+  + Clarified creation of new Data Sources.
+- rrdtool 1.2.x support:
+  + Three new image formats: SVG, EPS and PDF.
+  + GIF is no longer supported, automatically switch to PNG.
+  + Removed support for deprecated --overlay parameter.
+  + Added support for --no-gridfit.
+  + Added support for new VDEF, TICK and SHIFT graph commands.
+  + Deprecated use of HRULE, STACK and old style GPRINT graph command.
+
+Changes since 2.1 [2004/10/14]:
+- Fixed misleading typo in drraw.conf (courtesy of Rodney Beede).
+- Disable fields for new (marked for deletion) DS in editor.
+- Fixed yet another File::Find (although unlikely) taint problem.
+- GPRINTs were not handled correctly for CDEFs (courtesy of Jim Pirzyk).
+- Fixed "None" choice for "Y Grid" graph option (courtesy of Darryl Dunkin).
+- Fixed CGI parameter collision (courtesy of John Milton).
+- Disabled generation of hidden .submit and .cgifields.
+- Added $drefresh configuration setting.
+- Win32's inability to rename opened files broke caching (reported by Patrick
+  Varney).
+- The cache was unlikely to ever be thoroughly purged, fixed logic.
+- Addition of $ERRLOG configuration setting.
+- Fixed relaying of cached images for portability (reported by Patrick Varney).
+- More error checking (and logging) about some cache operations.
+- Fixed regular expression used for finding files in %datadirs (reported
+  by John Milton).
 
 Changes since 2.0 [2004/06/24]:
 
@@ -46,7 +78,7 @@ Changes since 1.2 [2004/01/05]:
 - Quieted harmless (but annoying) Perl warning related to template edition.
 - Handle HTTP 'If-Modified-Since' headers.
 - Don't bother specifying events outside time boundaries when producing graphs.
-- Fixed File::Find() Win32 taint problem (reported by Ben Swaby).
+- Fixed File::Find Win32 taint problem (reported by Ben Swaby).
 - Produced images are now cached.
 - HTTP 'Expires' and 'Last-Modified' headers are now generated.
 - Allow customizing remote username determination (suggested by David Nolan).
