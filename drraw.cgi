@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.205 2006-07-13 02:12:54 kalt Exp $
+# $Id: drraw.cgi,v 1.206 2006-07-14 02:16:21 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -50,6 +50,10 @@ use RRDs;
 # The configuration file is expected to be found in the same directory
 # as drraw itself.  You may customize this to be elsewhere.
 my $config = (dirname($0) =~ /(.*)/)[0] . "/drraw.conf"; # Untaint
+
+# This needs to be manually set for stupid stupid File::Find to work
+# in tainted mode.
+$ENV{'PATH'} = '/bin:/usr/bin';
 
 ###############################################################################
 ##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
@@ -230,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.2a1';
-my $REVISION = '$Revision: 1.205 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.206 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
