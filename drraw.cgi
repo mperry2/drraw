@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.206 2006-07-14 02:16:21 kalt Exp $
+# $Id: drraw.cgi,v 1.207 2006-07-21 01:33:15 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.2a1';
-my $REVISION = '$Revision: 1.206 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.207 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -377,9 +377,16 @@ function DisableToggle(target) {
 function TypeCB(value, target) {
   var targetElement = document.getElementById(target + "_Colorize");
   if (targetElement) {
+      var ColorList = document.getElementById(target + "_Color");
       if (value == "PRINT" || value == "GPRINT" || value == "SHIFT"
-          || value == "COMMENT" || value == "-Nothing-")
-          targetElement.bgColor = "white";
+          || value == "COMMENT" || value == "-Nothing-") {
+          targetElement.bgColor = "white"
+          if (ColorList) {
+              ColorList.value = "White"
+              ColorList.disabled = 1
+          }
+      } else if (ColorList)
+          ColorList.disabled = 0
   }
   targetElement = document.getElementById(target + "_STACK");
   if (targetElement) {
@@ -3071,6 +3078,7 @@ sub DSConfig
                           -title=>'Whether to stack this element on top of the previous one',
                           -label=>'', -value=>'Y') : '',
                  popup_menu(-name=>"${ds}_Color", -class=>'small',
+                            -id=>"${ds}_Color",
                             -values=>[sort Sort_Colors keys(%colors)],
                             -default=>param("${ds}_Color"),
                             -onchange=>"SetBgColor(this, \"${ds}_Colorize\")"));
