@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.207 2006-07-21 01:33:15 kalt Exp $
+# $Id: drraw.cgi,v 1.208 2006-08-23 03:25:33 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.2a1';
-my $REVISION = '$Revision: 1.207 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.208 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -356,6 +356,14 @@ function ShowHideChange(srcElement, target) {
   } else if (srcElement.value == "Hide") {
       targetElement.style.display = "none"
   }
+}
+
+function ShowNew(srcElement, target) {
+  var targetElement = document.getElementById("newrow" + target)
+  if (!targetElement)
+      return
+  targetElement.style.display = "";
+  srcElement.innerHTML = "Use the following row to " + srcElement.innerHTML.split("to", 2)[1]
 }
 
 function DisableToggle(target) {
@@ -2907,15 +2915,19 @@ sub DSConfig
                   keys(%DS) ) {
         Delete("${ds}_DELETE") unless ( grep(/^$ds$/, @new) );
         # Extra rows for "new" DS entries
+        my $n;
         if ( $ds eq $new[0] ) {
+            $n = 0;
             print
-                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to define a new CDEF or VDEF.'));
+                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver', -id=>'new0', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to define a new CDEF or VDEF.'));
         } elsif ( $ds eq $new[1] ) {
+            $n = 1;
             print
-                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to add a new RULE to the graph.'));
+                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver', -id=>'new1', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to add a new RULE to the graph.'));
         } elsif ( $ds eq $new[2] ) {
+            $n = 2;
             print
-                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver'}, 'Use the following row to define a DS based on a perl regular expression.'));
+                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver', -id=>'new2', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to define a DS based on a perl regular expression.'));
         }
 
         # Figure out once and for all what we're dealing with
@@ -2947,7 +2959,9 @@ sub DSConfig
             next;
         }
 
-        print "<tr class='small'>";
+        print "<tr class='small'";
+        print " id='newrow". $n ."' " if ( defined($n) );
+        print ">";
         # Delete box
         print td({-align=>'center', -rowspan=>$rowcount},
                  checkbox(-name=>"${ds}_DELETE",
@@ -3154,9 +3168,25 @@ sub DSConfig
                   checkbox(-name=>"${ds}_tBR", -label=>'', -value=>'Y')));
     }
 
+    print end_table;
+    print <<END;
+<script type="text/javascript">
+var t;
+i = 0;
+while (i < 3) {
+    t = document.getElementById("new" + i)
+    t.innerHTML = "Click here to " + t.innerHTML.split("to", 2)[1]
+    t.style.cursor = "pointer"
+    t = document.getElementById("newrow" + i)
+    t.style.display = "none"
+    i = i + 1
+}
+DisableToggle("'. $new[0] .'")
+DisableToggle("'. $new[1] .'")
+DisableToggle("'. $new[2] .'")
+</script>
+END
     print
-        end_table,
-        '<script type="text/javascript">DisableToggle("'. $new[0] .'");DisableToggle("'. $new[1] .'");DisableToggle("'. $new[2] .'")</script>',
         p({-align=>'center'}, submit(-name=>'USERSAID',
                                      -value=>'Update'));
 }
