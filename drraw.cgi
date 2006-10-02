@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.208 2006-08-23 03:25:33 kalt Exp $
+# $Id: drraw.cgi,v 1.209 2006-10-02 01:26:28 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.2a1';
-my $REVISION = '$Revision: 1.208 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.209 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2348,6 +2348,9 @@ sub CustomIndex
 {
     croak 'CustomIndex(ref, id)' if ( scalar(@_) != 2);
     my ( $ref, $id ) = ( @_ );
+
+    die "Please update CGI.pm to version 3.05 or newer to use Custom Indexes\n"
+        if ( $CGI::VERSION > 2.91 && $CGI::VERSION < 3.05 );
 
     if ( ref($ref) eq 'HASH' ) {
         my $key;
