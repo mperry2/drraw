@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.210 2006-10-10 00:43:13 kalt Exp $
+# $Id: drraw.cgi,v 1.211 2006-10-28 23:01:14 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -232,9 +232,18 @@ if ( !defined(%datadirs) ) {
         end_html;
     exit 1;
 }
+if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
+    print
+        header(-status=>500),
+        start_html('500 Internal error'),
+        h2("Invalid \%datadirs in $config"),
+        p("Remove any trailing / character in directory paths."),
+        end_html;
+    exit 1;
+}
 
 my $VERSION = '2.2a1';
-my $REVISION = '$Revision: 1.210 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.211 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
