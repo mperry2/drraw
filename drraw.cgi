@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.211 2006-10-28 23:01:14 kalt Exp $
+# $Id: drraw.cgi,v 1.212 2006-12-21 01:54:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -243,7 +243,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a1';
-my $REVISION = '$Revision: 1.211 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.212 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -998,14 +998,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             print
                                 td(a({-href=>MakeURL('Mode', 'view',
                                                      'Graph', substr(param("${item}_dname"), 1))},
-                                     img({-src=>&GraphURL(param("${item}_dname"),
-                                                          undef,
-                                                          param('Start'),
-                                                          param('End'),
-                                                          param('dWidth'),
-                                                          param('dHeight'),
-                                                          ( param('dNoLegend') eq 'On' ) ? 1 : undef),
-                                          -align=>'center', -border=>0})));
+                                     &GraphHTML(param("${item}_dname"), undef,
+                                                param('Start'), param('End'),
+                                                param('dWidth'),
+                                                param('dHeight'),
+                                                ( param('dNoLegend') eq 'On' )
+                                                ? 1 : undef)));
                         } elsif ( param("${item}_dname") =~ /^t/ ) {
                             my $titem = param("${item}_dname");
                             $titem =~ s/^t//;
@@ -1052,14 +1050,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     td(a({-href=>MakeURL('Mode', 'view',
                                                          'Template', $titem,
                                                          'Base', $list[0])},
-                                         img({-src=>&GraphURL(param("${item}_dname"),
-                                                              $list[0],
-                                                              param('Start'),
-                                                              param('End'),
-                                                              param('dWidth'),
-                                                              param('dHeight'),
-                                                              ( param('dNoLegend') eq 'On' ) ? 1 : undef),
-                                              -align=>'center', -border=>0})));
+                                         &GraphHTML(param("${item}_dname"),
+                                                    $list[0], param('Start'),
+                                                    param('End'),
+                                                    param('dWidth'),
+                                                    param('dHeight'),
+                                                    ( param('dNoLegend') eq 'On' ) ? 1 : undef)));
                                 shift @list;
                                 $col += 1;
                                 if ( $col > param('dCols') ) {
@@ -1151,14 +1147,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                                          $cols[$col],
                                                          'Base',
                                                          $Rows{$row}[$col])},
-                                         img({-src=>&GraphURL('t'. $cols[$col],
-                                                             $Rows{$row}[$col],
-                                                              param('Start'),
-                                                              param('End'),
-                                                              param('dWidth'),
-                                                              param('dHeight'),
-                                                              ( param('dNoLegend') eq 'On' ) ? 1 : undef),
-                                              -align=>'center', -border=>0})));
+                                         &GraphHTML('t'. $cols[$col],
+                                                    $Rows{$row}[$col],
+                                                    param('Start'),
+                                                    param('End'),
+                                                    param('dWidth'),
+                                                    param('dHeight'),
+                                                    ( param('dNoLegend') eq 'On' ) ? 1 : undef)));
                             } else {
                                 print td('N/A');
                             }
@@ -1265,6 +1260,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             print '<p align=center>' if ( defined(param('View')) );
             while ( $view < scalar(@dv_def) ) {
                 if ( defined(param('View')) ) {
+                    # View Links, single graph will follow
                     if ( $view == param('View') ) {
                         print
                             b(' [' . $dv_name[$view] . '] ');
@@ -1283,6 +1279,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                               ' [' . $dv_name[$view] . '] ');
                     }
                 } else {
+                    # View Graphs
                     print
                         p({-align=>'center'},
                           a({-href=>MakeURL('Mode', 'view',
@@ -1291,11 +1288,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                             : ( 'Template', param('Template'),
                                                 'Base', param('Base') ),
                                             'View', $view)},
-                            img({-src=>&GraphURL($id, 
-                                                ( defined(param('Base')) ) ?
-                                                param('Base') : undef,
-                                                $dv_def[$view]),
-                                 -align=>'center', -border=>0})),
+                            &GraphHTML($id, ( defined(param('Base')) ) ?
+                                       param('Base') : undef, $dv_def[$view])),
                           br,
                           b($dv_name[$view]));
                 }
@@ -1349,11 +1343,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( defined(param('View')) ) {
                 print
                     '<p align=center>',
-                    img({-src=>&GraphURL($id,
-                                         ( defined(param('Base')) ) ?
-                                         param('Base') : undef,
-                                         param('Start'), param('End')),
-                         -align=>'center', -border=>0}),
+                    &GraphHTML($id, ( defined(param('Base')) ) ?
+                               param('Base') : undef, param('Start'),
+                               param('End')),
                     br;
                 if ( param('View') >= 0 ) {
                     print
@@ -1388,7 +1380,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                       ( defined(param('End')) ) ? param('End') : undef,
                       ( defined(param('Width')) ) ? param('Width') : undef,
                       ( defined(param('Height')) ) ? param('Height') : undef,
-                      ( defined(param('NoLegend')) ) ? param('NoLegend') : undef);
+                      ( defined(param('NoLegend')) ) ? param('NoLegend') : undef,
+                      ( defined(param('Format')) ) ? param('Format') : undef);
 
         &Definition_Load($graph[0]);
         unlink "${tmp_dir}/$1" if ( $graph[0] =~ /^(\d+\.\d+)$/ ); # Untaint
@@ -1402,6 +1395,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         param(-name=>'gWidth', -value=>$graph[4]) if ( defined($graph[4]) );
         param(-name=>'gHeight', -value=>$graph[5]) if ( defined($graph[5]) );
         param(-name=>'gNoLegend', -value=>1) if ( defined($graph[6]) );
+        param(-name=>'gFormat', -value=>$graph[7]) if ( defined($graph[7]) );
         &DSLoad;
         &Cache_Load;
         &Sort_Colors_Init;
@@ -1837,9 +1831,8 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                                 -default=>param('Code'),
                                                 -onclick=>'ShowHideChange(this, "CODE")')))),
                         p({-align=>'center'},
-                          img({-src=>&GraphURL($gname, undef,
-                                               param('Start'), param('End')),
-                               -align=>'center', -border=>0}));
+                          &GraphHTML($gname, undef,
+                                     param('Start'), param('End')));
                 } else {
                     print
                         table({-align=>'center', -cellpadding=>5, -border=>1},
@@ -2466,6 +2459,29 @@ sub Definition_Load
     param('Code', 'Hide');
 }
 
+sub Definition_Get
+{
+    croak 'Definition_Get(file, name)' if ( scalar(@_) != 2);
+    my ( $file, $name ) = ( @_ );
+
+    die "Invalid Request: $file\n" unless ( $file =~ /^(g|t|d)*\d+\.\d+$/ );
+
+    if ( $file =~ /^(g|t|d)/ ) {
+        $file = $saved_dir . '/' . $file;
+    } else {
+        $file = $tmp_dir . '/' . $file;
+    }
+
+    if (!open(FILE, "< ${file}")) {
+        &Error("Could not open definition file \"$file\" to get $name: $!");
+        return undef;
+    }
+    my $def = new CGI(\*FILE);
+    close FILE;
+
+    return $def->param($name);
+}
+
 sub Definition_Save
 {
     croak 'Definition_Save(file, msg)' if ( scalar(@_) != 2);
@@ -2953,7 +2969,7 @@ sub DSConfig
         } elsif ( param("${ds}_File") eq '' ) {
             if ( param("${ds}_Type") !~ /RULE$/
                  && !&IsNum(param("${ds}_CDEF"))
-                 && $ds ne $new[1] ) {
+                 && $ds ne $new[1]) {
                 # Pure CDEF
                 $type = 'def';
             } else {
@@ -3745,10 +3761,10 @@ sub DRAW
     return 1;
 }
 
-# GraphURL: Return a graph URL
-sub GraphURL
+# GraphHTML: Returns HTML to include a graph in a page
+sub GraphHTML
 {
-    croak 'GraphURL(name, base, [start [, end, [width, height, nolegend]]])'
+    croak 'GraphHTML(name, base, [start [, end, [width, height, nolegend]]])'
         if ( scalar(@_) < 2 || scalar(@_) > 7 );
     my ( $name, $base, $start, $end, $width, $height, $nolegend ) = ( @_ );
 
@@ -3768,7 +3784,18 @@ sub GraphURL
     $query->param('Height', $height) if ( defined($height) );
     $query->param('NoLegend', 1) if ( defined($nolegend) );
 
-    return $query->url(-path_info=>1, -query=>1, -relative=>1);
+    # Image or Other?
+    my $type = Definition_Get($name, 'gFormat');
+    my $url = $query->url(-path_info=>1, -query=>1, -relative=>1);
+    if ( !defined($type) || $type =~ /^(PNG|GIF)/ ) {
+        return img({-src=>$url,-align=>'center', -border=>0});
+    } elsif ( $type eq 'SVG' ) {
+        return "<object data='$url' type='image/svg+xml' align='center'><embed src='$url' type='image/svg+xml' align='center'><noembed>Your browser does not support embedded $type files.</noembed></embed></object>";
+    } else {
+        # Could we do better? Do we care to?
+        return a({-href=>$url}, "$type Document: '".
+                 Definition_Get($name, 'gTitle') ."'");
+    }
 }
 
 sub TMPLFind
@@ -4508,7 +4535,7 @@ sub help_urls
         h4('drraw URLs') .
         p('The URLs used by ', em('drraw'), ' to view defined graphs, templates and dashboards are fairly short, and as such, suitable for use in e-mail or other web pages.  The internal ID used to reference a graph, template or dashboard is generated upon creation (or cloning) and will remain the same for a given item.  It is interesting to note that the following options may be applied to actual graph (e.g. image) URLs to override settings saved:',
           ul(li('Start'), li('End'), li('Width'), li('Height'),
-             li('NoLegend')));
+             li('NoLegend'), li('Format')));
 }
 
 sub help_contact
