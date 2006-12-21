@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.212 2006-12-21 01:54:58 kalt Exp $
+# $Id: drraw.cgi,v 1.213 2006-12-21 03:10:12 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -243,7 +243,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a1';
-my $REVISION = '$Revision: 1.212 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.213 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -773,6 +773,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 '<input type=hidden name=Template value=' . param('Template') . " />\n",
                 p({-align=>'center'},
                   scrolling_list(-name=>'Base',
+                                 -multiple=>'true',
                                  -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
                                            keys(%TMPL)],
                                  -labels=>\%TMPL,
@@ -1210,6 +1211,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 &TMPLFind($TemplatesById{param('Template')}{'Filter'},
                           $TemplatesById{param('Template')}{'Display'});
                 $id = 't' . param('Template');
+                my $title = '';
+                $title = ': '. a({-href=>&MakeURL('Mode', 'view',
+                                                  'Template',param('Template'),
+                                                  'Base', param('Base'))},
+                                 $TMPL{param('Base')})
+                    if ( scalar([param('Base')]) == 1 );
                 print
                     start_html({-style=>{-code=>$CSS}, -title=>'drraw - '
                             . $TemplatesById{param('Template')}{'Name'},
@@ -1221,11 +1228,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Template',param('Template'))},
                                $TemplatesById{param('Template')}{'Name'})
-                             . ': ',
-                             a({-href=>&MakeURL('Mode', 'view',
-                                                'Template', param('Template'),
-                                                'Base', param('Base'))},
-                               $TMPL{param('Base')}))),
+                             . $title)),
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL()}, b('[Home]')),
                           ( $level > 0 ) ?
@@ -1257,11 +1260,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
             # Display the view chooser
             my $view = 0;
-            print '<p align=center>' if ( defined(param('View')) );
+            print '<p align=center>'
+                if ( defined(param('View')) || scalar(@{[param('Base')]}) > 1);
             while ( $view < scalar(@dv_def) ) {
-                if ( defined(param('View')) ) {
+                if ( defined(param('View')) || scalar(@{[param('Base')]}) > 1){
                     # View Links, single graph will follow
-                    if ( $view == param('View') ) {
+                    if ( defined(param('View')) && $view == param('View') ) {
                         print
                             b(' [' . $dv_name[$view] . '] ');
                     } elsif ( defined(param('Graph')) ) {
@@ -1274,7 +1278,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                         print
                             a({-href=>&MakeURL('Mode', 'view',
                                                'Template', param('Template'),
-                                               'Base', param('Base'),
+                                               'Base', [ param('Base') ],
                                                'View', $view)},
                               ' [' . $dv_name[$view] . '] ');
                     }
@@ -1314,9 +1318,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 '<input type=hidden name=Graph value='
                 . param('Graph') . ' />'
                 : '<input type=hidden name=Template value='
-                . param('Template') . ' />'
-                . '<input type=hidden name=Base value="'
-                . param('Base') . '" />',
+                . param('Template') . ' />';
+            if ( defined(param('Base')) && scalar(@{[param('Base')]}) > 1 ) {
+                foreach ( param('Base') ) {
+                    print "<input type='hidden' name='Base' value='$_' />";
+                }
+            }
+            print
                 p({-align=>'center'},
                   'Start: ', textfield(-name=>'Start'),
                   'End: ', textfield(-name=>'End'),
@@ -1340,7 +1348,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             }
 
             # Links to graphs
-            if ( defined(param('View')) ) {
+            if ( defined(param('Base')) && scalar(@{[param('Base')]}) > 1 ) {
+                foreach ( param('Base') ) {
+                    print
+                        p({-align=>'center'},
+                          &GraphHTML($id, $_, param('Start'), param('End')));
+                }
+            } elsif ( defined(param('View')) ) {
                 print
                     '<p align=center>',
                     &GraphHTML($id, ( defined(param('Base')) ) ?
@@ -4261,13 +4275,17 @@ sub ShowRcsLog
 
 sub MakeURL
 {
-    croak 'MakeURL(name1, value1, ...)' unless ( scalar(@_) % 2 == 0 );
+    confess 'MakeURL(name1, value1, ...)' unless ( scalar(@_) % 2 == 0 );
 
     my $query = new CGI;
     $query->delete_all;
     while ( scalar(@_) > 0 ) {
         if ( defined($_[1]) ) {
-            $query->param(shift @_, shift @_);
+            if ( ref($_[1]) eq 'ARRAY' ) {
+                $query->param(-name=>shift @_, -value=>shift @_);
+            } else {
+                $query->param(shift @_, shift @_);
+            }
         } else {
             shift @_; shift @_;
         }
