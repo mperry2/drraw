@@ -1,10 +1,6 @@
-* Keep up with RRDTOOL:
-	- start/end/step parameters for DEF
-
 * Trending display (same graph at various dates).
 
-* Dashboard style display for templates & dashboards
-  (e.g. multiple base selections)
+* Allow multiple selections for Dashboards?
 
 * More JavaScript where possible and harmless to improve the interface.
 
