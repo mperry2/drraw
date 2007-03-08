@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.216 2007-03-08 01:36:16 kalt Exp $
+# $Id: drraw.cgi,v 1.217 2007-03-08 01:52:56 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -70,6 +70,7 @@ use vars qw ( $title $header $footer
               $use_rcs $saved_dir $clean_cache $tmp_dir $ERRLOG %users
               %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
+              %colors
               $CSS );
 
 # Default title
@@ -136,6 +137,26 @@ $icon_text = '/icons/text.gif';
 $icon_help = '/icons/unknown.gif';
 $icon_bug = '/icons/bomb.gif';
 $icon_link = '/icons/link.gif';
+
+# Default colors
+%colors = ( 'Black'  => '#000000',
+            'Silver' => '#C0C0C0',
+            'Gray'   => '#808080',
+            'White'  => '#FFFFFF',
+            'Maroon' => '#800000',
+            'Red'    => '#FF0000',
+            'Purple' => '#800080',
+            'Fuchsia'=> '#FF00FF',
+            'Green'  => '#008000',
+            'Lime'   => '#00FF00',
+            'Olive'  => '#808000',
+            'Yellow' => '#FFFF00',
+            'Orange' => '#FFA500',
+            'Pink'   => '#FFC0CB',
+            'Navy'   => '#000080',
+            'Blue'   => '#0000FF',
+            'Teal'   => '#008080',
+            'Aqua'   => '#00FFFF' );
 
 # Style Sheet
 $CSS = <<END;
@@ -243,32 +264,13 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a2';
-my $REVISION = '$Revision: 1.216 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.217 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.214';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
 
-# This one should be configurable
-my %colors = ( 'Black'  => '#000000',
-               'Silver' => '#C0C0C0',
-               'Gray'   => '#808080',
-               'White'  => '#FFFFFF',
-               'Maroon' => '#800000',
-               'Red'    => '#FF0000',
-               'Purple' => '#800080',
-               'Fuchsia'=> '#FF00FF',
-               'Green'  => '#008000',
-               'Lime'   => '#00FF00',
-               'Olive'  => '#808000',
-               'Yellow' => '#FFFF00',
-               'Orange' => '#FFA500',
-               'Pink'   => '#FFC0CB',
-               'Navy'   => '#000080',
-               'Blue'   => '#0000FF',
-               'Teal'   => '#008080',
-               'Aqua'   => '#00FFFF' );
 my %colorsidx = ();
 
 # Additions require changes to &DRAW()
@@ -2879,6 +2881,7 @@ sub DSLoad
 sub DSConfig
 {
     my $color;
+    my $i =0;
     print
         '<p>',
         start_table({-border=>1,-align=>'center'}),
@@ -2892,7 +2895,9 @@ sub DSConfig
         } else {
             print b($color);
         }
-        print '</td>'
+        print '</td>';
+        $i++;
+        print "</tr>\n<tr>" if (($i % 6) == 0);
     }
     print
         '</tr>' . end_table,
@@ -4358,7 +4363,9 @@ sub DSNew
     param("${name}_Type", 'LINE1');
     param("${name}_STACK", 0);
     param("${name}_Color", (sort Sort_Colors keys(%colors))
-          [(param("${name}_Seq") -1) % scalar(keys(%colors))]);
+          [(((param("${name}_Seq") -1) * 6) % scalar(keys(%colors)))
+           + ((param("${name}_Seq") -1) / (scalar(keys(%colors)) / 6))
+            + 1]);
     param("${name}_XTRAS", ());
     param("${name}_BR", 0);
     return $name;
