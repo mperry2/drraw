@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.18 2005-06-19 18:20:50 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.19 2007-03-08 01:25:54 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1.3';
-my $REVISION = '$Revision: 1.185.2.18 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.19 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185.2.18';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2603,8 +2603,9 @@ sub DBAdd
 
     foreach $cf ( param('db_RRAS') ) {
         foreach $file ( param('db_FILES') ) {
+            my ($last) = RRDs::last($file);
             my ($start, $step, $DSnames, $data)
-                = RRDs::fetch($file, $cf, '-s', 0, '-e', 0);
+                = RRDs::fetch($file, $cf, '-s', $last, '-e', $last);
             my $ds;
             if ( defined($DSnames) && scalar(@{$DSnames}) > 0 ) {
                 foreach $ds ( @{$DSnames} ) {
