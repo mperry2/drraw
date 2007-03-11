@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.218 2007-03-08 01:59:29 kalt Exp $
+# $Id: drraw.cgi,v 1.219 2007-03-11 21:13:33 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -264,7 +264,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a3';
-my $REVISION = '$Revision: 1.218 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.219 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.218';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3136,7 +3136,8 @@ sub DSConfig
                             -values=>[@gt],
                             -default=>param("${ds}_Type"),
                             -onchange=>"TypeCB(this.value, \"${ds}\")"),
-                 ( $RRDs::VERSION >= 1.2 && $type eq 'ds' ) ?
+                 ( $RRDs::VERSION >= 1.2
+                   && ( $type eq 'ds' || $type eq 'def' ) ) ?
                  checkbox(-id=>"${ds}_STACK", -name=>"${ds}_STACK",
                           -title=>'Whether to stack this element on top of the previous one',
                           -label=>'', -value=>'Y') : '',
