@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.219 2007-03-11 21:13:33 kalt Exp $
+# $Id: drraw.cgi,v 1.220 2007-03-25 21:38:11 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -264,7 +264,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a3';
-my $REVISION = '$Revision: 1.219 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.220 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.218';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -805,7 +805,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     $header,
                     h1($BoardsById{param('Dashboard')}{'Name'}),
                     p({-align=>'center'},
-                      start_form({-align=>'center'}, -method=>'GET'),
+                      start_form({-align=>'center', -method=>'GET'}),
       '<input type=hidden name=Dashboard value='. param('Dashboard') ." />\n",
                       scrolling_list(-name=>'Base',
                                      -values=>[sort keys(%DBTMPL)],
@@ -1249,7 +1249,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     'ViewerStart = new Date(); ViewerRefresh = '. $vrefresh .';',
                     'setTimeout("ViewerCountdown(\'counter\')", 1000);',
                     '</script>',
-                    start_form({-align=>'center'}, -method=>'GET'),
+                    start_form({-align=>'center', -method=>'GET'}),
                     '<input type=hidden name=Template value=' . param('Template') . " />\n",
                     p({-align=>'center'},
                       popup_menu(-name=>'Base',
