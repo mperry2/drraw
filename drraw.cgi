@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.220 2007-03-25 21:38:11 kalt Exp $
+# $Id: drraw.cgi,v 1.221 2007-03-25 21:54:27 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -264,7 +264,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a3';
-my $REVISION = '$Revision: 1.220 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.221 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.218';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -1321,7 +1321,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 . param('Graph') . ' />'
                 : '<input type=hidden name=Template value='
                 . param('Template') . ' />';
-            if ( defined(param('Base')) && scalar(@{[param('Base')]}) > 1 ) {
+            if ( defined(param('Base')) && scalar(@{[param('Base')]}) > 0 ) {
                 foreach ( param('Base') ) {
                     print "<input type='hidden' name='Base' value='$_' />";
                 }
