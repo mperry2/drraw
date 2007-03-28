@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.221 2007-03-25 21:54:27 kalt Exp $
+# $Id: drraw.cgi,v 1.222 2007-03-28 23:36:21 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -156,7 +156,8 @@ $icon_link = '/icons/link.gif';
             'Navy'   => '#000080',
             'Blue'   => '#0000FF',
             'Teal'   => '#008080',
-            'Aqua'   => '#00FFFF' );
+            'Aqua'   => '#00FFFF',
+            'Invisible' => '' );
 
 # Style Sheet
 $CSS = <<END;
@@ -264,7 +265,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a3';
-my $REVISION = '$Revision: 1.221 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.222 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.218';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2887,6 +2888,7 @@ sub DSConfig
         start_table({-border=>1,-align=>'center'}),
         caption(em(b('Available Colors'))), '<tr>';
     foreach $color ( sort Sort_Colors (keys(%colors)) ) {
+        next if ( $colors{$color} eq '' );
         print "<td bgcolor=" . $colors{$color} . '>';
         if ( (77*hex(substr($colors{$color}, 1, 2))
               + 137*hex(substr($colors{$color}, 3, 2))
@@ -4305,6 +4307,10 @@ sub Sort_Colors_Init
 {
     my $color;
     foreach $color ( keys(%colors) ) {
+        if ( $colors{$color} eq '' ) {
+            $colorsidx{$color} = 301;
+            next;
+        }
         my $x = hex(substr($colors{$color}, 1, 2)) / 256 - 0.5;
         my $y = hex(substr($colors{$color}, 3, 2)) / 256 - 0.5;
         my $z = hex(substr($colors{$color}, 5, 2)) / 256 - 0.5;
