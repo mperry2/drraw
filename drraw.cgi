@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.185.2.20 2007-03-08 01:39:19 kalt Exp $
+# $Id: drraw.cgi,v 1.185.2.21 2007-05-19 22:10:26 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -234,7 +234,7 @@ if ( !defined(%datadirs) ) {
 }
 
 my $VERSION = '2.1.3';
-my $REVISION = '$Revision: 1.185.2.20 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.185.2.21 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.185.2.18';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2128,6 +2128,7 @@ sub Indexes_Save
             foreach $item ( grep(/^[a-z]+_Seq$/, param()) ) {
                 $item =~ s/_Seq//;
                 if ( param("${item}_type") eq 'Base' ) {
+                    next unless ( param("${item}_dname") =~ /^t/ );
                     $BoardsById{$idx}{'Filters'}{$item}{'Template'} = param("${item}_dname");
                     $BoardsById{$idx}{'Filters'}{$item}{'Template'} =~ s/^t//;
                     $BoardsById{$idx}{'Filters'}{$item}{'Filter'} = param("${item}_regex");
