@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.222 2007-03-28 23:36:21 kalt Exp $
+# $Id: drraw.cgi,v 1.223 2007-05-19 22:08:16 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -265,7 +265,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a3';
-my $REVISION = '$Revision: 1.222 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.223 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.218';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -391,6 +391,26 @@ function DisableToggle(target) {
   anElement = document.getElementById(target + "_Type")
   if (anElement) {
       TypeCB(anElement.value, target)
+  }
+}
+
+function ToggleDB(target) {
+  var DElement = document.forms.Editor.elements.namedItem(target +"_dname")
+  if (!DElement)
+      return
+  var status = 0
+  if (DElement.value.substring(0, 1) != "t")
+      status = 1
+  var anElement
+  var i = 0
+  while (anElement = document.forms.Editor.elements.item(i++)) {
+      if (anElement.name.split("_", 1)[0] == target
+          && anElement.name != DElement
+          && anElement.name.split("_", 2)[1] != "DELETE"
+          && anElement.name.split("_", 2)[1] != "Seq"
+          && anElement.name.split("_", 2)[1] != "dname" ) {
+          anElement.disabled = status
+      }
   }
 }
 
@@ -2194,6 +2214,7 @@ sub Indexes_Save
             foreach $item ( grep(/^[a-z]+_Seq$/, param()) ) {
                 $item =~ s/_Seq//;
                 if ( param("${item}_type") eq 'Base' ) {
+                    next unless ( param("${item}_dname") =~ /^t/ );
                     $BoardsById{$idx}{'Filters'}{$item}{'Template'} = param("${item}_dname");
                     $BoardsById{$idx}{'Filters'}{$item}{'Template'} =~ s/^t//;
                     $BoardsById{$idx}{'Filters'}{$item}{'Filter'} = param("${item}_regex");
@@ -4129,7 +4150,8 @@ sub BoardConfig
                           -values=>[sort { $pretty{$a} cmp $pretty{$b} }
                                     (keys(%pretty))],
                           -labels=>\%pretty,
-                          -default=>param("${item}_dname")) . $tmpl),
+                          -default=>param("${item}_dname"),
+                          -onchange=>"ToggleDB(\"${item}\")") . $tmpl),
             td({-align=>'center'},
                popup_menu(-name=>"${item}_type", -class=>'small',
                           -values=>\@tstyles));
