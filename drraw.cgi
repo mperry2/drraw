@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.224 2007-05-19 22:14:36 kalt Exp $
+# $Id: drraw.cgi,v 1.225 2007-05-31 00:47:08 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -265,7 +265,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a3';
-my $REVISION = '$Revision: 1.224 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.225 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.218';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3120,7 +3120,7 @@ sub DSConfig
                               -default=>param("${ds}_RRA")),
                  br,
                  textfield(-name=>"${ds}_CDEF", -class=>'small',
-                           -title=>'CDEF/VDEF formula, or source Data Source for SHIFT commands',
+                           -title=>'CDEF/VDEF formula',
                            -default=>param("${ds}_CDEF"),
                            -size=>11))
             unless ( $type eq 'evt' );
@@ -3344,8 +3344,6 @@ sub DRAW_Element
 
     if ( $type eq 'COMMENT' ) {
         push @ELEM, join(':', $type, $label . (( $gp == -1 ) ? $br : ''));
-    } elsif ( $type eq 'SHIFT' ) {
-        push @ELEM, join(':', $type, $cdef, $label);
     } elsif ( $type =~ /PRINT$/ ) {
         my @rra = ( $rra );
         @rra = () if ( $rra =~ /^.DEF$/ );
@@ -3513,6 +3511,18 @@ sub DRAW
                 $cdef =~ s/\$/$ds/g;
                 push @CDEF, join(':', ( param("${ds}_RRA") eq 'VDEF' )
                                  ? 'VDEF' : 'CDEF', uc($ds) .'='. $cdef);
+            }
+            if ( param("${ds}_Type") eq 'SHIFT' ) {
+                if ( param("${ds}_CDEF") eq ''
+                     && param("${ds}_Formula") eq '' ) {
+                    push @DEF,  join(':', 'SHIFT', $ds, param("${ds}_Label"));
+                } else {
+                    push @CDEF,  join(':', 'SHIFT',
+                                      ( param("${ds}_Formula") eq '' ) ?
+                                      uc($ds) : $ds,
+                                      param("${ds}_Label"));
+                }
+                next;
             }
             $pad = ""
                 if ( param("${ds}_Label") =~ /(%|\\)/
