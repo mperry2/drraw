@@ -39,7 +39,7 @@ will need to edit drraw.cgi if
 (a) you want to put the drraw.conf file somewhere else,
 (b) the RRDs.pm perl module was not installed in a directory mentioned
     in your perl's @INC,
-(c) UNIX: /usr/local/bin/perl doesn't exist or isn't the perl you want to use
+(c) UNIX: /usr/bin/perl doesn't exist or isn't the perl you want to use
     OTHERS: Typically, web servers running on non UNIX platforms will ignore
             the first line of the script and are instead configured to use
             Perl (for example).  Microsoft IIS is an example of such a server.
@@ -86,4 +86,4 @@ Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.13 2006-07-13 02:12:54 kalt Exp $
+-- $Id: INSTALL,v 1.14 2007-06-03 19:44:48 kalt Exp $
