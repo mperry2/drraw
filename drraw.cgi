@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.228 2007-10-02 01:23:21 kalt Exp $
+# $Id: drraw.cgi,v 1.229 2007-10-02 01:25:18 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -265,7 +265,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a4';
-my $REVISION = '$Revision: 1.228 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.229 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.226';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -2593,7 +2593,8 @@ sub DBFind
     @rrdfiles = ();
     @evtfiles = ();
     alarm(0); # This may take a while, and that'd be okay..
-    find({wanted=>\&DBFinder, no_chdir=>1, untaint=>1, # Untaint, lame...
+    find({wanted=>\&DBFinder, no_chdir=>1, follow=>1,
+          untaint=>1, # Untaint, lame...
           untaint_pattern=>qr|^([-+@\w./:]+)$|}, keys(%datadirs));
     alarm($maxtime);
     Cache_Save;
