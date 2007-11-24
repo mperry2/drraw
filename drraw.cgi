@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.230 2007-11-24 15:41:39 kalt Exp $
+# $Id: drraw.cgi,v 1.231 2007-11-24 16:27:58 kalt Exp $
 #
 # Home Page -- http://web.taranis.org/drraw/
 #
@@ -265,7 +265,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a4';
-my $REVISION = '$Revision: 1.230 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision: 1.231 $';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.226';
 $VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
@@ -3229,6 +3229,7 @@ sub DSConfig
                             -size=>11, -default=>param("${ds}_tCDEF"))),
                td(popup_menu(-name=>"${ds}_tType", -class=>'small',
                              -values=>[@gt], -default=>param("${ds}_tType")),
+                  checkbox(-name=>"${ds}_tSTACK", -values=>'Y', -label=>'')),
                td(textfield(-name=>"${ds}_tLabel", -class=>'small',
                             -size=>15, -default=>param("${ds}_tLabel")),
                   $width),
