@@ -265,9 +265,9 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 }
 
 my $VERSION = '2.2a4';
-my $REVISION = '$Revision: 1.231 $';  $REVISION =~ s/[^.0-9]+//g;
+my $REVISION = '$Revision$';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1.226';
-$VERSION = 'CVS-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
+$VERSION = 'SVN-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
