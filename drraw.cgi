@@ -27,7 +27,7 @@
 # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
-# $Id: drraw.cgi,v 1.231 2007-11-24 16:27:58 kalt Exp $
+# $Id$
 #
 # Home Page -- http://web.taranis.org/drraw/
 #

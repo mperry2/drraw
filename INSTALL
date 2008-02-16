@@ -86,4 +86,4 @@ Consider documentation errors as bugs, and report them as such.  If you
 develop anything pertaining to `drraw' or have suggestions, share your
 findings by writing to `drraw@taranis.org'.
 
--- $Id: INSTALL,v 1.14 2007-06-03 19:44:48 kalt Exp $
+-- $Id$
