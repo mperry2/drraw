@@ -3236,8 +3236,9 @@ sub DSConfig
                             -size=>11, -default=>param("${ds}_tCDEF"))),
                td(popup_menu(-name=>"${ds}_tType", -class=>'small',
                              -values=>[@gt], -default=>param("${ds}_tType")),
-                  checkbox(-name=>"${ds}_tSTACK", -values=>'Y', -label=>'',
-                           -title=>'Whether to stack these elements on top of the previous one')),
+                  radio_group(-name=>"${ds}_tSTACK", -label=>'',
+                              -values=>[ 'N', 'Y', '+' ], -default=>'N',
+                              -title=>'Whether to stack these elements on top of the previous one')),
                td(textfield(-name=>"${ds}_tLabel", -class=>'small',
                             -size=>15, -default=>param("${ds}_tLabel")),
                   $width),
@@ -3471,12 +3472,14 @@ sub DRAW
                         $label = &ExpandMatches($label, \@subs);
                         $pad = "" if ( $label =~ /(%|\\)/ || $label =~ /^\s*$/);
                         my ( $type, $stack ) = ( param("${ds}_tType"), 0 );
-                        if ( $count > 0 && defined(param("${ds}_tSTACK"))
-                             && param("${ds}_tSTACK") ) {
-                            if ( $RRDs::VERSION >= 1.2 ) {
-                                $stack = 1;
-                            } else {
-                                $type = 'STACK';
+                        if ( defined(param("${ds}_tSTACK")) ) {
+                            if ( ( $count > 0 && param("${ds}_tSTACK") eq 'Y' )
+                                 || param("${ds}_tSTACK") eq '+' ) {
+                                if ( $RRDs::VERSION >= 1.2 ) {
+                                    $stack = 1;
+                                } else {
+                                    $type = 'STACK';
+                                }
                             }
                         }
                         push @ELEM, &DRAW_Element($ds . $count,

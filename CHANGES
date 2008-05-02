@@ -1,6 +1,7 @@
 $Id$
 
 Changes since 2.2a4 [2007/05/30]:
+- Orange look, style ugly though :)
 - New Data Source rows are now properly disabled on load.
 - Data Source Templates have been enhanced, see the online documentation.
 - The graph editor didn't allow to stack DS Templates (courtesy of Francois
