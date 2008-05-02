@@ -3255,9 +3255,9 @@ while (i < 3) {
     t.style.display = "none"
     i = i + 1
 }
-DisableToggle("'. $new[0] .'")
-DisableToggle("'. $new[1] .'")
-DisableToggle("'. $new[2] .'")
+DisableToggle("$new[0]")
+DisableToggle("$new[1]")
+DisableToggle("$new[2]")
 </script>
 END
     print
