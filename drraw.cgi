@@ -3160,7 +3160,7 @@ sub DSConfig
                             -default=>param("${ds}_Type"),
                             -onchange=>"TypeCB(this.value, \"${ds}\")"),
                  ( $RRDs::VERSION >= 1.2
-                   && ( $type eq 'ds' || $type eq 'def' ) ) ?
+                   && ( $type eq 'ds' || $type eq 'def' || $type eq 'tmpl' )) ?
                  checkbox(-id=>"${ds}_STACK", -name=>"${ds}_STACK",
                           -title=>'Whether to stack this element on top of the previous one',
                           -label=>'', -value=>'Y') : '',
@@ -3229,7 +3229,8 @@ sub DSConfig
                             -size=>11, -default=>param("${ds}_tCDEF"))),
                td(popup_menu(-name=>"${ds}_tType", -class=>'small',
                              -values=>[@gt], -default=>param("${ds}_tType")),
-                  checkbox(-name=>"${ds}_tSTACK", -values=>'Y', -label=>'')),
+                  checkbox(-name=>"${ds}_tSTACK", -values=>'Y', -label=>'',
+                           -title=>'Whether to stack these elements on top of the previous one')),
                td(textfield(-name=>"${ds}_tLabel", -class=>'small',
                             -size=>15, -default=>param("${ds}_tLabel")),
                   $width),
