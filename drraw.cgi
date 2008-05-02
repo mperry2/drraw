@@ -1,6 +1,6 @@
 #! /usr/bin/perl -T
 #
-# Copyright (C) 2002, 2003, 2004, 2005, 2006, 2007 Christophe Kalt
+# Copyright (C) 2002, 2003, 2004, 2005, 2006, 2007, 2008 Christophe Kalt
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions
@@ -1007,10 +1007,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 print
                     '<p align="center">';
                 print
-                    b(strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                    b(strftime("%a %Y-%m-%d&nbsp;%H:%M",
                                localtime($startts))
                       .'&nbsp;-&nbsp;'.
-                      strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                      strftime("%a %Y-%m-%d&nbsp;%H:%M",
                                localtime($endts)))
                       if ( param('View') == -1 && $startts > 0 );
                 print
@@ -1397,10 +1397,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 } else {
                     if ( defined(&RRDs::times) ) {
                         print
-                            b(strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                            b(strftime("%a %Y-%m-%d&nbsp;%H:%M",
                                        localtime($startts))
                               .'&nbsp;-&nbsp;'.
-                              strftime("%a&nbsp;%b&nbsp;%e&nbsp;%H:%M&nbsp;%Y",
+                              strftime("%a %Y-%m-%d&nbsp;%H:%M",
                                        localtime($endts)));
                     } else {
                         print
@@ -3584,22 +3584,11 @@ sub DRAW
 
                     if ( !defined($format) ) {
                         # Try to be smart about the timestamps format
-                        my @now = localtime;
-                        my @then = localtime($1);
-                        if ( ( $then[5] == $now[5] - 1 && $then[7] < $now[7] )
-                             || $then[5] < $now[5] -1 ) {
-                            # More than a year ago..
-                            $format = "%a %b %e %H:%M %Y";
-                        } elsif ( ( $then[5] == $now[5]
-                                    && $then[7] < $now[7] - 30 )
-                                  || ( $then[5] == $now[5] -1
-                                       && $then[7] - 365 < $now[7] - 30 ) ) {
+                        my $now = time;
+                        if ( $now - $ts > 30 * 86400 ) {
                             # More than a month ago..
-                            $format = "%a %b %e %H:%M";
-                        } elsif ( ( $then[5] == $now[5]
-                                    && $then[7] < $now[7] - 30 )
-                                  || ( $then[5] == $now[5] -1
-                                       && $then[7] - 365 < $now[7] - 7 ) ) {
+                            $format = "%Y-%m-%d %H:%M";
+                        } elsif ( $now - $ts > 7 * 86400 ) {
                             # More than a week ago..
                             $format = "%a %e %H:%M";
                         } else {
@@ -3607,7 +3596,7 @@ sub DRAW
                         }
                     }
 
-                    $msg = '['. strftime($format, localtime($1)) .'] '. $msg;
+                    $msg = '['. strftime($format, localtime($ts)) .'] '. $msg;
                     next unless ( $re eq '' || $msg =~ /$re/ );
                     $msg = param("${ds}_Label")
                         if ( defined(param("${ds}_Label"))
