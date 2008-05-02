@@ -1,5 +1,13 @@
 $Id$
 
+Changes since 2.2a4 [2007/05/30]:
+- New Data Source rows are now properly disabled on load.
+- Data Source Templates have been enhanced, see the online documentation.
+- The graph editor didn't allow to stack DS Templates (courtesy of Francois
+  Deppierraz)
+- Allow &DBFinder() to follow symlinks.
+- Switched to /usr/bin/perl (from /usr/local/bin/perl).
+
 Changes since 2.2a3 [2007/03/17]:
 - Fixed support for SHIFT graph command.
 - Updated RRDs::fetch usage again (courtesy of Andy Mayhew).

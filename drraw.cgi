@@ -71,7 +71,7 @@ use vars qw ( $title $header $footer
               %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               %colors
-              $CSS );
+              $CSS $CSS2 $bgColor );
 
 # Default title
 $title = 'Draw Round Robin Archives on the Web';
@@ -160,8 +160,11 @@ $icon_link = '/icons/link.gif';
             'Invisible' => '' );
 
 # Style Sheet
+$bgColor = '"#FFD89D"';
 $CSS = <<END;
-<!--
+body {
+        background: #FFD89D;
+}
 .padless {
     margin-top: 0pt;
     margin-bottom: 0pt;
@@ -187,17 +190,20 @@ $CSS = <<END;
 .simplyred {
     color: red;
 }
+tr.header {
+    background-color: #FF9900;
+}
 .code {
     font-family: Courier;
     font-size: 10px;
-    background-color: silver;
-    border: 1pt black solid;
+    background-color: #FFE2B7;
+    border: 2pt #FF9900 solid;
     padding: 5pt;
 }
 .error {
     font-weight: bold;
     background-color: red;
-    border: 1pt black solid;
+    border: 2pt #FF9900 solid;
     padding: 5pt;
 }
 .help {
@@ -206,8 +212,8 @@ $CSS = <<END;
     border: 1pt black solid;
     padding: 5pt;
 }
--->
 END
+$CSS2 = '';
 
 # Mime Types
 my %Mime = ( 'PNG' => 'image/png',
@@ -420,9 +426,9 @@ function TypeCB(value, target) {
       var ColorList = document.getElementById(target + "_Color");
       if (value == "PRINT" || value == "GPRINT" || value == "SHIFT"
           || value == "COMMENT" || value == "-Nothing-") {
-          targetElement.bgColor = "white"
+          targetElement.bgColor = $bgColor
           if (ColorList) {
-              ColorList.value = "White"
+              ColorList.value = $bgColor
               ColorList.disabled = 1
           }
       } else if (ColorList)
@@ -528,7 +534,8 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
      || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
     print
         header,
-        start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
+        start_html(-style=>{-code=>"<!--\n$CSS\n$CSS2\n-->\n\n"},
+                   -title=>'drraw - '. $title),
         $header,
         h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
         h3('Configuration problem!'),
@@ -2267,7 +2274,7 @@ sub GraphIndex
                    keys(%GraphsById) ) {
         next unless ( $GraphsById{$gid}{'Name'} =~ /$_[0]/ );
         print
-            Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
+            Tr({-class=>($silver++ % 2 == 0) ? 'header' : ''},
                td(a({-href=>MakeURL('Mode', 'view', 'Graph', $gid)},
                     '[View]'), ' ',
                   ( $level > 0 ) ?
@@ -2299,7 +2306,7 @@ sub TemplateIndex
         &TMPLFind($TemplatesById{$tid}{'Filter'},
                   $TemplatesById{$tid}{'Display'});
         print
-            Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
+            Tr({-bgcolor=>($silver++ % 2 == 0) ? 'header' : ''},
                td(a({-href=>MakeURL('Mode', 'view', 'Template', $tid)},
                     '[View]'), ' ',
                   ( $level > 0 ) ?
@@ -2360,7 +2367,7 @@ sub DashBoardIndex
                 end_form;
         }
         print
-            Tr({-bgcolor=>($silver++ % 2 == 0) ? '#E0E0E0' : ''},
+            Tr({-bgcolor=>($silver++ % 2 == 0) ? 'header' : ''},
                td(a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
                     '[View]'), ' ',
                   ( $level > 0 ) ?
@@ -2963,7 +2970,7 @@ sub DSConfig
         caption(em(b('Data Source Configuration'),
                    a({-href=>MakeURL('Browse', 'Help') . '#dsconfig',
                       -target=>'drrawhelp'}, small('Help')))),
-        Tr({-bgcolor=>'silver'}, th(['DEL'. br .'?',
+        Tr({-class=>'header'}, th(['DEL'. br .'?',
                                      'Name'. br .'Seq',
                                      'Data Source ('.
                                      checkbox(-name=>'DSFList',
@@ -2991,15 +2998,15 @@ sub DSConfig
         if ( $ds eq $new[0] ) {
             $n = 0;
             print
-                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver', -id=>'new0', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to define a new CDEF or VDEF.'));
+                Tr({-class=>'header'}, td({-colspan=>8, -align=>'center', -id=>'new0', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to define a new CDEF or VDEF.'));
         } elsif ( $ds eq $new[1] ) {
             $n = 1;
             print
-                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver', -id=>'new1', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to add a new RULE to the graph.'));
+                Tr({-class=>'header'}, td({-colspan=>8, -align=>'center', -id=>'new1', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to add a new RULE to the graph.'));
         } elsif ( $ds eq $new[2] ) {
             $n = 2;
             print
-                Tr(td({-colspan=>8, -align=>'center', -bgcolor=>'silver', -id=>'new2', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to define a DS based on a perl regular expression.'));
+                Tr({-class=>'header'}, td({-colspan=>8, -align=>'center', -id=>'new2', -onclick=>'ShowNew(this, '. $n .')'}, 'Use the following row to define a DS based on a perl regular expression.'));
         }
 
         # Figure out once and for all what we're dealing with
