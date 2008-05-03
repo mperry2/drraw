@@ -212,6 +212,18 @@ tr.header {
     border: 1pt black solid;
     padding: 5pt;
 }
+div.tag {
+    border-top: 2px solid #FF9900;
+    margin-top: 1em;
+    padding-top: 0.5em;
+    font-size: 75%;
+    text-align: right;
+    color: #FF9900;
+}
+
+div.tag a {
+    color: #FF9900;
+}
 END
 $CSS2 = '';
 
@@ -297,9 +309,9 @@ my %goptions = ( 'gTitle'   => '--title',
                  'gYLow'    => '--lower-limit',
                  'gFormat'  => '--imgformat');
 
-my $drrawhome = hr . p({-align=>'right'}, 'Brought to you by ',
-                      a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
-                       '(version ' . $VERSION . ')');
+my $drrawhome = div({-class=>'tag'}, 'Brought to you by ',
+                    a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
+                    '(version ' . $VERSION . ')');
                 
 # Little bit of JavaScript
 my $IndexJS = <<END;
