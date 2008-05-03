@@ -2306,7 +2306,7 @@ sub TemplateIndex
         &TMPLFind($TemplatesById{$tid}{'Filter'},
                   $TemplatesById{$tid}{'Display'});
         print
-            Tr({-bgcolor=>($silver++ % 2 == 0) ? 'header' : ''},
+            Tr({-class=>($silver++ % 2 == 0) ? 'header' : ''},
                td(a({-href=>MakeURL('Mode', 'view', 'Template', $tid)},
                     '[View]'), ' ',
                   ( $level > 0 ) ?
@@ -2367,7 +2367,7 @@ sub DashBoardIndex
                 end_form;
         }
         print
-            Tr({-bgcolor=>($silver++ % 2 == 0) ? 'header' : ''},
+            Tr({-class=>($silver++ % 2 == 0) ? 'header' : ''},
                td(a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
                     '[View]'), ' ',
                   ( $level > 0 ) ?
