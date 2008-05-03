@@ -3460,7 +3460,31 @@ sub DRAW
                 foreach $file ( sort(@rrdfiles) ) {
                     next unless ( $file =~ /\.rrd$/ );
                     if ( $file =~ /$re/ ) {
+                        # Don't consider stale files which have nothing
+                        # interesting to contribute to the graph.
+                        next unless ( (stat($file))[9] >= $startts );
+                        next unless ( RRDs::last($file) >= $startts );
+
                         $file =~ s/:/\\:/g;
+
+                        # Check for real values
+                        my(@dsxz);
+                        push @dsxz, join(':', 'DEF', 'xz='. $file,
+                                         param("${ds}_DS"),
+                                         param("${ds}_RRA"));
+                        push @dsxz, join(':', 'PRINT', 'xz',
+                                         param("${ds}_RRA"), '%lf');
+
+                        my ($graphret, $xs, $ys) = RRDs::graph(( $Config{'osname'} eq 'MSWin32' ) ? 'NUL:' : '/dev/null', "--start", $startts, "--end", $endts, @dsxz);
+                        my $any = 0;
+                        foreach ( @{$graphret} ) {
+                            next unless ( $_ ne "nan" && $_ > 0 );
+                            $any = 1;
+                            last;
+                        }
+                        next unless ( $any == 1 );
+
+                        # Looks good, use it
                         push @DEF, join(':', 'DEF',
                                         $ds . $count .'='. $file,
                                         param("${ds}_DS"), param("${ds}_RRA"));
