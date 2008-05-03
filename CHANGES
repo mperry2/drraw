@@ -1,6 +1,6 @@
 $Id$
 
-Changes since 2.2a4 [2007/05/30]:
+Changes since 2.2a4 [2007-05-30]:
 - Various dates displayed now follow the ISO 8601 format.
 - Graph start date, end date and creation dates can now be added to the image.
 - Data Source Templates have been enhanced:
@@ -15,7 +15,7 @@ Changes since 2.2a4 [2007/05/30]:
 - Allow &DBFinder() to follow symlinks.
 - Switched to /usr/bin/perl (from /usr/local/bin/perl).
 
-Changes since 2.2a3 [2007/03/17]:
+Changes since 2.2a3 [2007-03-17]:
 - Fixed support for SHIFT graph command.
 - Updated RRDs::fetch usage again (courtesy of Andy Mayhew).
 - Saving dashboards could generate bad index entries (reported by Fabien
@@ -27,12 +27,12 @@ Changes since 2.2a3 [2007/03/17]:
 - The graph editor no longer allowed stacking CDEFs or VDEFs (reported by John
   Rouillard).
 
-Changes since 2.2a2 [2007/01/14]:
+Changes since 2.2a2 [2007-01-14]:
 - Improved default color assignment (courtesy of David Nolan).
 - Allow configuring a custom set of colors (courtesy of David Nolan).
 - Updated RRDs::fetch usage for newer RRDtool versions (courtesy of John Milton)
 
-Changes since 2.2a1 [2006/07/20]:
+Changes since 2.2a1 [2006-07-20]:
 - Added a dashboard style display for templates (with multiple selections).
 - New "Format" parameter can be used in graph URL to override saved setting.
 - PDF and SVG formats are now properly embedded in HTML.
@@ -40,7 +40,7 @@ Changes since 2.2a1 [2006/07/20]:
 - Minor JavaScript enhancements to the graph editor.
 - Added notice about CGI.pm incompatibility.
 
-Changes since 2.1.3 [2005/06/19]:
+Changes since 2.1.3 [2005-06-19]:
 - Various improvements for the graph editor:
   + Extensive code rewrite/cleanup.
   + Added simple HTML tooltips to provide (some) contextual help.
@@ -54,7 +54,7 @@ Changes since 2.1.3 [2005/06/19]:
   + Added support for new VDEF, TICK and SHIFT graph commands.
   + Deprecated use of HRULE, STACK and old style GPRINT graph command.
 
-Changes since 2.1 [2004/10/14]:
+Changes since 2.1 [2004-10-14]:
 - Fixed misleading typo in drraw.conf (courtesy of Rodney Beede).
 - Disable fields for new (marked for deletion) DS in editor.
 - Fixed yet another File::Find (although unlikely) taint problem.
@@ -72,7 +72,7 @@ Changes since 2.1 [2004/10/14]:
 - Fixed regular expression used for finding files in %datadirs (reported
   by John Milton).
 
-Changes since 2.0 [2004/06/24]:
+Changes since 2.0 [2004-06-24]:
 
 - Authentication code improvements (courtesy of David Nolan).
   NOTE: The $level and %guests configuration setting are now obsolete;
@@ -92,12 +92,12 @@ Changes since 2.0 [2004/06/24]:
 - Added time to pages with graphs.
 - Dashboard pages now have a dynamic refresh time.
 
-Changes since 2.0b3 [2004/04/27]:
+Changes since 2.0b3 [2004-04-27]:
 
 - Quieted harmless Perl warning related to cache purging.
 - Fixed typo resulting in occasional deletion of cache files being generated.
 
-Changes since 2.0b2 [2004/04/15]:
+Changes since 2.0b2 [2004-04-15]:
 
 - ':' characters in all labels are now escaped prior to calling RRDs::graph().
   NOTE: This will break graph definitions where ':' were manually escaped.
@@ -105,13 +105,13 @@ Changes since 2.0b2 [2004/04/15]:
 - BR setting was ignored for events (courtesy of Jesper Dangaard Brouer).
 - Fixed labeled event filtering.
 
-Changes since 2.0b1 [2004/04/09]:
+Changes since 2.0b1 [2004-04-09]:
 
 - Fixed "Graph Title" validation for templates.
 - &DBFinder's die message was fairly useless, who knew it'd ever show up.
 - Successful drraw reporting needn't be logged.
 
-Changes since 1.2 [2004/01/05]:
+Changes since 1.2 [2004-01-05]:
 
 - Templates are now required to have a "Graph Title".
 - Dashboards may now be filtered.
@@ -135,7 +135,7 @@ Changes since 1.2 [2004/01/05]:
 - Not all generated pages had style (reported by Craig Van Rij).
 - Dashboard "base" was lost by Start/End entries (reported by Steffen Plotner).
 
-Changes since 1.1 [2003/11/10]:
+Changes since 1.1 [2003-11-10]:
 
 - Dashboard template choices should be sorted (reported by Steffen Plotner).
 - Only do work in &TMPLFind() if a filter is actually given.
@@ -144,7 +144,7 @@ Changes since 1.1 [2003/11/10]:
 - Fixed logic checking whether &mydatafnsort() is defined.
 - RRDs::fetch result check needs to be stricter (reported by Jon A. Tankersley).
 
-Changes since 1.0 [2003/10/31]:
+Changes since 1.0 [2003-10-31]:
 
 - Use NUL: instead of /dev/null on Windows (reported by Moore Macauley).
 - ':' characters need to be escaped from filenames (reported by Moore Macauley).
@@ -153,12 +153,12 @@ Changes since 1.0 [2003/10/31]:
 - Added $title and $gformat configuration settings (courtesy of Edgar Whipple).
 - Labels are now automatically padded.
 
-Changes since 0.11b [2003/09/16]:
+Changes since 0.11b [2003-09-16]:
 
 - Added a default overlay.
 - Pages that are refreshed must be GET'd, fixed couple typos related to this.
 
-Changes since 0.10b [2003/07/25]:
+Changes since 0.10b [2003-07-25]:
 
 - Added default icons to the distribution.
 - Suppressed spurious warnings related to $overlay (reported by Edgar Whipple).
@@ -172,7 +172,7 @@ Changes since 0.10b [2003/07/25]:
 - DS Configuration drop down lists are now optional to avoid massive forms
   (reported by Didier Colin).
 
-Changes since 0.8b [2003/07/15]:
+Changes since 0.8b [2003-07-15]:
 
 - Minor documentation updates.
 - Improved handling of stale references when editing dashboards.
@@ -182,7 +182,7 @@ Changes since 0.8b [2003/07/15]:
 - Moved icon and style definitions to configuration file.
 - Fixed view links on dashboard template pages (reported by Taylor Steil).
 
-Changes since 0.7a [2003/03/12]:
+Changes since 0.7a [2003-03-12]:
 
 - Code allowing old template definitions to work has been removed.
   NOTE: Yes, this means that backward compatibility is no longer supported!
@@ -192,7 +192,7 @@ Changes since 0.7a [2003/03/12]:
 - Fixed dashboard index corruption.
 - Improved online help (somewhat).
 
-Changes since 0.6a [2003/03/10]:
+Changes since 0.6a [2003-03-10]:
 
 - Added RRDtool error reporting.
 - Enhanced auto-generation of graph DS.
@@ -200,7 +200,7 @@ Changes since 0.6a [2003/03/10]:
 - Check if overlay files exists before passing to RRDtool.
 - Fixed CDEFs which were broken.
 
-Changes since 0.5a [2003/02/17]:
+Changes since 0.5a [2003-02-17]:
 
 - Graph DS may now be generated on the fly, along with associated CDEF.
 - Added graph type ("Nothing") to simplify defining a DS without plotting it.
@@ -214,7 +214,7 @@ Changes since 0.5a [2003/02/17]:
 - %rranames is now used in editing pages.
 - Sorting of RRD/EVT filenames is now configurable (suggested by Kim Taylor).
 
-Changes since 0.4a [2002/12/28]:
+Changes since 0.4a [2002-12-28]:
 
 - Graph/Template editor now allows changing a DS file.
 - Added validation checks for $tmp_dir and $saved_dir configuration settings.
@@ -227,7 +227,7 @@ Changes since 0.4a [2002/12/28]:
 - Various changes to the UI to improve user experience/friendliness.
 - Added "/bin" to the PATH for File::Find (reported by Bill Bradley).
 
-Changes since 0.3a [2002/11/19]:
+Changes since 0.3a [2002-11-19]:
 
 - Updated code to run with taint mode enabled.
 - Added support for user authentication.
@@ -236,14 +236,14 @@ Changes since 0.3a [2002/11/19]:
 - STDOUT needs to be unbuffered (reported by Daniel Dulac).
 - Added a quick way to switch between targets when viewing a template.
 
-Changes since 0.2a [2002/11/11]:
+Changes since 0.2a [2002-11-11]:
 
 - Added basic inline help.
 - Added 'Start' and 'End' textboxes to the graph editor page.
 - Added 'Start' and 'End' textboxes to the multi-view page.
 - Minor cosmetic changes.
 
-Changes since 0.1a [2002/11/03]:
+Changes since 0.1a [2002-11-03]:
 
 - Fixed "Make Template" which was broken.
 - Templating now ignores CDEFs.
