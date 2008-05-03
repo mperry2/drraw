@@ -3334,6 +3334,16 @@ sub GOptions
                  td(popup_menu(-name=>'gFormat', -class=>'normal',
                                -values=>[@ImgFormat],
                                -default=>param('gFormat')))),
+              Tr(td('Dates'),
+                 td(checkbox(-name=>'gDateStart', -label=>'Start',
+                             -class=>'normal',
+                             -default=>param('gDateStart')),
+                    checkbox(-name=>'gDateEnd', -label=>'End',
+                             -class=>'normal',
+                             -default=>param('gDateEnd')),
+                    checkbox(-name=>'gDateNow', -label=>'Now',
+                             -class=>'normal',
+                             -default=>param('gDateNow')))),
               Tr(td('Additional rrdgraph Options'),
                  td(textfield(-name=>'gRaw', -size=>30, -class=>'normal',
                               -default=>param('gRaw'))))),
@@ -3410,15 +3420,15 @@ sub DRAW
     my ( $mode ) = ( @_ );
     my ( @DEF, @CDEF, @ELEM, @Options ) = ( (), (), (), () );
 
+    my ( $start, $end );
+    $start = ( defined(param('Start')) && param('Start') ne '' ) ?
+        param('Start') : 'end - 1 day';
+    $end = ( defined(param('End')) && param('End') ne '' ) ?
+        param('End') : 'now';
+    
     my ( $startts, $endts ) = ( 0, time );
     if ( defined(&RRDs::times) ) {
-        ( $startts, $endts ) = RRDs::times(( defined(param('Start'))
-                                             && param('Start') ne '' )
-                                           ? param('Start') : 'end - 1 day',
-                                           ( defined(param('End'))
-                                             && param('End') ne '' )
-                                           ? param('End') : 'now' );
-        
+        ( $startts, $endts ) = RRDs::times($start, $end);
         if ( defined(RRDs::error) ) {
             if ( $mode == 0 ) {
                 &Error(RRDs::error);
@@ -3631,14 +3641,25 @@ sub DRAW
         $i += 1;
     }
 
-    if ( defined(param('Start')) && param('Start') ne '' ) {
-        push @Options, '--start=' . param('Start');
-    } else {
-        push @Options, '--start=end-86400';
+    if ( defined(param('gDateStart')) && defined(param('gDateEnd')) ) {
+        push @ELEM, "COMMENT:".
+            strftime("%a %Y-%m-%d %H\\:%M", localtime($startts)) .
+            " - ". 
+            strftime("%a %Y-%m-%d %H\\:%M", localtime($endts)) ."\\c";
+    } elsif ( defined(param('gDateStart')) ) {
+        push @ELEM, "COMMENT:". strftime("%a %Y-%m-%d %H\\:%M",
+                                            localtime($startts)). "\\n";
+    } elsif ( defined(param('gDateEnd')) ) {
+        push @ELEM, "COMMENT:". strftime("%a %Y-%m-%d %H\\:%M",
+                                            localtime($endts))  ."\\r";
     }
-    push @Options, '--end=' . param('End')
-        if ( defined(param('End')) && param('End') ne ''
-             && param('End') ne 'now' );
+    if ( defined(param('gDateNow')) ) {
+        push @ELEM, "COMMENT:Created on". strftime("%a %Y-%m-%d %H\\:%M",
+                                                   localtime($endts))  ."\\r";
+    }
+
+    push @Options, '--start='. $start;
+    push @Options, '--end='. $end;
     my $option;
     foreach $option ( keys(%goptions) ) {
         push @Options, $goptions{$option} . '=' . param("$option")
@@ -3675,12 +3696,10 @@ sub DRAW
         } else {
             # Find out whether this is a configured view
             my $view = scalar(@dv_name);
-            if ( defined(param('Start'))
-                 && ( !defined(param('End')) || param('End') eq  ''
-                      || param('End') eq 'now' ) ) {
+            if ( defined(param('Start')) && $end eq 'now' ) {
                 $view = 0;
                 while ( $view < scalar(@dv_name) ) {
-                    last if ( $dv_def[$view] eq param('Start') );
+                    last if ( $dv_def[$view] eq $start );
                     $view += 1;
                 }
             }
