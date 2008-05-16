@@ -4330,7 +4330,7 @@ sub ShowLog
                                : ( $id =~ /^t/ ) ? 'Template'
                                : 'Dashboard', substr($id, 1));
             print
-                Tr(td(localtime($ts) .''),
+                Tr(td(strftime("%Y-%m-%d %H:%M", localtime($ts)) .''),
                    td((-e "$saved_dir/RCS/$id,v") ? 
                       a({-href=>MakeURL('Browse', 'Rcs', 'Id', $id)},
                         img({-src=>$icon_text, -border=>0})) : '',
