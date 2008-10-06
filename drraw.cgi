@@ -292,7 +292,7 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
 
 my $VERSION = '2.2b1';
 my $REVISION = '$LastChangedRevision$';  $REVISION =~ s/[^.0-9]+//g;
-my $RELEASE = '1523';
+my $RELEASE = '1527'; # + 1
 $VERSION = 'SVN-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
 my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
