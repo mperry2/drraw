@@ -1328,7 +1328,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                               ' [' . $dv_name[$view] . '] ');
                     }
                 } else {
-                    # View Graphs
+                    # Graphs Links for the pre-defined views
                     print
                         p({-align=>'center'},
                           a({-href=>MakeURL('Mode', 'view',
@@ -1355,7 +1355,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 }
             }
 
-            # Display the custom view entry fields
+            # Display the custom view (Start/End) entry fields
             print
                 start_form({-align=>'center', -method=>'GET'}),
                 '<input type=hidden name=View value=-1 />',
@@ -1394,6 +1394,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
             # Links to graphs
             if ( defined(param('Base')) && scalar(@{[param('Base')]}) > 1 ) {
+                # Dashboard style display for templates
                 foreach ( param('Base') ) {
                     print
                         p({-align=>'center'},
@@ -1403,6 +1404,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             &GraphHTML($id, $_, param('Start'), param('End'))));
                 }
             } elsif ( defined(param('View')) ) {
+                # Single graph view
                 print
                     '<p align=center>',
                     &GraphHTML($id, ( defined(param('Base')) ) ?
