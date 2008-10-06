@@ -165,6 +165,14 @@ $CSS = <<END;
 body {
         background: #FFD89D;
 }
+h1.title {
+    border-bottom: 2px solid #FF9900;
+    padding-bottom: 0.5em;
+    text-align: center;
+}
+h1.title a {
+    color: #FF9900;
+}
 .padless {
     margin-top: 0pt;
     margin-bottom: 0pt;
@@ -214,7 +222,7 @@ tr.header {
 }
 div.tag {
     border-top: 2px solid #FF9900;
-    margin-top: 1em;
+    margin-top: 1.5em;
     padding-top: 0.5em;
     font-size: 75%;
     text-align: right;
@@ -549,7 +557,7 @@ if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
         start_html(-style=>{-code=>"<!--\n$CSS\n$CSS2\n-->\n\n"},
                    -title=>'drraw - '. $title),
         $header,
-        h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
+        h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
         h3('Configuration problem!'),
         p("The directories ${tmp_dir} and ${saved_dir} MUST exist and be writable by the CGI user!"),
         $footer,
@@ -611,8 +619,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         header,
         start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
         $header,
-        h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-        hr;
+        h1({-class=>'title'}, a({-href=>&MakeURL}, $title));
 
     # Browse=Help -> Display help page
     if ( defined(param('Browse')) && param('Browse') eq 'Help' ) {
@@ -1547,8 +1554,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_html(-style=>{-code=>$CSS},
                                -title=>'drraw - '. $title),
                     $header,
-                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                    hr,
+                    h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
                     h1('Permission Denied!');
             } else {
                 unlink "${saved_dir}/d" . $1; # Untaint
@@ -1560,8 +1566,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                                 &MakeURL('Browse',
                                                          'AllDashboards')})),
                     $header,
-                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                    hr,
+                    h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
                     h1('Board Deleted!');
                 Indexes_Save('d', $1, '');
             }
@@ -1570,8 +1575,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 header,
                 start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
                 $header,
-                h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                hr,
+                h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
                 &Error('Deletion failed.');
         }
     } else {
@@ -1579,8 +1583,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             header,
             start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
             $header,
-            h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-            hr;
+            h1({-class=>'title'}, a({-href=>&MakeURL}, $title));
     }
 
     # New editing session based on an existing graph?
@@ -1718,8 +1721,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_html(-style=>{-code=>$CSS},
                                -title=>'drraw - '. $title),
                     $header,
-                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                    hr,
+                    h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
                     h1('Permission Denied!');
             } else {
                 unlink "${saved_dir}/g" . $1; # Untaint
@@ -1731,8 +1733,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                                 &MakeURL('Browse',
                                                          'AllGraphs')})),
                     $header,
-                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                    hr,
+                    h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
                     h1('Graph Deleted!');
                 Indexes_Save('g', $1, '');
             }
@@ -1746,8 +1747,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     start_html(-style=>{-code=>$CSS},
                                -title=>'drraw - '. $title),
                     $header,
-                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                    hr,
+                    h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
                     h1('Permission Denied!');
             } else {
                 unlink "${saved_dir}/t" . $1;
@@ -1759,8 +1759,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                                 &MakeURL('Browse',
                                                          'AllTemplates')})),
                     $header,
-                    h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                    hr,
+                    h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
                     h1('Template Deleted!');
                 Indexes_Save('t', $1, '');
             }
@@ -1769,8 +1768,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 header,
                 start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
                 $header,
-                h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-                hr,
+                h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
             &Error('Deletion failed.');
         }
     } else {
@@ -1778,8 +1776,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             header,
             start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
             $header,
-            h1({-align=>'center'}, a({-href=>&MakeURL}, $title)),
-            hr;
+            h1({-class=>'title'}, a({-href=>&MakeURL}, $title));
     }
 
     # New editing session based on an existing graph?
