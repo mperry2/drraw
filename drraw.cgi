@@ -3938,7 +3938,8 @@ sub GraphHTML
     my $type = Definition_Get($name, 'gFormat');
     my $url = $query->url(-path_info=>1, -query=>1, -relative=>1);
     if ( !defined($type) || $type =~ /^(PNG|GIF)/ ) {
-        return img({-src=>$url,-align=>'center', -border=>0});
+        return img({-src=>$url,-align=>'center', -border=>0,
+                    -onerror=>'this.onerror=null; this.src="/icons/unknown.gif"'});
     } elsif ( $type eq 'SVG' ) {
         return "<object data='$url' type='image/svg+xml' align='center'><embed src='$url' type='image/svg+xml' align='center'><noembed>Your browser does not support embedded $type files.</noembed></embed></object>";
     } else {
