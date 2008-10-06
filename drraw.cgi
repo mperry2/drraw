@@ -1397,7 +1397,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 foreach ( param('Base') ) {
                     print
                         p({-align=>'center'},
-                          &GraphHTML($id, $_, param('Start'), param('End')));
+                          a({-href=>MakeURL('Mode', 'view',
+                                            'Template', param('Template'),
+                                            'Base', $_)},
+                            &GraphHTML($id, $_, param('Start'), param('End'))));
                 }
             } elsif ( defined(param('View')) ) {
                 print
