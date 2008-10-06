@@ -1,11 +1,18 @@
 $Id$
 
+Changes since 2.2a5 [2008-05-03]:
+- Added trend display pages.
+- Dashboard style display for templates lacked links.
+- Suppressed undefined variable warnings (courtesy of Martin Schuster).
+- Replace "missing" graphs with "unknown" icon (courtesy of R.P. Aditya).
+- Rcs module now(?) needs more to be untainted (reported by "Matt Perry).
+
 Changes since 2.2a4 [2007-05-30]:
 - Various dates displayed now follow the ISO 8601 format.
 - Graph start date, end date and creation dates can now be added to the image.
 - Data Source Templates have been enhanced:
   - Dynamic elements can now be stacked on top of previous graph element not
-    just on top of themselves (courtesy of Francois Deppierraz),
+    just on top of themselves (courtesy of François Deppierraz),
   - Number of elements can be used in dynamic element CDEFs, and Formula field,
   - Builtin formulas allow calculating the AVERAGE and STDDEV,
   - Old files and files without values are automatically skipped (courtesy of
