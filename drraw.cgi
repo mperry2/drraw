@@ -2555,6 +2555,7 @@ sub Definition_Save
     } else {
         $rcsuser = "-wguest[$ENV{REMOTE_ADDR}]";
     }
+    $rcsuser =~ /(.+)/; $rcsuser = $1;  # Untaint
 
     my $rcs;
 
@@ -2596,8 +2597,8 @@ sub Definition_Save
     }
 
     if ( $use_rcs && defined($rcs) ) {
-        if ( $ok ) {
-            if ( $rcs->ci('-u', '-m'. $log, $rcsuser) != 1 ) {
+        if ( $ok && $log =~ /(.+)/ ) {
+            if ( $rcs->ci('-u', '-m'. $1, $rcsuser) != 1 ) {
                 &Error("Failed to check in $file");
                 $ok = 0;
             }
