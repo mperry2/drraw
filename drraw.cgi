@@ -1310,12 +1310,27 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     end_form;
             }
 
+            # Validate trending specification
+            my ( $trendshift, $trendcount ) = ( 0, 1 );
+            if ( ( defined(param('Shift')) && param('Shift') ne '' )
+                 || ( defined(param('Count')) && param('Count') ne '' ) ) {
+                if ( param('Shift') =~ /^[-+]/ ) {
+                    $trendshift = param('Shift');
+                    $trendcount = param('Count');
+                } else {
+                    &Error("Shift must begin with + or -");
+                }
+            }
             # Display the view chooser
             my $view = 0;
             print '<p align=center>'
-                if ( defined(param('View')) || scalar(@{[param('Base')]}) > 1);
+                if ( defined(param('View'))
+                     || $trendshift > 0
+                     || scalar(@{[param('Base')]}) > 1 );
             while ( $view < scalar(@dv_def) ) {
-                if ( defined(param('View')) || scalar(@{[param('Base')]}) > 1){
+                if ( defined(param('View'))
+                     || $trendshift > 0
+                     || scalar(@{[param('Base')]}) > 1 ) {
                     # View Links, single graph will follow
                     if ( defined(param('View')) && $view == param('View') ) {
                         print
@@ -1376,24 +1391,27 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     print "<input type='hidden' name='Base' value='$_' />";
                 }
             }
+            my $trend = '';
+            $trend = '<br>'.
+                     'Shift: '. textfield(-name=>'Shift').
+                     ' Count: '. textfield(-name=>'Count', -size=>2)
+                     if ( defined(param('View')) );
             print
                 p({-align=>'center'},
                   'Start: ', textfield(-name=>'Start'),
                   'End: ', textfield(-name=>'End'),
-                  submit(-name=>'Mode', -value=>'view')),
+                  submit(-name=>'Mode', -value=>'view'),
+                  $trend),
                 end_form;
 
             # Validate Start/End times
+            my $start = ( defined(param('Start')) && param('Start') ne '' )
+                ? param('Start') : 'end - 1 day';
+            my $end   = ( defined(param('End')) && param('End') ne '' )
+                ? param('End') : 'now';
             my ( $startts, $endts );
             if ( defined(&RRDs::times) ) {
-                ( $startts, $endts ) = RRDs::times(( defined(param('Start'))
-                                                     && param('Start') ne '' )
-                                                   ? param('Start')
-                                                   : 'end - 1 day',
-                                                   ( defined(param('End'))
-                                                     && param('End') ne '' )
-                                                   ? param('End') : 'now' );
-                  
+                ( $startts, $endts ) = RRDs::times($start, $end);
                 if ( defined(RRDs::error) ) {
                     &Error(RRDs::error);
                 }
@@ -1411,31 +1429,45 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                             &GraphHTML($id, $_, param('Start'), param('End'))));
                 }
             } elsif ( defined(param('View')) ) {
-                # Single graph view
-                print
-                    '<p align=center>',
-                    &GraphHTML($id, ( defined(param('Base')) ) ?
-                               param('Base') : undef, param('Start'),
-                               param('End')),
-                    br;
-                if ( param('View') >= 0 ) {
+                # Single graph view, or trend page
+                while ( $trendcount-- > 0 ) {
                     print
-                        b($dv_name[param('View')]);
-                } else {
-                    if ( defined(&RRDs::times) ) {
+                        '<p align=center>',
+                        &GraphHTML($id, ( defined(param('Base')) ) ?
+                                   param('Base') : undef, $start, $end),
+                        br;
+                    if ( param('View') >= 0 ) {
                         print
-                            b(strftime("%a %Y-%m-%d&nbsp;%H:%M",
-                                       localtime($startts))
-                              .'&nbsp;-&nbsp;'.
-                              strftime("%a %Y-%m-%d&nbsp;%H:%M",
-                                       localtime($endts)));
+                            b($dv_name[param('View')]);
                     } else {
-                        print
-                            b('Custom View');
+                        if ( defined(&RRDs::times) ) {
+                            print
+                                b(strftime("%a %Y-%m-%d&nbsp;%H:%M",
+                                           localtime($startts))
+                                  .'&nbsp;-&nbsp;'.
+                                  strftime("%a %Y-%m-%d&nbsp;%H:%M",
+                                           localtime($endts)));
+                        } else {
+                            print
+                                b('Custom View');
+                        }
+                    }
+                    print
+                        '</p>';
+                    # Trend adjustments
+                    if ( $trendcount > 0 ) {
+                        $start .= " $trendshift" unless ( $start =~ /end/ );
+                        $end   .= " $trendshift" unless ( $end =~ /start/ );
+                        if ( defined(&RRDs::times) ) {
+                            ( $startts, $endts ) = RRDs::times($start, $end);
+                            if ( defined(RRDs::error) ) {
+                                &Error(RRDs::error);
+                                last;
+                            }
+                            last if ( $startts > time() );
+                        }
                     }
                 }
-                print
-                    '</p>';
             }
         }
         print
