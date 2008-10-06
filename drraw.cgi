@@ -2513,8 +2513,10 @@ sub Definition_Load
                                && $plist[0] !~ /^(g|t|d)/ ); # XXX Too vague..
         shift @plist;
     }
+
+    my $gform = param('gFormat');
     param('gFormat', 'PNG')
-        if ( param('gFormat') eq 'GIF' && $RRDs::VERSION >= 1.2 );
+        if ( defined($gform) && $gform eq 'GIF' && $RRDs::VERSION >= 1.2 );
 
     param('Code', 'Hide');
 }
@@ -2871,7 +2873,23 @@ sub DSLoad
 {
     my $seq = 1;
     my $ds;
-    foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
+    foreach $ds ( sort {
+                       my $param_a =  param("${a}_Seq");
+                       my $param_b = param("${b}_Seq");
+                       if (defined($param_a)) {
+                           if (defined($param_b)) {
+                               return ($param_a <=> $param_b);
+                           } else {
+                               return -1;
+                           }
+                       } else {
+                           if (defined($param_b)) {
+                               return 1;
+                           } else {
+                               return 0;
+                           }
+                       }
+                  }
                   param('DS') ) {
         if ( defined($DS{$ds}) ) {
             &Error("Discarded duplicate DS definition: $ds");
