@@ -295,7 +295,6 @@ my $REVISION = '$LastChangedRevision$';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1529';
 $VERSION = 'SVN-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
-my ( $drraw_ID, $drraw_reported ) = ( time . $$, undef );
 my $DEBUG = 0;
 
 my %colorsidx = ();
@@ -734,46 +733,10 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( $level > 1 ) {
         # For level 2 users,
         #	"Report a bug" link
-        #   "Add this installation to the compatibility report" link
         print
             a({-target=>'drrawhelp',
                href=>MakeURL('Browse', 'Help') . '#contact'},
               img({-src=>$icon_bug, -border=>0}), ' Report a bug, ...'), br;
-
-        $drraw_ID = param('Reported')
-            if ( defined(param('Reported')) );
-
-        my $query = new CGI;
-        $query->delete_all;
-        $query->param('drrawver', "$VERSION");
-        $query->param('perlver', "$]");
-        $query->param('cgiver', "$CGI::VERSION");
-        $query->param('rrdver', "$RRDs::VERSION");
-        $query->param('osname', "$^O");
-        $query->param('websvr', $ENV{'SERVER_SOFTWARE'});
-        $query->param('id', $drraw_ID);
-
-        my $status;
-        if ( defined(param('Reported')) ) {
-            $drraw_reported = $query->query_string();
-            &Indexes_Save('drraw', $drraw_ID, $drraw_reported);
-        } else {
-            if ( defined($drraw_reported) ) {
-                $status = b("out of date")
-                    if ( $drraw_reported ne $query->query_string() );
-            } else {
-                $status = b("unreported");
-            }
-
-            $query->param('url', url());
-            print
-                a({-href=>"http://web.taranis.org/cgi-bin/drraw-report.pl?"
-                       . $query->query_string()},
-                  img({-src=>$icon_link, -border=>0}),
-                  ' Add this installation to the compatibility report.'),
-                ' Status: '. $status
-                if ( defined($status) && scalar(keys(%GraphsById)) + scalar(keys(%TemplatesById)) > 5 && $REVISION eq $RELEASE );
-        }
     }
 
     print
@@ -2158,7 +2121,7 @@ sub Indexes_Load
                 $TemplatesById{$1}{'Display'} = $2
                     if ( -f "${saved_dir}/t${1}" );
             } elsif ( /^drraw=(\d+)\/(.*)$/ ) {
-                ( $drraw_ID, $drraw_reported )  = ( $1, $2 );
+                next;
             } elsif ( /^t(\d+\.\d+)=(.*)$/ ) {
                 $TemplatesById{$1}{'Owner'} = $2
                     if ( -f "${saved_dir}/t${1}" );
@@ -2284,13 +2247,6 @@ sub Indexes_Save
             delete($BoardsById{$idx}{'Owner'});
         }
     }
-    ( $drraw_ID, $drraw_reported ) = ( $idx, $name )
-        if ( $type eq 'drraw' );
-    print INDEX 'drraw='. $drraw_ID .'/';
-    if ( defined($drraw_reported) ) {
-        print INDEX $drraw_reported;
-    }
-    print INDEX "\n";
     foreach $idx ( keys(%BoardsById) ) {
         print INDEX 'd' . $idx . ':' . $BoardsById{$idx}{'Name'} . "\n";
         if ( defined($BoardsById{$idx}{'Filters'}) ) {

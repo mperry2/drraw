@@ -1,5 +1,8 @@
 $Id$
 
+Changes since 2.2b1 [2008-10-06]:
+- Removed compatibility reporting code.
+
 Changes since 2.2a5 [2008-05-03]:
 - Added trend display pages.
 - Dashboard style display for templates lacked links.
