@@ -1,6 +1,7 @@
 $Id$
 
 Changes since 2.2b1 [2008-10-06]:
+- It wasn't possible to add a numeric DS (reported by Jeremy Jacquier-roux).
 - Removed compatibility reporting code.
 
 Changes since 2.2a5 [2008-05-03]:
