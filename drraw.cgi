@@ -3492,21 +3492,14 @@ sub DRAW
                         $file =~ s/:/\\:/g;
 
                         # Check for real values
-                        my(@dsxz);
-                        push @dsxz, join(':', 'DEF', 'xz='. $file,
-                                         param("${ds}_DS"),
-                                         param("${ds}_RRA"));
-                        push @dsxz, join(':', 'PRINT', 'xz',
-                                         param("${ds}_RRA"), '%lf');
+                        my @dsxz = ( join(':', 'DEF', 'xz='. $file,
+                                          param("${ds}_DS"),
+                                          param("${ds}_RRA")),
+                                     join(':', 'PRINT', 'xz',
+                                          param("${ds}_RRA"), '%lf') );
 
                         my ($graphret, $xs, $ys) = RRDs::graph(( $Config{'osname'} eq 'MSWin32' ) ? 'NUL:' : '/dev/null', "--start", $startts, "--end", $endts, @dsxz);
-                        my $any = 0;
-                        foreach ( @{$graphret} ) {
-                            next unless ( $_ ne "nan" && $_ > 0 );
-                            $any = 1;
-                            last;
-                        }
-                        next unless ( $any == 1 );
+                        next if ( ${$graphret}[0] eq "nan" );
 
                         # Looks good, use it
                         push @DEF, join(':', 'DEF',
