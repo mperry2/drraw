@@ -1,0 +1,40 @@
+<script language="JavaScript">
+var ViewerStart;
+var ViewerRefresh;
+function ViewerCountdown(target) {
+  if (!ViewerStart || !ViewerRefresh)
+      return;
+  var targetElement;
+  targetElement = document.getElementById(target);
+  if (!targetElement)
+      return;
+  now = new Date();
+  elapsed = ( now - ViewerStart ) / 1000;
+  if (elapsed > ViewerRefresh + 30) {
+      if ((elapsed - ViewerRefresh) % 2 < 1) {
+          targetElement.innerHTML = "<b class=simplyred>Refresh failed, hit Reload</b>";
+      } else {
+          targetElement.innerHTML = "<b>Refresh failed, hit Reload</b>";
+      }
+      setTimeout("ViewerCountdown(thetarget)", 1000);
+  } else if (elapsed > ViewerRefresh-1) {
+      targetElement.innerHTML = "<b>Refreshing...</b>";
+      setTimeout("ViewerCountdown(thetarget)", 10000);
+  } else {
+      with (Math) {
+          min = floor((ViewerRefresh - elapsed) / 60);
+          sec = floor((ViewerRefresh - elapsed) % 60);
+          if (min < 1) {
+              if (sec < 30 && sec % 2 == 0)
+                  targetElement.innerHTML = "<b>Refreshing in "+ sec +"s</b>";
+              else
+                  targetElement.innerHTML = "Refreshing in "+ sec +"s";
+          } else
+              targetElement.innerHTML = "Refreshing in "+ min +"m "+ sec +"s";
+      }
+      thetarget=target;
+      setTimeout("ViewerCountdown(thetarget)", 1000);
+  }
+}
+</script>
+

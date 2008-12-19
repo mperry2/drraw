@@ -1,0 +1,14 @@
+<script language="JavaScript">
+function IndexClick(srcElement) {
+ var iconElement, targetElement;
+  iconElement = document.getElementById(srcElement.id + "-icon");
+  targetElement = document.getElementById(srcElement.id + "-child");
+  if (targetElement.style.display == "none") {
+      targetElement.style.display = "";
+      iconElement.src = "<TMPL_VAR NAME=icon_open>";
+  } else {
+      targetElement.style.display = "none";
+      iconElement.src = "<TMPL_VAR NAME=icon_closed>";
+  }
+}
+</script>

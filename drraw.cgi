@@ -41,6 +41,7 @@ use Fcntl;
 use File::Basename;
 use File::Find;
 use POSIX qw(strftime);
+use HTML::Template;
 
 # The following line is needed if "RRDs.pm" was not installed in a
 # directory mentioned in your perl's @INC.
@@ -63,20 +64,26 @@ $ENV{'PATH'} = '/bin:/usr/bin';
 ##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
 ###############################################################################
 
+# sub prototypes
+sub loadtemplate($$);
+
 # Configuration variable declarations, and default settings
-use vars qw ( $title $header $footer
+use vars qw ( $title $header $footer $design
               %datadirs $dsfilter_def @rranames %rranames $vrefresh $drefresh
               @dv_def @dv_name @dv_secs $gformat $maxtime $crefresh
               $use_rcs $saved_dir $clean_cache $tmp_dir $ERRLOG %users
               %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               %colors
-              $CSS $CSS2 $bgColor );
+              $CSS $bgColor );
 
 # Default title
 $title = 'Draw Round Robin Archives on the Web';
 $header = '';
 $footer = '';
+
+# Design to use
+$design = 'drraw22';
 
 # *.rrd and *.evt file list sorting function
 sub datafnsort {
@@ -160,80 +167,7 @@ $icon_link = '/icons/link.gif';
             'Invisible' => '' );
 
 # Style Sheet
-$bgColor = '"#FFD89D"';
-$CSS = <<END;
-body {
-        background: #FFD89D;
-}
-h1.title {
-    border-bottom: 2px solid #FF9900;
-    padding-bottom: 0.5em;
-    text-align: center;
-}
-h1.title a {
-    color: #FF9900;
-}
-.padless {
-    margin-top: 0pt;
-    margin-bottom: 0pt;
-    padding: 0pt;
-}
-.small {
-    font-family: Verdana, Arial, Helvetica, sans-serif;
-    font-size: 10px;
-
-}
-.smallred {
-    font-family: Verdana, Arial, Helvetica, sans-serif;
-    font-size: 10px;
-    color: red;
-}
-.normal {
-    font-family: Verdana, Arial, Helvetica, sans-serif;
-}
-.red {
-    font-family: Verdana, Arial, Helvetica, sans-serif;
-    color: red;
-}
-.simplyred {
-    color: red;
-}
-tr.header {
-    background-color: #FF9900;
-}
-.code {
-    font-family: Courier;
-    font-size: 10px;
-    background-color: #FFE2B7;
-    border: 2pt #FF9900 solid;
-    padding: 5pt;
-}
-.error {
-    font-weight: bold;
-    background-color: red;
-    border: 2pt #FF9900 solid;
-    padding: 5pt;
-}
-.help {
-    color: Maroon;
-    background: #E0E0E0;
-    border: 1pt black solid;
-    padding: 5pt;
-}
-div.tag {
-    border-top: 2px solid #FF9900;
-    margin-top: 1.5em;
-    padding-top: 0.5em;
-    font-size: 75%;
-    text-align: right;
-    color: #FF9900;
-}
-
-div.tag a {
-    color: #FF9900;
-}
-END
-$CSS2 = '';
+$bgColor = '#FFD89D';
 
 # Mime Types
 my %Mime = ( 'PNG' => 'image/png',
@@ -253,15 +187,19 @@ my @ImgFormat = ( 'PNG', 'SVG', 'PDF', 'EPS' );
 ##   STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP STOP   ##
 ###############################################################################
 
+# Load the error template
+my $tmpl_baderror = loadtemplate('design','baderror.html');
+
 # Now load the user configuration
 unless ( do $config ) {
     my $err = ( $@ ne '' ) ? "$@" : "$!";
+    $tmpl_baderror->param(
+            errortitle=>"Error loading configuration file: $config",
+            errormessage=>$err,
+            );
     print
         header(-status=>500),
-        start_html('500 Internal error'),
-        h2("Error loading configuration file: $config"),
-        p($err),
-        end_html;
+        $tmpl_baderror->output;
     exit 1;
 }
 
@@ -273,24 +211,27 @@ if ( defined($ERRLOG) ) {
 
 # Make sure that %datadirs is defined
 if ( !defined(%datadirs) ) {
+    $tmpl_baderror->param(
+            errortitle=>"Invalid configuration: $config",
+            errormessage=>'<tt>%datadirs</tt> not defined'
+            );
     print
         header(-status=>500),
-        start_html('500 Internal error'),
-        h2("Invalid configuration: $config"),
-        end_html;
+        $tmpl_baderror->output;
     exit 1;
 }
 if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
+    $tmpl_baderror->param(
+            errortitle=>"Invalid <tt>\%datadirs</tt> in $config",
+            errormessage=>"Remove any trailing / character in directory paths"
+            );
     print
         header(-status=>500),
-        start_html('500 Internal error'),
-        h2("Invalid \%datadirs in $config"),
-        p("Remove any trailing / character in directory paths."),
-        end_html;
+        $tmpl_baderror->output;
     exit 1;
 }
 
-my $VERSION = '2.2b1';
+my $VERSION = '2.2b1t1';
 my $REVISION = '$LastChangedRevision$';  $REVISION =~ s/[^.0-9]+//g;
 my $RELEASE = '1529';
 $VERSION = 'SVN-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
@@ -316,212 +257,6 @@ my %goptions = ( 'gTitle'   => '--title',
                  'gYLow'    => '--lower-limit',
                  'gFormat'  => '--imgformat');
 
-my $drrawhome = div({-class=>'tag'}, 'Brought to you by ',
-                    a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
-                    '(version ' . $VERSION . ')');
-                
-# Little bit of JavaScript
-my $IndexJS = <<END;
-<script language="JavaScript">
-function IndexClick(srcElement) {
- var iconElement, targetElement;
-  iconElement = document.getElementById(srcElement.id + "-icon");
-  targetElement = document.getElementById(srcElement.id + "-child");
-  if (targetElement.style.display == "none") {
-      targetElement.style.display = "";
-      iconElement.src = "$icon_open";
-  } else {
-      targetElement.style.display = "none";
-      iconElement.src = "$icon_closed";
-  }
-}
-</script>
-END
-
-my $ViewerJS = <<END;
-<script language="JavaScript">
-var ViewerStart;
-var ViewerRefresh;
-function ViewerCountdown(target) {
-  if (!ViewerStart || !ViewerRefresh)
-      return;
-  var targetElement;
-  targetElement = document.getElementById(target);
-  if (!targetElement)
-      return;
-  now = new Date();
-  elapsed = ( now - ViewerStart ) / 1000;
-  if (elapsed > ViewerRefresh + 30) {
-      if ((elapsed - ViewerRefresh) % 2 < 1) {
-          targetElement.innerHTML = "<b class=simplyred>Refresh failed, hit Reload</b>";
-      } else {
-          targetElement.innerHTML = "<b>Refresh failed, hit Reload</b>";
-      }
-      setTimeout("ViewerCountdown(thetarget)", 1000);
-  } else if (elapsed > ViewerRefresh-1) {
-      targetElement.innerHTML = "<b>Refreshing...</b>";
-      setTimeout("ViewerCountdown(thetarget)", 10000);
-  } else {
-      with (Math) {
-          min = floor((ViewerRefresh - elapsed) / 60);
-          sec = floor((ViewerRefresh - elapsed) % 60);
-          if (min < 1) {
-              if (sec < 30 && sec % 2 == 0)
-                  targetElement.innerHTML = "<b>Refreshing in "+ sec +"s</b>";
-              else
-                  targetElement.innerHTML = "Refreshing in "+ sec +"s";
-          } else
-              targetElement.innerHTML = "Refreshing in "+ min +"m "+ sec +"s";
-      }
-      thetarget=target;
-      setTimeout("ViewerCountdown(thetarget)", 1000);
-  }
-}
-</script>
-END
-
-my $EditorJS = <<END;
-<script type="text/javascript">
-// This should be callable onchange rather than onclick
-// BUT Opera 7.23 does not implement this at all, and IE 6.0 handles it poorly.
-function ShowHideChange(srcElement, target) {
-  var targetElement = document.getElementById(target)
-  if (!targetElement)
-      return
-  if (srcElement.value == "Show") {
-      targetElement.style.display = "";
-  } else if (srcElement.value == "Hide") {
-      targetElement.style.display = "none"
-  }
-}
-
-function ShowNew(srcElement, target) {
-  var targetElement = document.getElementById("newrow" + target)
-  if (!targetElement)
-      return
-  targetElement.style.display = "";
-  srcElement.innerHTML = "Use the following row to " + srcElement.innerHTML.split("to", 2)[1]
-}
-
-function DisableToggle(target) {
-  var DelElement = document.forms.Editor.elements.namedItem(target +"_DELETE")
-  if (!DelElement)
-      return
-  var anElement
-  var i = 0;
-  while (anElement = document.forms.Editor.elements.item(i++)) {
-      if (anElement.name.split("_", 1)[0] == target && anElement != DelElement)
-          anElement.disabled = DelElement.checked
-  }
-  anElement = document.getElementById(target + "_Type")
-  if (anElement) {
-      TypeCB(anElement.value, target)
-  }
-}
-
-function ToggleDB(target) {
-  var DElement = document.forms.Editor.elements.namedItem(target +"_dname")
-  if (!DElement)
-      return
-  var status = 0
-  if (DElement.value.substring(0, 1) != "t")
-      status = 1
-  var anElement
-  var i = 0
-  while (anElement = document.forms.Editor.elements.item(i++)) {
-      if (anElement.name.split("_", 1)[0] == target
-          && anElement.name != DElement
-          && anElement.name.split("_", 2)[1] != "DELETE"
-          && anElement.name.split("_", 2)[1] != "Seq"
-          && anElement.name.split("_", 2)[1] != "dname" ) {
-          anElement.disabled = status
-      }
-  }
-}
-
-function TypeCB(value, target) {
-  var targetElement = document.getElementById(target + "_Colorize");
-  if (targetElement) {
-      var ColorList = document.getElementById(target + "_Color");
-      if (value == "PRINT" || value == "GPRINT" || value == "SHIFT"
-          || value == "COMMENT" || value == "-Nothing-") {
-          targetElement.bgColor = $bgColor
-          if (ColorList) {
-              ColorList.value = $bgColor
-              ColorList.disabled = 1
-          }
-      } else if (ColorList)
-          ColorList.disabled = 0
-  }
-  targetElement = document.getElementById(target + "_STACK");
-  if (targetElement) {
-      if (value.substring(0, 4) == "LINE" || value == "AREA") {
-          targetElement.disabled = 0
-      } else {
-          targetElement.disabled = 1
-      }
-  }
-  targetElement = document.getElementById(target + "_Width");
-  if (targetElement) {
-      if (value == "LINE?" || value == "TICK") {
-          if (targetElement.disabled == 1) {
-              if (value == "TICK") {
-                  targetElement.value = "0.1"
-              } else {
-                  targetElement.value = "1"
-              }
-          }
-          targetElement.disabled = 0
-      } else {
-          targetElement.value = "N/A"
-          targetElement.disabled = 1
-      }
-  }
-  return
-}
-
-function SetBgColor(src, target) {
-  var targetElement = document.getElementById(target);
-  if (!targetElement)
-      return;
-  if (!colors)
-      return;
-  var i = 0;
-  while (i < colors.length) {
-      if (colors[i++] == src.value)
-          targetElement.bgColor = colors[i];
-      i++;
-  }
-}
-
-function ToggleXTRA(target) {
-  var UserChoice;
-  var i = 0;
-  while (UserChoice = document.forms.Editor.XTRAS.item(i++)) {
-      if (UserChoice.checked)
-          break;
-  }
-  if (!UserChoice)
-      return;
-  var anElement;
-  i = 0;
-  while (anElement = document.forms.Editor.elements.item(i++)) {
-      if ((anElement.name.split("_", 2)[1] == "XTRAS"
-           && anElement.value == target)
-          || (anElement.name.split("_", 2)[1] == "BR"
-              && target == "BR")) {
-          if (UserChoice.value == "On")
-              anElement.checked = true;
-          else if (UserChoice.value == "Off")
-              anElement.checked = false;
-          else if (UserChoice.value == "Not")
-              anElement.checked = !anElement.checked;
-      }
-  }
-}
-</script>
-END
-
 my ( @rrdfiles, @evtfiles ) = ( (), () );
 my ( %GraphsById, %TemplatesById, %BoardsById ) = ( (), (), () );
 my %DS = ();
@@ -534,33 +269,55 @@ my ( %TMPL, %DBTMPL ) = ( (), () );
 
 $| = 1;
 
+# initialize the templates
+# first, get the content of the footer
+my $tmpl_tag = loadtemplate('content','tag.html');
+$tmpl_tag->param('version'=>$VERSION);
+# then the CSS
+my $tmpl_css = loadtemplate('design','default.css');
+$tmpl_css->param('backgroundcolor'=>$bgColor);
+# so we can then pre-fill the main template with it
+my $tmpl_outer = loadtemplate('design','outer.html');
+$tmpl_outer->param(
+        shorttitle=>'drraw',
+        'csscode'=>$tmpl_css->output,
+        'cnt_tag'=>$tmpl_tag->output
+        );
+# the error box template
+my $tmpl_error = loadtemplate('design','error.html');
+
 # Make sure CGI succeeded..
 my $error = cgi_error;
 if ($error) {
+    $tmpl_error->param(
+            'errortitle'=>'Request not processed',
+            'errormessage'=>$error
+            );
+    $tmpl_outer->param(
+            'pagetitle'=>'Problems',
+            'content'=>$tmpl_error->output
+            );
     print
-        header(-status=>$error),
-        start_html('Problems'),
-        $header,
-        h2('Request not processed'),
-        strong($error),
-        $footer,
-        end_html;
+        header(-status=>500),
+        $tmpl_outer->output;
     exit 1;
 }
 
 # We really can't do anything useful without these directories
 if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
      || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
+    $tmpl_error->param(
+            'errortitle'=>'Configuration problem',
+            'errormessage'=>"The directories ${tmp_dir} and ${saved_dir}".
+                ' MUST exist and be writable by the CGI user'
+            );
+    $tmpl_outer->param(
+            'pagetitle'=>'Problems',
+            'content'=>$tmpl_error->output
+            );
     print
         header,
-        start_html(-style=>{-code=>"<!--\n$CSS\n$CSS2\n-->\n\n"},
-                   -title=>'drraw - '. $title),
-        $header,
-        h1({-class=>'title'}, a({-href=>&MakeURL}, $title)),
-        h3('Configuration problem!'),
-        p("The directories ${tmp_dir} and ${saved_dir} MUST exist and be writable by the CGI user!"),
-        $footer,
-        end_html;
+        $tmpl_outer->output;
     exit 1;
 }
 
@@ -614,15 +371,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     #
     # The graph/template browser pages, by default.
     #
-    print
-        header,
-        start_html(-style=>{-code=>$CSS}, -title=>'drraw - '. $title),
-        $header,
-        h1({-class=>'title'}, a({-href=>&MakeURL}, $title));
 
     # Browse=Help -> Display help page
     if ( defined(param('Browse')) && param('Browse') eq 'Help' ) {
         &HELP;
+        print
+            header,
+            $tmpl_outer->output;
         exit 0;
     }
 
@@ -652,7 +407,14 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               if ( scalar(keys(%GraphsById))+scalar(keys(%TemplatesById)) >0 );
     }
 
-    print $IndexJS;
+    # the browser only needs IndexJS
+    my $tmpl_indexjs = loadtemplate('content','indexjs.html');
+    $tmpl_indexjs->param(
+            'icon_open'=>$icon_open,
+            'icon_closed'=>$icon_closed
+            );
+    $tmpl_outer->param('cnt_js'=>$tmpl_indexjs->output);
+
     &CustomIndex(\%Index, '') if ( defined(%Index) );
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
@@ -740,7 +502,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     print
-        $drrawhome,
         $footer,
         end_html;
 } elsif ( (defined(param('Graph')) || defined(param('Template'))
@@ -748,6 +509,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     #
     # Displaying, without any editing..
     #
+
+    # the viewer only needs ViewerJS
+    my $tmpl_viewerjs = loadtemplate('content','viewerjs.html');
+    $tmpl_outer->param('cnt_js'=>$tmpl_viewerjs->output);
+
     if ( param('Mode') eq 'view' ) {
         # Mode=view -> HTML page
         &Indexes_Load;
@@ -906,7 +672,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$ttl})}),
                     $header,
-                    $ViewerJS,
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1($BoardsById{$board}{'Name'})),
                        td({-align=>'right', -valign=>'top'},
@@ -1196,7 +961,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh})}),
                     $header,
-                    $ViewerJS,
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Graph', param('Graph'))},
@@ -1238,7 +1002,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                     -head=>meta({-http_equiv=>'Refresh',
                                                  -content=>$vrefresh})}),
                     $header,
-                    $ViewerJS,
                     start_table({-width=>'100%', -border=>0}),
                     Tr(td(h1(a({-href=>&MakeURL('Mode', 'view',
                                                 'Template',param('Template'))},
@@ -1435,7 +1198,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             }
         }
         print
-            $drrawhome,
             $footer,
             end_html;
     } elsif ( param('Mode') eq 'show' ) {
@@ -1626,9 +1388,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( param('USERSAID') ne 'Delete' ) {
         # Finally, edition pages
 
+        # the editor needs EditorJS
+        my $tmpl_editorjs = loadtemplate('content','editorjs.html');
+        $tmpl_editorjs->param('backgroundcolor'=>$bgColor);
+        $tmpl_outer->param('cnt_js'=>$tmpl_editorjs->output);
+
         # It's all a big form..
         print
-            $EditorJS,
             start_form(-method=>'POST', -name=>'Editor'),
             '<input type=hidden name=Type value=DB>';
 
@@ -1684,7 +1450,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     print
-        $drrawhome,
         $footer,
         end_html;
 } else {
@@ -1854,9 +1619,13 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     if ( param('USERSAID') ne 'Delete' ) {
         # General edition page
 
+        # the editor needs EditorJS
+        my $tmpl_editorjs = loadtemplate('content','editorjs.html');
+        $tmpl_editorjs->param('backgroundcolor'=>$bgColor);
+        $tmpl_outer->param('cnt_js'=>$tmpl_editorjs->output);
+
         # It's all a big form..
         print
-            $EditorJS,
             start_form(-method=>'POST', -name=>'Editor');
 
         if ( param('USERSAID') eq 'Refresh' ) {
@@ -2012,17 +1781,20 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     print
-        $drrawhome,
         $footer,
         end_html;
 }
 
 exit 0;
 
+
+################################################################################
+# SUBs
+################################################################################
+
 #
 # Loading and saving state
 #
-
 sub Cache_Load
 {
     if ( scalar(@rrdfiles) > 0 ) {
@@ -4348,7 +4120,6 @@ sub ShowLog
             end_table, p;
     }
     print
-        $drrawhome,
         $footer,
         end_html;
 }
@@ -4387,7 +4158,6 @@ sub ShowRcsLog
         print end_ul;
     }
     print
-        $drrawhome,
         $footer,
         end_html;
 }
@@ -4556,168 +4326,52 @@ sub Error
     }
 }
 
-#
-# Help
-#
 
 sub HELP
 {
-    my @toc = ( [ 'overview', 'Overview', &help_overview ],
-                [ 'terms', 'Terminology', &help_terms ],
-                [ 'gfiles', 'Graphs', &help_graphfiles ],
-                [ 'dsconfig', 'DS Configuration', &help_dsconfig ],
-                [ 'templates', 'Graph Templates', &help_templates ],
-                [ 'dbintro', 'Dashboard Overview', &help_dbintro ],
-                [ 'dbconfig', 'Dashboard Configuration', &help_dbconfig ],
-                [ 'links', 'drraw URLs', &help_urls ],
-                [ 'contact', 'Contact information', &help_contact ],
-                [ 'version', 'Version information', &help_version ] );
-    print h2('Table Of Contents'), start_ul;
-    my $i = 0;
-    while ($i < scalar(@toc) ) {
-        print li(a({-href=>url(-path_info=>1, -query=>1, -relative=>1)
-                        .'#'. $toc[$i][0]}, $toc[$i][1]));
-        $i += 1;
+    my $tmpl_help = loadtemplate('content','help.html');
+    $tmpl_help->param(
+            'os'=>$^O,
+            'webserver'=>$ENV{'SERVER_SOFTWARE'},
+            'versions'=> [
+                { 'progname'=>'drraw.cgi',  'progversion'=>$VERSION },
+                { 'progname'=>'Perl',       'progversion'=>"$]" },
+                { 'progname'=>'CGI.pm',     'progversion'=>$CGI::VERSION },
+                { 'progname'=>'RRDs.pm',    'progversion'=>$RRDs::VERSION }
+            ]
+            );
+    $tmpl_outer->param(
+            'pagetitle'=>'Help',
+            'content'=>$tmpl_help->output
+            );
+}
+
+
+sub loadtemplate ($$) {
+    my ($type, $file) = @_;
+
+    my ($fullname, $tmpl);
+
+    if ($type eq 'design') {
+        $fullname = "design/$design/$file";
+    } elsif ($type eq 'content') {
+        $fullname = "content/$file";
     }
-    print end_ul, hr;
-    $i = 0;
-    while ($i < scalar(@toc) ) {
-        print a({-name=>$toc[$i][0]}, h2($toc[$i][1])), $toc[$i][2];
-        $i += 1;
+
+    $tmpl = HTML::Template->new(filename=>$fullname) if $fullname;
+
+    # if we got an error, we can't rely on templating, so freak out
+    unless ($tmpl) {
+        print header, start_html("Templating error"),
+              h2("Wasn't able to read template file"),
+              p("Template <tt>$file</tt> type $type deisgn $design: $!"),
+              end_html;
+        exit 1;
     }
-    $footer,
-    print end_html;
+
+    return $tmpl;
 }
 
-sub help_overview
-{
-    return
-        p(em('drraw'), 'is a simple web based presentation front-end for ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' that allows you to interactively build graphs of your own design.  The following pages provide help on how to use ', em('drraw'), ' but no help on how to use ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), '.  Indeed, such knowledge is a basic requirement to using ', em('drraw'), ' and making the most of out it and the following documentation.  It is however interesting to note that it takes very little knowledge to be able to "play" with ', em('drraw'), ' as it provides a convenient interface to experiment and learn how to create graphs based on RRD files.');
-}
-
-sub help_terms
-{
-    return
-        p('The following terms are used throughout this document and ', em('drraw'), '\'s edition pages.  Understanding what they mean is critical to understanding how to use ', em('drraw'),
-          ul(
-             li(b('RE'), ': Short for ', a({-href=>'http://www.perldoc.com/perl5.6/pod/perlre.html'}, '(perl) <b>R</b>egular <b>E</b>xpression')),
-             li(b('Database / DB'), ': RRD database file'),
-             li(b('Event File'), ': Event file'),
-             li(b('CDEF'), ': Virtual Data Source (based on a mathematical expression)'),
-             li(b('DS'), ': Data Source'),
-             li(b('Graph'), ': Graphic representation of Data Sources from DB and event files'),
-             li(b('Template'), ': Graph definition with variable Data Sources'),
-             li(b('Dashboard'), ': Collection of graph previews'),
-             ));
-}
-
-sub help_graphfiles
-{
-    return
-        p('The first step in creating a graph is to choose which data to use.  This is done by selecting Data Sources from available databases and event files.', b('Only one type of Data Source (either database or event file) may be added at the same time.'));
-}
-
-sub help_dsconfig
-{
-    return
-        p('Data Source configuration is contained into a single table which allows configuring graph elements from these Data Sources.  The basic format is for each row to allow configuring a single Data Source and/or CDEF, although various elements are displayed slightly differently.  It is important to understand and realize that ', em('drraw'), ' does not fully check what you specify to be valid.  It does, however, try to steer you away from simple mistakes, but ultimately, only ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' fully checks the syntax of your settings.  The table columns are as follows:',
-          ul(li(b('DEL?'), ': Check to remove this line'),
-             li(b('Name'), ': Data Source virtual name.  This is the name that you can reference in CDEFs.'),
-             li(b('Seq'), ': Sequence'),
-             li(b('Data Source'), ': Configuration depends on the type of Data Source being configured:',
-                ul(li(b('Regular Data Source'), ': this is the RRD File and Data Source defined'),
-                   li(b('HRULE'), ', ', b('VRULE'), ' graph elements as well as "pure" ', b('CDEF'), ' or ', b('VDEF'), ': this is blank'),
-                   li(b('Event Data Sources'), ': this is the Event File.  These files contain one event per line, prefixed by the event timestamp (the number of non-leap seconds since whatever time the system considers to be the epoch) followed by a space.  These events are automatically added to the graph as ', b('VRULE'), ' elements.'),
-                   li(b('Data Source Template'), ': this defines how Data Sources will be automatically generated by ', em('drraw'), ':', br, 'For each RRD File matching the "File RE", a Data Source will be created for the specified Data Source name.',
-                      ul(li('The second row allows defining how each created Data Source will be displayed as if it was a Regular Data Sources.'),
-                         li('The "Label" entry may contain references ($1, $2, ..) to subexpressions defined by the "File RE".'),
-                         li('All these Data Sources may be combined into a composite Data Source by using the "Element" and "Formula" fields.  The former is applied to each Data Source individually, and the latter used to combine them together.  For example, to get the sum of all Data Sources, use "+" as "Formula".  In addition, if you want to make sure you get a real value for the combined Data Source and not NaN whenever one of the element values is NaN, you may use "UN,0,$,IF" in the "Element" field.'),
-                         li('You may also use "AVERAGE" or "STDDEV" in the "Formula" field to have ', em('drraw'), ' calculate the average or the standard deviation (respectively).'),
-                         li('The character "#" will be replaced by the count of Data Sources defined by the "File RE".')))),
-                'Checking the "Lists" option allows changing the Data Source file for Regular and Event Data Sources'),
-             li(b('RRA'), ': RRA selection for Data Sources, or ', b('CDEF'), '/', b('VDEF'), ' choice'),
-             li(b('CDEF'), ': If defined, this will be used to create a ', b('CDEF'), ' that will be used in place of the Data Source.  The ', b('CDEF'), ' virtual name is the Data Source virtual name in uppercase (see below).  The character "$" will automatically be replaced by the Data Source virtual name.  This is also used as the formula for "pure"', b('CDEF'), ' and ', b('VDEF'), ' definitions, as well as the value for ', b('HRULE'), ' and ', b('VRULE'), ' graph elements.'),
-             li(b('Type'), ': Graph element type'),
-             li(b('Color'), ': Graph element color (if applicable)'),
-             li(b('Label / Format'), ': Legend label, or format.  For convenience, the first label of each line (in the legend area) is padded with spaces so that all such labels are of the same length.  No padding is done if the label contains a % or \\ character.'),
-             li(b('Width'), ': Width for ', b('TICK'), ' and ', b('LINE?'), ' graph elements.  (', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' 1.2 and above only)'),
-             li(b('Additional GPRINTs'), ': For each defined RRA, additional GPRINTs may be automatically generated for the Data Source (or CDEF if it is defined) and added to the legend.'),
-             li(b('BR'), ': Whether or not to add a line break (in the legend area) after this element'))).
-        p(b('Note'), ':  If you are using ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'), ' 1.2 or above, ', em('drraw'), ' automatically enables new features available with it, and silently disables deprecated features.  However, deprecated features used in previously saved graphs are ', b('not'), ' automatically updated if you edit the graph and save it again.  When possible, deprecated features in use in previously saved graphs are nonetheless converted when running ', a({-href=>'http://www.rrdtool.org/'}, 'RRDtool'));
-}
-
-sub help_templates
-{
-    return
-        p('A template is simply a graph definition for which the database files are variable.  In other words, a template is defined by selecting database files: ',
-          ul(li(b('Base Regular Expression'), ': This (perl) regular expression will be applied to the list of database files.  This expression must have at least one subexpression. (see below)'),
-             li(b('Selection Expression'), ': If defined, this expression should contain references ($1, $2, ..) to subexpressions defined in the base regular expression.  The strings resulting from expanding these will be displayed to users as a list for choosing which graph to view.'),
-             li(b('Database File Names'), ': Each database file used by the graph definition must have a name that can be derived from the result of the base regular expression.  As for the selection expression, this should be done by using references ($1, $2, ..) to subexpressions defined by the base regular expression.')),
-          'Note that ', em('drraw'), ' will make a simple attempt to generate the database filename strings automatically, so you should click "Update" after defining the base expression.', b('Any database filename string for which the result does not match the graph definition filename will appear in red')) .
-        p('For example, if you have a graph using the "host1/Interfaces/int1.rrd", you may want to set the "Base Regular Expression" to be: "(.+)/Interfaces/(.+)\.rrd".  The "Database File Name" will be replaced by "$1/Interfaces/$2.rrd".  Unless you define a "Selection Expression", one of the choices you will be given as selection for the template is "host1 - int1".');
-}
-
-sub help_dbintro
-{
-    return
-        p('A dashboard is a collection of graph previews.  Defining a dashboard is a simple matter of selecting which graphs and templates will appear on it.  There are two basic types of boards:',
-          ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates.'),
-             li(b('Grouped'), ': This special type may only be used with templates.  The number of columns is determined by the number of items defined by the configuration.  Rows are made up by the targets for which the templates are previewed.')));
-}
-    
-sub help_dbconfig
-{
-    return
-        p('Dashboard configuration is done by choosing the previews that will appear on the dashboard.  Each line configures a graph or template preview.  For templates, there are several ways to configure which available selections are actually displayed in the dashboard:',
-          ul(li(b('List'), ': The list of targets is manually configured/selected.'),
-             li(b('Regex'), ': The list of targets is defined by a (perl) regular expression'),
-             li(b('All'), ': Display all available targets'),
-             li(b('Base'), ': One target only, user selected'))) .
-        p('With ', b('"Standard" dashboards'), ' it is possible to define a "', b('dashboard template'), '" based on existing (graph) templates by using the "Base" display style (see above).  A (perl) regular expression may be entered in the "Template Base" column to (optionally) restrict the choices available for the already defined template.  The "Selection Regular Expression" column should be a (perl) regular expression to be applied to the (graph) template selections, it must cause subpatterns to be defined.  These will be presented to the user for selection.') .
-        p('With ', b('"Grouped" dashboards'), ', the "Row Name" column defines in which row targets will be displayed.  By default (if undefined), targets are placed in a row of the same name.  If defined, the "Row Name" must be a (perl) regular expression that causes subpatterns to be defined which will be used as row name.  These names are never shown to the user.') .
-        p('The following two notes are important to keep in mind when configuring template previews:',
-          ul(li('The "Selection" drop-down list shown for each chosen template is not actually used by ', em('drraw'), 'but is presented to you as a help to write regular expressions.'),
-             li('Unlike template configuration regular expressions, all regular expressions defined here will be applied to the values listed in the "Selection" drop-down list shown for the template.')),
-          'Finally, it is important to understand that the "Graph / Template" selections are stored using an internal ID rather than the actual title.  If the selected graph or template is later deleted, its name will be lost and the next time the dashboard is edited, this row will be automatically marked for deletion and displayed in red.');
-}
-
-sub help_urls
-{
-    return
-        h4('drraw URLs') .
-        p('The URLs used by ', em('drraw'), ' to view defined graphs, templates and dashboards are fairly short, and as such, suitable for use in e-mail or other web pages.  The internal ID used to reference a graph, template or dashboard is generated upon creation (or cloning) and will remain the same for a given item.  It is interesting to note that the following options may be applied to actual graph (e.g. image) URLs to override settings saved:',
-          ul(li('Start'), li('End'), li('Width'), li('Height'),
-             li('NoLegend'), li('Format')));
-}
-
-sub help_contact
-{
-    return
-        h4('Mailing lists') .
-        p('If you want to be informed about important news about ', em('drraw'), ', such as new releases, subscribe to the drraw-announce mailing list, either by sending a mail including the "subscribe" keyword to ', a({-href=>'mailto:drraw-announce-request@taranis.org?body=subscribe'}, 'drraw-announce-request@taranis.org'), 'or simply visit the following web page: ', a({-href=>'http://web.taranis.org/mailman/listinfo/drraw-announce'}, 'http://web.taranis.org/mailman/listinfo/drraw-announce'), '.') .
-        p('For other discussions or if you have questions about ', em('drraw'), ', subscribe to the drraw-users mailing list, either by sending a mail including the "subscribe" keyword to ', a({-href=>'mailto:drraw-users-request@taranis.org?body=subscribe'}, 'drraw-users-request@taranis.org'), 'or simply visit the following web page: ', a({-href=>'http://web.taranis.org/mailman/listinfo/drraw-users'}, 'http://web.taranis.org/mailman/listinfo/drraw-users'), '.  You must be a subscriber to post on this list.') .
-        h4('Wiki') .
-        p('Additional documentation can be found on ', a({-href=>'http://web.taranis.org/drraw/wiki'}, em('drraw'), ' Wiki'), '.') .
-        h4('Bugs') .
-        p('Send bug reports to ', a({-href=>"mailto:drraw-bugs\@taranis.org?subject=drraw bug report&body=drraw version: $VERSION, Perl $], CGI $CGI::VERSION, RRD $RRDs::VERSION on $^O with ". $ENV{'SERVER_SOFTWARE'}}, 'drraw-bugs@taranis.org'), '.  A bug report is an adequate description of the environment (versions of this package, the OS, Perl, the CGI module and RRDtool) and of the problem: your input, what you expected, what you got, and why you believe it to be wrong.  Diffs are welcome, but they only describe a solution, from which the problem might be difficult to infer.') .
-        h4('Others') .
-        p('Your feedback will help to make a better and more portable package.
-Consider documentation errors as bugs, and report them as such.  If you develop anything pertaining to ', em('drraw'), ' or have suggestions, share them by writing to ', a({-href=>'mailto:drraw@taranis.org'}, 'drraw@taranis.org'), '.');
-}
-
-sub help_version
-{
-    return table({-align=>'center', -cellpadding=>'5%', -border=>2},
-                 Tr(td({-align=>'right', -width=>'50%'}, b('drraw.cgi')),
-                    td({-align=>'left', -width=>'50%'},
-                       $VERSION .' <'. $REVISION .'>')),
-                 Tr(td({-align=>'right', -width=>'50%'}, b('Perl')),
-                    td({-align=>'left', -width=>'50%'}, "$]")),
-                 Tr(td({-align=>'right', -width=>'50%'}, b('CGI.pm')),
-                    td({-align=>'left', -width=>'50%'}, "$CGI::VERSION")),
-                 Tr(td({-align=>'right', -width=>'50%'}, b('RRDs.pm')),
-                    td({-align=>'left', -width=>'50%'}, "$RRDs::VERSION")));
-}
 
 # Local Variables:
 # mode: perl

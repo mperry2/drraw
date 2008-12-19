@@ -1,0 +1,70 @@
+body {
+        background-color: <TMPL_VAR NAME="backgroundcolor">
+}
+h1.title {
+    border-bottom: 2px solid #FF9900;
+    padding-bottom: 0.5em;
+    text-align: center;
+}
+h1.title a {
+    color: #FF9900;
+}
+.padless {
+    margin-top: 0pt;
+    margin-bottom: 0pt;
+    padding: 0pt;
+}
+.small {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    font-size: 10px;
+
+}
+.smallred {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    color: red;
+}
+.normal {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+}
+.red {
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    color: red;
+}
+.simplyred {
+    color: red;
+}
+tr.header {
+    background-color: #FF9900;
+}
+.code {
+    font-family: Courier;
+    font-size: 10px;
+    background-color: #FFE2B7;
+    border: 2pt #FF9900 solid;
+    padding: 5pt;
+}
+.error {
+    font-weight: bold;
+    background-color: red;
+    border: 2pt #FF9900 solid;
+    padding: 5pt;
+}
+.help {
+    color: Maroon;
+    background: #E0E0E0;
+    border: 1pt black solid;
+    padding: 5pt;
+}
+div.tag {
+    border-top: 2px solid #FF9900;
+    margin-top: 1.5em;
+    padding-top: 0.5em;
+    font-size: 75%;
+    text-align: right;
+    color: #FF9900;
+}
+
+div.tag a {
+    color: #FF9900;
+}

@@ -1,0 +1,139 @@
+<script type="text/javascript">
+// This should be callable onchange rather than onclick
+// BUT Opera 7.23 does not implement this at all, and IE 6.0 handles it poorly.
+function ShowHideChange(srcElement, target) {
+  var targetElement = document.getElementById(target)
+  if (!targetElement)
+      return
+  if (srcElement.value == "Show") {
+      targetElement.style.display = "";
+  } else if (srcElement.value == "Hide") {
+      targetElement.style.display = "none"
+  }
+}
+
+function ShowNew(srcElement, target) {
+  var targetElement = document.getElementById("newrow" + target)
+  if (!targetElement)
+      return
+  targetElement.style.display = "";
+  srcElement.innerHTML = "Use the following row to " + srcElement.innerHTML.split("to", 2)[1]
+}
+
+function DisableToggle(target) {
+  var DelElement = document.forms.Editor.elements.namedItem(target +"_DELETE")
+  if (!DelElement)
+      return
+  var anElement
+  var i = 0;
+  while (anElement = document.forms.Editor.elements.item(i++)) {
+      if (anElement.name.split("_", 1)[0] == target && anElement != DelElement)
+          anElement.disabled = DelElement.checked
+  }
+  anElement = document.getElementById(target + "_Type")
+  if (anElement) {
+      TypeCB(anElement.value, target)
+  }
+}
+
+function ToggleDB(target) {
+  var DElement = document.forms.Editor.elements.namedItem(target +"_dname")
+  if (!DElement)
+      return
+  var status = 0
+  if (DElement.value.substring(0, 1) != "t")
+      status = 1
+  var anElement
+  var i = 0
+  while (anElement = document.forms.Editor.elements.item(i++)) {
+      if (anElement.name.split("_", 1)[0] == target
+          && anElement.name != DElement
+          && anElement.name.split("_", 2)[1] != "DELETE"
+          && anElement.name.split("_", 2)[1] != "Seq"
+          && anElement.name.split("_", 2)[1] != "dname" ) {
+          anElement.disabled = status
+      }
+  }
+}
+
+function TypeCB(value, target) {
+  var targetElement = document.getElementById(target + "_Colorize");
+  if (targetElement) {
+      var ColorList = document.getElementById(target + "_Color");
+      if (value == "PRINT" || value == "GPRINT" || value == "SHIFT"
+          || value == "COMMENT" || value == "-Nothing-") {
+          targetElement.bgColor = <TMPL_VAR NAME=backgroundcolor>
+          if (ColorList) {
+              ColorList.value = <TMPL_VAR NAME=backgroundcolor>
+              ColorList.disabled = 1
+          }
+      } else if (ColorList)
+          ColorList.disabled = 0
+  }
+  targetElement = document.getElementById(target + "_STACK");
+  if (targetElement) {
+      if (value.substring(0, 4) == "LINE" || value == "AREA") {
+          targetElement.disabled = 0
+      } else {
+          targetElement.disabled = 1
+      }
+  }
+  targetElement = document.getElementById(target + "_Width");
+  if (targetElement) {
+      if (value == "LINE?" || value == "TICK") {
+          if (targetElement.disabled == 1) {
+              if (value == "TICK") {
+                  targetElement.value = "0.1"
+              } else {
+                  targetElement.value = "1"
+              }
+          }
+          targetElement.disabled = 0
+      } else {
+          targetElement.value = "N/A"
+          targetElement.disabled = 1
+      }
+  }
+  return
+}
+
+function SetBgColor(src, target) {
+  var targetElement = document.getElementById(target);
+  if (!targetElement)
+      return;
+  if (!colors)
+      return;
+  var i = 0;
+  while (i < colors.length) {
+      if (colors[i++] == src.value)
+          targetElement.bgColor = colors[i];
+      i++;
+  }
+}
+
+function ToggleXTRA(target) {
+  var UserChoice;
+  var i = 0;
+  while (UserChoice = document.forms.Editor.XTRAS.item(i++)) {
+      if (UserChoice.checked)
+          break;
+  }
+  if (!UserChoice)
+      return;
+  var anElement;
+  i = 0;
+  while (anElement = document.forms.Editor.elements.item(i++)) {
+      if ((anElement.name.split("_", 2)[1] == "XTRAS"
+           && anElement.value == target)
+          || (anElement.name.split("_", 2)[1] == "BR"
+              && target == "BR")) {
+          if (UserChoice.value == "On")
+              anElement.checked = true;
+          else if (UserChoice.value == "Off")
+              anElement.checked = false;
+          else if (UserChoice.value == "Not")
+              anElement.checked = !anElement.checked;
+      }
+  }
+}
+</script>
