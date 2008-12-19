@@ -1,13 +1,15 @@
 <h2>Table Of Contents</h2>
 <ul>
-    <li><a href="drraw.cgi?Browse=Help#overview">Overview</a></li>
-    <li><a href="drraw.cgi?Browse=Help#terms">Terminology</a></li>
-    <li><a href="drraw.cgi?Browse=Help#gfiles">Graphs</a></li>
-    <li><a href="drraw.cgi?Browse=Help#dsconfig">DS Configuration</a></li>
-    <li><a href="drraw.cgi?Browse=Help#templates">Graph Templates</a></li><li><a href="drraw.cgi?Browse=Help#dbintro">Dashboard Overview</a></li>
-    <li><a href="drraw.cgi?Browse=Help#dbconfig">Dashboard Configuration</a></li><li><a href="drraw.cgi?Browse=Help#links">drraw URLs</a></li>
-    <li><a href="drraw.cgi?Browse=Help#contact">Contact information</a></li>
-    <li><a href="drraw.cgi?Browse=Help#version">Version information</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#overview">Overview</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#terms">Terminology</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#gfiles">Graphs</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#dsconfig">DS Configuration</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#templates">Graph Templates</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#dbintro">Dashboard Overview</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#dbconfig">Dashboard Configuration</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#links">drraw URLs</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#contact">Contact information</a></li>
+    <li><a href="<TMPL_VAR NAME=fullurl>#version">Version information</a></li>
 </ul>
 <hr>
 
@@ -15,7 +17,7 @@
 <p><em>drraw</em> is a simple web based presentation front-end for  <a href="http://www.rrdtool.org/">RRDtool</a>  that allows you to interactively build graphs of your own design.  The following pages provide help on how to use  <em>drraw</em>  but no help on how to use  <a href="http://www.rrdtool.org/">RRDtool</a> .  Indeed, such knowledge is a basic requirement to using  <em>drraw</em>  and making the most of out it and the following documentation.  It is however interesting to note that it takes very little knowledge to be able to "play" with  <em>drraw</em>  as it provides a convenient interface to experiment and learn how to create graphs based on RRD files.</p>
 
 <a name="terms"><h2>Terminology</h2></a>
-<p>The following terms are used throughout this document and  <em>drraw</em> 's edition pages.  Understanding what they mean is critical to understanding how to use  <em>drraw</em>
+<p>The following terms are used throughout this document and <em>drraw</em>'s other pages.  Understanding what they mean is critical to understanding how to use  <em>drraw</em>
 <ul>
     <li><b>RE</b> : Short for  <a href="http://www.perldoc.com/perl5.6/pod/perlre.html">(perl) <b>R</b>egular <b>E</b>xpression</a></li>
     <li><b>Database / DB</b> : RRD database file</li>
@@ -96,7 +98,9 @@ Note that  <em>drraw</em>  will make a simple attempt to generate the database f
 Finally, it is important to understand that the "Graph / Template" selections are stored using an internal ID rather than the actual title.  If the selected graph or template is later deleted, its name will be lost and the next time the dashboard is edited, this row will be automatically marked for deletion and displayed in red.</p>
 
 <a name="links"><h2>drraw URLs</h2></a>
-<p>The URLs used by  <em>drraw</em>  to view defined graphs, templates and dashboards are fairly short, and as such, suitable for use in e-mail or other web pages.  The internal ID used to reference a graph, template or dashboard is generated upon creation (or cloning) and will remain the same for a given item.  It is interesting to note that the following options may be applied to actual graph (e.g. image) URLs to override settings saved:
+<p>The URLs used by  <em>drraw</em>  to view defined graphs, templates and dashboards are fairly short, and as such, suitable for use in e-mail or other web pages.  The internal ID used to reference a graph, template or dashboard is generated upon creation (or cloning) and will remain the same for a given item.
+<h4>Graph parameters</h4>
+You can add the following options directly to graph page/image-URLs to override the existing settings:
 <ul>
     <li>Start</li>
     <li>End</li>
