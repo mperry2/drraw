@@ -15,9 +15,9 @@ way:
 
 drraw requires:
 
-* a working perl with the CGI module.  It was originally written and tested
-  using version 5.6.1.  It is known to run fine on UNIX (with Apache) as
-  well as Windows (with Apache and IIS).
+* Apache (on UNIX or Windows) or IIS (on Windows)
+* a working perl with the CGI module and the HTML::Template module.
+  drraw was originally written and tested using version 5.6.1.
   Note that on Windows, ActivePerl 5.8.0 is required but that earlier versions
   may work as long as you comment out lines with calls to alarm().
 * The RRDtool Perl module "RRDs" is also (unsurprisingly) needed.

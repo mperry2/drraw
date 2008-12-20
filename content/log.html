@@ -8,8 +8,41 @@
 </TMPL_IF>
 </p>
 
-<table align="center" border="1">
+<table class="logtable">
 <tr><th>Date</th> <th>Item</th> <th>Title</th> <th>Updated By</th> <th>Old Title</th></tr>
-<tr><td>2008-12-12 20:11</td> <td> <a href="drraw.cgi?Mode=view;Template=1229108193.13090">t1229108193.13090</a></td> <td><a href="drraw.cgi?Mode=view;Template=1229108193.13090">Ping (external)</a></td> <td>guest [10.1.0.20]</td> <td>&nbsp;</td></tr>
-<tr><td>2008-12-12 20:10</td> <td> <a href="drraw.cgi?Mode=view;Template=1228767748.324">t1228767748.324</a></td> <td><a href="drraw.cgi?Mode=view;Template=1228767748.324">Traffic stats</a></td> <td>guest [10.1.0.20]</td> <td>&nbsp;</td></tr>
+<TMPL_LOOP NAME="loglines">
+<tr>
+    <td><TMPL_VAR NAME="timestamp"></td>
+    <td><TMPL_IF NAME="rcsurl">
+        <a href="<TMPL_VAR NAME=rcsurl>"><img src="<TMPL_VAR NAME=icontext>" border="0"></a>
+        </TMPL_IF>
+        <TMPL_IF NAME="graphurl">
+            <a href="<TMPL_VAR NAME=graphurl>"><tt><TMPL_VAR NAME="graphid"></tt></a>
+        <TMPL_ELSE>
+            <tt><TMPL_VAR NAME="graphid"></tt>
+        </TMPL_IF>
+    </td>
+    <td>
+        <TMPL_IF NAME="graphurl">
+            <a href="<TMPL_VAR NAME=graphurl>"><TMPL_VAR NAME="graphtitle"></a>
+        <TMPL_ELSE>
+            <TMPL_VAR NAME="graphtitle">
+        </TMPL_IF>
+    </td>
+    <td>
+        <TMPL_IF NAME="who">
+            <TMPL_VAR NAME="who">
+        <TMPL_ELSE>
+            &nbsp;
+        </TMPL_IF>
+    </td>
+    <td>
+        <TMPL_IF NAME="oldtitle">
+            <TMPL_VAR NAME="oldtitle">
+        <TMPL_ELSE>
+            &nbsp;
+        </TMPL_IF>
+    </td>
+</tr>
+</TMPL_LOOP>
 </table>

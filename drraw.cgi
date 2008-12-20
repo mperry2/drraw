@@ -384,6 +384,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     # Browse=Log -> Display log page
     if ( defined(param('Browse')) && param('Browse') eq 'Log' ) {
         &ShowLog;
+        print
+            header,
+            $tmpl_outer->output;
         exit 0;
     }
 
@@ -4082,11 +4085,13 @@ sub ShowLog
 
     my $tmpl_log = loadtemplate('content','log.html');
 
-    my ( %titles, @entry );
     my $page = ( defined(param('Page')) ) ? param('Page') : 0;
-    print '<p align=center>';
-    print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page - 1)}, 'Next')
-        if ( $page > 0 );
+
+    $tmpl_log->param(
+        'nextpageurl'=>&MakeURL('Browse', 'Log', 'Page', $page - 1)
+    ) if ( $page > 0 );
+
+    my ( %titles, @entry );
     while (<LOG>) {
         chomp;
         my ( $ts, $id, $who, $title ) = split(/\|/);
@@ -4094,15 +4099,12 @@ sub ShowLog
         $titles{$id} = $title;
     }
     close LOG;
-        
-    print ' ';
-    print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page + 1)},
-            'Previous')
-        if ( scalar(@entry) > 250 );
-    print
-        '</p>',
-        start_table({-border=>1, -align=>'center'}),
-        Tr(th(['Date', 'Item', 'Title', 'Updated By', 'Old Title']));
+
+    $tmpl_log->param(
+        'prevpageurl'=>&MakeURL('Browse', 'Log', 'Page', $page + 1)
+    ) if ( scalar(@entry) > 250 );
+
+    my @loglines;
 
     $page *= 50;
     while ( scalar(@entry) > 0 ) {
@@ -4110,23 +4112,32 @@ sub ShowLog
             ( shift @entry, shift @entry, shift @entry,
               shift @entry, shift @entry );
         next unless ( $page-- <= 0 );
-        my $url = &MakeURL('Mode', 'view',
-                           ( $id =~ /^g/ ) ? 'Graph'
-                           : ( $id =~ /^t/ ) ? 'Template'
-                           : 'Dashboard', substr($id, 1));
-        print
-            Tr(td(strftime("%Y-%m-%d %H:%M", localtime($ts)) .''),
-               td((-e "$saved_dir/RCS/$id,v") ? 
-                  a({-href=>MakeURL('Browse', 'Rcs', 'Id', $id)},
-                    img({-src=>$icon_text, -border=>0})) : '',
-                  (-e "$saved_dir/$id") ? a({-href=>$url}, $id) : $id),
-               td((-e "$saved_dir/$id") ? a({-href=>$url}, $title):$title),
-               td(( $who ne '' ) ? $who : '&nbsp;'),
-               td(( defined($old) && $title ne $old ) ? $old : '&nbsp;'));
+
+        my %loopvars = (
+            'timestamp' =>strftime("%Y-%m-%d %H:%M", localtime($ts)),
+            'graphid'   =>$id,
+            'graphtitle'=>$title,
+            'who'       =>$who,
+        );
+
+        if (-e "$saved_dir/RCS/$id,v") {    # RCS log available?
+            $loopvars{'rcsurl'}   = MakeURL('Browse', 'Rcs', 'Id', $id);
+            $loopvars{'icontext'} = $icon_text;
+        }
+
+        if (-e "$saved_dir/$id") {          # graph still exists?
+            $loopvars{'graphurl'} = &MakeURL('Mode', 'view',
+                ( $id =~ /^g/ ) ? 'Graph'
+                : ( $id =~ /^t/ ) ? 'Template'
+                : 'Dashboard', substr($id, 1));
+        }
+
+        $loopvars{'oldtitle'} = $old if ( defined($old) && $title ne $old );
+
+        push @loglines, \%loopvars;
         last if ( $page == -50 );
     }
-    print
-        end_table, p;
+    $tmpl_log->param('loglines'=>\@loglines);
 
     $tmpl_outer->param('content'=>$tmpl_log->output);
 }
@@ -4345,7 +4356,8 @@ sub HELP
                 { 'progname'=>'drraw.cgi',  'progversion'=>$VERSION },
                 { 'progname'=>'Perl',       'progversion'=>"$]" },
                 { 'progname'=>'CGI.pm',     'progversion'=>$CGI::VERSION },
-                { 'progname'=>'RRDs.pm',    'progversion'=>$RRDs::VERSION }
+                { 'progname'=>'RRDs.pm',    'progversion'=>$RRDs::VERSION },
+                { 'progname'=>'HTML::Template', 'progversion'=>$HTML::Template::VERSION },
             ]
             );
     $tmpl_outer->param(

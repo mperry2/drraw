@@ -20,9 +20,11 @@ content         [The content of the page itself]
 default.css
 backgroundcolor #FFD89D
 
-LOOPs:
-NAME        PARAMS              EXAMPLE
 
-IFs:
-NAME        DESCRIPTION
+Ideas for designs:
+http://www.oswd.org/design/preview/id/74
+http://www.oswd.org/design/preview/id/151
+http://www.oswd.org/design/preview/id/188
+http://www.oswd.org/design/preview/id/2428
+http://www.oswd.org/design/preview/id/3538
 

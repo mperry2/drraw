@@ -68,3 +68,14 @@ div.tag {
 div.tag a {
     color: #FF9900;
 }
+
+table.logtable {
+    border:2px gray inset;
+    margin-left:auto;
+    margin-right:auto;
+    border-collapse:collapse;
+}
+table.logtable td {
+    padding-right:1em;
+    border:1px gray solid;
+}
