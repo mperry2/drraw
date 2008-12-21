@@ -12,6 +12,20 @@
     </head>
     <body>
 
+        <table border="0" width="100%" class="navtable"><tr>
+            <td><h1><TMPL_VAR NAME="pagetitle"></h1></td>
+            <td align="right" valign="top">
+                <a href="drrawurl">[Home]</a>
+                <TMPL_IF NAME="editurl">
+                    <a href="<TMPL_VAR NAME=editurl>">[Edit]</a><br>
+                </TMPL_IF>
+                <TMPL_IF NAME="clocktime">
+                    <small><b><TMPL_VAR NAME="clocktime"></b></small><br>
+                </TMPL_IF>
+                <span id="counter"></span>
+            </td>
+        </tr></table>
+
 <!-- start of main content -->
 <TMPL_VAR NAME="content">
 <!-- end   of main content -->

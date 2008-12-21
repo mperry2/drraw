@@ -305,16 +305,10 @@ if ($error) {
 
 # We really can't do anything useful without these directories
 if ( ! -d "${tmp_dir}" || ! -d "${saved_dir}"
-     || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
-    $tmpl_error->param(
-            'errortitle'=>'Configuration problem',
-            'errormessage'=>"The directories ${tmp_dir} and ${saved_dir}".
-                ' MUST exist and be writable by the CGI user'
-            );
-    $tmpl_outer->param(
-            'pagetitle'=>'Problems',
-            'content'=>$tmpl_error->output
-            );
+    || ! -w "${tmp_dir}" || ! -w "${saved_dir}" ) {
+    &Error('Configuration problem',
+           "The directories ${tmp_dir} and ${saved_dir}".
+           ' MUST exist and be writable by the CGI user');
     print
         header,
         $tmpl_outer->output;
@@ -393,22 +387,15 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     # Browse=Rcs -> Display RCS log page
     if ( defined(param('Browse')) && param('Browse') eq 'Rcs' ) {
         &ShowRcsLog;
+        print
+            header,
+            $tmpl_outer->output;
         exit 0;
     }
 
-    if ( $level > 0 ) {
-        print
-            a({-href=>MakeURL('USERSAID', 'New')},
-              img({-src=>$icon_new, -border=>0}), ' Create a new graph'), br;
-    }
-
-    &Indexes_Load;
-    if ( $level > 0 ) {
-        print
-            a({-href=>MakeURL('USERSAID', 'New', 'Type', 'DB')},
-              img({-src=>$icon_new, -border=>0}), ' Define a new dashboard'),br
-              if ( scalar(keys(%GraphsById))+scalar(keys(%TemplatesById)) >0 );
-    }
+    # If no parameter is given to Browse=, or an unknown one, show
+    # the standard Browse page
+    $tmpl_outer->param('pagetitle'=>'Browse');
 
     # the browser only needs IndexJS
     my $tmpl_indexjs = loadtemplate('content','indexjs.html');
@@ -418,49 +405,50 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             );
     $tmpl_outer->param('cnt_js'=>$tmpl_indexjs->output);
 
+    my $tmpl_browse = loadtemplate('content','browse.html');
+    $tmpl_browse->param(
+        'iconnew'   => $icon_new,
+        'iconclosed'=> $icon_closed,
+        'iconopen'  => $icon_open,
+    );
+
+    if ( $level > 0 ) {     # only show if user has enough privs
+        $tmpl_browse->param('newgraphurl'=>MakeURL('USERSAID', 'New'));
+    }
+
+    &Indexes_Load;
+
+    if ( $level > 0 &&
+        scalar(keys(%GraphsById))+scalar(keys(%TemplatesById)) >0 ) {
+        $tmpl_browse->param('newdashboardurl'=>
+            MakeURL('USERSAID', 'New', 'Type', 'DB'));
+    }
+
     &CustomIndex(\%Index, '') if ( defined(%Index) );
 
+    $tmpl_browse->param('numbergraphs'=> scalar(keys %GraphsById));
+
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
-        print
-            '<div id="AllGraphs" style="cursor:pointer" onclick="IndexClick(this)">',
-            img({-src=>$icon_open, -border=>0, -id=>'AllGraphs-icon'}),
-            ' All Graphs (' . scalar(keys(%GraphsById)) . ')',
-            '</div>',
-            '<div id="AllGraphs-child">',
-            '<blockquote class=padless>',
-            start_table{-width=>'100%'};
-        &GraphIndex('.');
-        print
-            end_table,
-            '</blockquote></div>';
+        &GraphIndex('',$tmpl_browse);
     } else {
-        print
-            a({-href=>MakeURL('Browse', 'AllGraphs')},
-              img({-src=>$icon_closed, -border=>0}),
-              ' All Graphs (' . scalar(keys(%GraphsById)) . ')'), br;
+        $tmpl_browse->param('opengraphsurl'=> MakeURL('Browse', 'AllGraphs'));
     }
 
+    # List of templates (or "All Templates" link)
+    $tmpl_browse->param('numbertemplates'=> scalar(keys %TemplatesById));
+
     if ( defined(param('Browse')) && param('Browse') eq 'AllTemplates' ) {
-        # Templates list
-        print
-            '<div id="AllTemplates" style="cursor:pointer" onclick="IndexClick(this)">',
-            img({-src=>$icon_open, -border=>0, -id=>'AllTemplates-icon'}),
-            ' All Templates (' . scalar(keys(%TemplatesById)) . ')',
-            '</div>',
-            '<div id="AllTemplates-child">',
-            '<blockquote class=padless>',
-            start_table{-width=>'100%'};
         &Cache_Load;
-        &TemplateIndex('.');
-        print
-            end_table,
-            '</blockquote></div>';
+        &TemplateIndex('',$tmpl_browse);
     } else {
-        print
-            a({-href=>MakeURL('Browse', 'AllTemplates')},
-              img({-src=>$icon_closed, -border=>0}),
-              ' All Templates (' . scalar(keys(%TemplatesById)) . ')'), br;
+        $tmpl_browse->param('opentemplatesurl' =>
+            MakeURL('Browse', 'AllTemplates'));
     }
+
+    # [DEBUG] bail out
+    $tmpl_outer->param('content'=>$tmpl_browse->output);
+    print header, $tmpl_outer->output;
+    exit;
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
         # Dashboards list
@@ -2045,81 +2033,93 @@ sub Indexes_Save
     return 1;
 }
 
-my $silver = 0;
 sub GraphIndex
 {
-    croak 'GraphIndex(regex)' if ( scalar(@_) != 1 );
+    croak 'GraphIndex(regex,template)' if ( scalar(@_) != 2 );
+    my ($re,$template) = @_;
 
-    my $gid;
-    foreach $gid ( sort { $GraphsById{$a}{'Name'} cmp $GraphsById{$b}{'Name'} }
+    my @graphlines;
+    foreach my $gid (
+        sort { $GraphsById{$a}{'Name'} cmp $GraphsById{$b}{'Name'} }
                    keys(%GraphsById) ) {
-        next unless ( $GraphsById{$gid}{'Name'} =~ /$_[0]/ );
-        print
-            Tr({-class=>($silver++ % 2 == 0) ? 'header' : ''},
-               td(a({-href=>MakeURL('Mode', 'view', 'Graph', $gid)},
-                    '[View]'), ' ',
-                  ( $level > 0 ) ?
-                  ( $level == 2
-                    || ( defined($GraphsById{$gid}{'Owner'})
-                         && $user eq $GraphsById{$gid}{'Owner'} ) ) ?
-                  a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
-                    '[Edit/Clone]') .' '.
-                  a({-href=>MakeURL('USERSAID', 'Delete', 'Graph',$gid)},
-                    '[Delete]') .' '
-                  : '[Edit/'.
-                  a({-href=>MakeURL('USERSAID', 'Edit', 'Graph', $gid)},
-                    'Clone'). '] [Delete] '
-                  : '',
-                  b($GraphsById{$gid}{'Name'})),
-               td(''), td(''));
+        next unless ( $GraphsById{$gid}{'Name'} =~ /$re/ );
+
+        my %graphline = (
+            'viewurl'   => MakeURL('Mode', 'view', 'Graph', $gid),
+            'graphname' => $GraphsById{$gid}{'Name'}
+        );
+
+        $graphline{'editurl'} = MakeURL('USERSAID', 'Edit', 'Graph', $gid)
+            if ($level > 0);
+
+        if ($level > 1
+            || ( defined($GraphsById{$gid}{'Owner'})
+                && $user eq $GraphsById{$gid}{'Owner'} )
+            ) {
+            $graphline{'showedit'} = 'yes';
+            $graphline{'delurl'} = MakeURL('USERSAID', 'Delete', 'Graph',$gid);
+        }
+
+        push @graphlines, \%graphline;
     }
+    $template->param('graphsloop'=>\@graphlines);
 }
 
 sub TemplateIndex
 {
-    croak 'TemplateIndex(regex)' if ( scalar(@_) != 1 );
+    croak 'TemplateIndex(regex,template)' if ( scalar(@_) != 2 );
+    my ($re,$template) = @_;
 
-    my $tid;
-    foreach $tid ( sort { $TemplatesById{$a}{'Name'}
+    my @templatelines;
+    foreach my $tid ( sort { $TemplatesById{$a}{'Name'}
                           cmp $TemplatesById{$b}{'Name'} }
                    keys(%TemplatesById) ) {
-        next unless ( $TemplatesById{$tid}{'Name'} =~ /$_[0]/ );
+        next unless ( $TemplatesById{$tid}{'Name'} =~ /$re/ );
+
+        # get the number of template bases
         &TMPLFind($TemplatesById{$tid}{'Filter'},
                   $TemplatesById{$tid}{'Display'});
-        print
-            Tr({-class=>($silver++ % 2 == 0) ? 'header' : ''},
-               td(a({-href=>MakeURL('Mode', 'view', 'Template', $tid)},
-                    '[View]'), ' ',
-                  ( $level > 0 ) ?
-                  ( $level == 2
-                    || ( defined($TemplatesById{$tid}{'Owner'})
-                         && $user eq $TemplatesById{$tid}{'Owner'} ) ) ?
-                  a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
-                    '[Edit/Clone]') .' '.
-                  a({-href=>MakeURL('USERSAID', 'Delete',
-                                    'Template', $tid)},
-                    '[Delete]')
-                  : '[Edit/'.
-                  a({-href=>MakeURL('USERSAID', 'Edit', 'Template', $tid)},
-                    'Clone') .'] [Delete] '
-                  : '', ' ',
-                  b($TemplatesById{$tid}{'Name'})),
-               td({-align=>'right'}, ' (' . scalar(keys(%TMPL)) . ')'),
-               td(start_form(-method=>'GET'),
-                  submit(-name=>'Mode', -value=>'view'),
-                  '<input type=hidden name=Template value='. $tid ." />\n",
-                  ($IndexMax <= 0 || scalar(keys(%TMPL)) <= $IndexMax) ?
-                  popup_menu(-name=>'Base',
-                             -values=>[sort { $TMPL{$a} cmp $TMPL{$b} }
-                                       keys(%TMPL)],
-                             -labels=>\%TMPL) : '',
-                  end_form));
+
+        my %templateline = (
+            'viewurl' => MakeURL('Mode', 'view', 'Template', $tid),
+            'templatename' => $TemplatesById{$tid}{'Name'},
+            'numberofbases' => scalar(keys %TMPL),
+            'tid' => $tid,
+        );
+
+        $templateline{'editurl'} = MakeURL('USERSAID', 'Edit', 'Template', $tid)
+            if ($level > 0);
+
+        if ($level > 1
+            || ( defined($TemplatesById{$tid}{'Owner'})
+                && $user eq $TemplatesById{$tid}{'Owner'} )
+        ) {
+            $templateline{'showedit'} = 'yes';
+            $templateline{'delurl'} =
+                MakeURL('USERSAID', 'Delete', 'Template', $tid);
+        };
+
+        if ($IndexMax <= 0 || scalar(keys(%TMPL)) <= $IndexMax) {
+            $templateline{'scripturl'} = url(-path_info=>1, -relative=>1);
+            my @baselist;
+            foreach my $rrdfile (sort { $TMPL{$a} cmp $TMPL{$b} } keys(%TMPL)) {
+                push @baselist, {
+                    'rrdfile' =>$rrdfile,
+                    'basename'=>$TMPL{$rrdfile}
+                };
+            }
+            $templateline{'baselist'} = \@baselist;
+        }
+        push @templatelines, \%templateline;
     }
+    $template->param('templatesloop'=>\@templatelines);
 }
 
 sub DashBoardIndex
 {
     croak 'DashBoardIndex(regex)' if ( scalar(@_) != 1 );
+
+    my $silver;
 
     my $did;
     foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
@@ -4144,40 +4144,46 @@ sub ShowLog
 
 sub ShowRcsLog
 {
-    print h2('RCS Log');
-
     if ( ! $use_rcs ) {
         &Error("Rcs module is missing.");
-    } elsif ( !defined(param('Id')) || param('Id') !~ /^([tgd]\d+\.\d+)$/ ) {
-        &Error("Invalid Request");
-    } else {
-        my $rcs = new Rcs;
-        $rcs->file($1);
-        $rcs->workdir($saved_dir);
-        $rcs->rcsdir($saved_dir .'/RCS');
-        my @rlog = $rcs->rlog;
-
-        my $show = 0;
-        print start_ul;
-        while ( scalar(@rlog) > 0 ) {
-            $_ = shift @rlog;
-            chomp;
-            $show = 1 if ( /^revision / );
-            next unless ( $show );
-            next if ( /^[-=]+$/ );
-            if ( /^revision (\S+)$/ ) {
-                print '<li> revision '. b($1);
-            } elsif ( /^date: ([^;]+); +author: ([^;]+);/ ) {
-                print ' on '. b($1) .' by '. b($2) .'<br>';
-            } else {
-                print;
-            }
-        }
-        print end_ul;
+        return;
     }
-    print
-        $footer,
-        end_html;
+    if ( !defined(param('Id')) || param('Id') !~ /^([tgd]\d+\.\d+)$/ ) {
+        &Error("Invalid Request");
+        return;
+    }
+
+    my $rcs = new Rcs;
+    $rcs->file($1);
+    $rcs->workdir($saved_dir);
+    $rcs->rcsdir($saved_dir .'/RCS');
+    my @rlog = $rcs->rlog;
+
+    my $tmpl_rcslog=loadtemplate('content','rcslog.html');
+
+    my @loglines;
+    my $show = 0;
+    while ( scalar(@rlog) > 0 ) {
+        $_ = shift @rlog;
+        chomp;
+        $show = 1 if ( /^revision / );
+        next unless ( $show );
+        next if ( /^[-=]+$/ );
+
+        my %loopvars;
+        if ( /^revision (\S+)$/ ) {
+            $loopvars{'revision'} = $1;
+        } elsif ( /^date: ([^;]+); +author: ([^;]+);/ ) {
+            $loopvars{'date'} = $1;
+            $loopvars{'user'} = $2;
+        } else {
+            $loopvars{'description'} = $_;
+        }
+        push @loglines, \%loopvars;
+    }
+
+    $tmpl_rcslog->param('loglines'=>\@loglines);
+    $tmpl_outer->param('content'=>$tmpl_rcslog->output);
 }
 
 #
@@ -4331,7 +4337,8 @@ sub IsNum
 
 sub Error
 {
-    croak 'Error(text)' if ( scalar(@_) != 1 );
+    croak 'Error(title[,message])' if ( scalar(@_) < 1 );
+    my ($title, $message) = @_;
 
     if ( defined(param('Mode')) && param('Mode') eq 'show' ) {
         carp 'Error while producing image: Mode=show, ' .
@@ -4339,8 +4346,12 @@ sub Error
               : 'Template=' . param('Template') )
             . ': ' . $_[0];
     } else {
-        print
-            p({-class=>'error', -align=>'center'}, $_[0]);
+        $tmpl_error->param('errortitle'=>$title);
+        $tmpl_error->param('errormessage'=>$message) if $message;
+        $tmpl_outer->param(
+                'pagetitle'=>'Error',
+                'content'=>$tmpl_error->output
+                );
     }
 }
 
@@ -4378,7 +4389,10 @@ sub loadtemplate ($$) {
         $fullname = "content/$file";
     }
 
-    $tmpl = HTML::Template->new(filename=>$fullname) if $fullname;
+    $tmpl = HTML::Template->new(
+        'filename'=>$fullname,
+        'loop_context_vars'=>1, # provides __first__, __odd__,...
+    ) if $fullname;
 
     # if we got an error, we can't rely on templating, so freak out
     unless ($tmpl) {

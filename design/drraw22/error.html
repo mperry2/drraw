@@ -1,2 +1,4 @@
 <h2><TMPL_VAR NAME="errortitle"></h2>
-<p><TMPL_VAR NAME="errormessage"></p>
+<TMPL_IF NAME="errormessage">
+    <p><TMPL_VAR NAME="errormessage"></p>
+</TMPL_IF>

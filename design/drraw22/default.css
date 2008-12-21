@@ -79,3 +79,30 @@ table.logtable td {
     padding-right:1em;
     border:1px gray solid;
 }
+
+table.navtable a {
+    font-weight:bold;
+}
+#counter {
+    font-size:small;
+}
+
+.icon {
+    border:0px;
+}
+
+table.browsetable td.button {
+    width:3em;
+}
+table.browsetable form {
+    margin-top:0em;
+    margin-bottom:0em;
+}
+
+/* for alternating colors of lines in tables */
+.line1 {
+    background-color: #FF9900;
+}
+.line2 {
+}
+
