@@ -1,0 +1,93 @@
+<!-- "NEW" links -->
+<TMPL_IF NAME="newgraphurl">
+    <a href="<TMPL_VAR NAME=newgraphurl>">
+        <img src="<TMPL_VAR NAME=iconnew>" class="icon" alt="[New]">
+        Create a new graph
+    </a><br>
+</TMPL_IF>
+<TMPL_IF NAME="newdashboardurl">
+    <a href="<TMPL_VAR NAME=newdashboardurl>">
+        <img src="<TMPL_VAR NAME=iconnew>" class="icon" alt="[New]">
+        Define a new dashboard
+    </a><br>
+</TMPL_IF>
+
+<!-- Graphs section -->
+<TMPL_IF NAME="opengraphsurl">
+    <a href="<TMPL_VAR NAME=opengraphsurl>">
+        <img src="<TMPL_VAR NAME=iconclosed>" class="icon" alt="[List]">
+        All Graphs (<TMPL_VAR NAME="numbergraphs">)
+    </a><br>
+<TMPL_ELSE>
+    <div id="AllGraphs" style="cursor:pointer" onclick="IndexClick(this)">
+        <img src="<TMPL_VAR NAME=iconopen>" class="icon" id="AllGraphs-icon" alt="[Hide]">
+        All Graphs (<TMPL_VAR NAME="numbergraphs">)
+    </div>
+    <div id="AllGraphs-child"><blockquote class="padless">
+        <table width="100%" class="browsetable">
+        <TMPL_LOOP NAME="graphsloop">
+        <tr class="line<TMPL_IF NAME="__odd__">1<TMPL_ELSE>2</TMPL_IF>">
+            <td class="button"><a href="<TMPL_VAR NAME=viewurl>">[View]</a></td>
+            <td class="button"><TMPL_IF NAME="editurl">
+                    <TMPL_IF NAME="showedit">
+                        <a href="<TMPL_VAR NAME=editurl>">[Edit/Clone]</a>
+                    <TMPL_ELSE>
+                        [Edit/<a href="<TMPL_VAR NAME=editurl>">Clone]</a>
+                    </TMPL_IF>
+            <TMPL_ELSE>
+                    [Edit/Clone]
+            </TMPL_IF></td>
+            <td class="button"><TMPL_IF NAME="delurl">
+                <a href="<TMPL_VAR NAME=delurl>">[Delete]</a>
+            <TMPL_ELSE>
+                [Delete]
+            </TMPL_IF></td>
+            <td><b><TMPL_VAR NAME="graphname"></b></td>
+        </TMPL_LOOP>
+    </table></blockquote></div>
+</TMPL_IF>
+
+<!-- Templates section -->
+<TMPL_IF NAME="opentemplatesurl">
+    <a href="<TMPL_VAR NAME=opentemplatesurl>">
+        <img src="<TMPL_VAR NAME=iconclosed>" class="icon" alt="[List]">
+        All Templates (<TMPL_VAR NAME="numbertemplates">)
+    </a><br>
+<TMPL_ELSE>
+    <div id="AllTemplates" style="cursor:pointer" onclick="IndexClick(this)">
+        <img src="<TMPL_VAR NAME=iconopen>" class="icon" id="AllTemplates-icon" alt="[Hide]">
+        All Templates (<TMPL_VAR NAME="numbertemplates">)
+    </div>
+    <div id="AllTemplates-child"><blockquote class="padless">
+        <table width="100%" class="browsetable">
+        <TMPL_LOOP NAME="templatesloop">
+        <tr class="line<TMPL_IF NAME="__odd__">1<TMPL_ELSE>2</TMPL_IF>">
+            <td class="button"><a href="<TMPL_VAR NAME=viewurl>">[View]</a></td>
+            <td class="button"><TMPL_IF NAME="editurl">
+                    <TMPL_IF NAME="showedit">
+                        <a href="<TMPL_VAR NAME=editurl>">[Edit/Clone]</a>
+                    <TMPL_ELSE>
+                        [Edit/<a href="<TMPL_VAR NAME=editurl>">Clone]</a>
+                    </TMPL_IF>
+            <TMPL_ELSE>
+                    [Edit/Clone]
+            </TMPL_IF></td>
+            <td class="button"><TMPL_IF NAME="delurl">
+                <a href="<TMPL_VAR NAME=delurl>">[Delete]</a>
+            <TMPL_ELSE>
+                [Delete]
+            </TMPL_IF></td>
+            <td><b><TMPL_VAR NAME="templatename"></b></td>
+            <td>(<TMPL_VAR NAME="numberofbases">)</td>
+            <td><TMPL_IF NAME="baselist"><form method="get" action="<TMPL_VAR NAME=scripturl>">
+                    <input type="submit" name="Mode" value="view">
+                    <input type="hidden" name="Template" value="<TMPL_VAR NAME=tid>">
+                    <select name="Base"><TMPL_LOOP NAME="baselist"><option value="<TMPL_VAR NAME=rrdfile>"><TMPL_VAR NAME="basename"></option>
+                    </TMPL_LOOP></select>
+                </form></TMPL_IF>
+            </td>
+        </tr>
+        </TMPL_LOOP>
+    </table></blockquote></div>
+</TMPL_IF>
+

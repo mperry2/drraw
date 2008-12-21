@@ -1,0 +1,12 @@
+<h2>RCS Log</h2>
+<ul>
+    <TMPL_LOOP NAME="loglines">
+    <li>
+        revision <b><TMPL_VAR NAME="revision"></b>
+        on <b><TMPL_VAR NAME="date"></b>
+        by <b><TMPL_VAR NAME="user"></b><br>
+        <TMPL_VAR NAME="description">
+    </li>
+    </TMPL_LOOP>
+</ul>
+
