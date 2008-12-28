@@ -43,7 +43,7 @@
                 [Delete]
             </TMPL_IF></td>
             <td><b><TMPL_VAR NAME="graphname"></b></td>
-        </TMPL_LOOP>
+        </tr></TMPL_LOOP>
     </table></blockquote></div>
 </TMPL_IF>
 
@@ -91,3 +91,71 @@
     </table></blockquote></div>
 </TMPL_IF>
 
+<!-- Dashboards section -->
+<TMPL_IF NAME="opendashbsurl">
+    <a href="<TMPL_VAR NAME=opendashbsurl>">
+        <img src="<TMPL_VAR NAME=iconclosed>" class="icon" alt="[List]">
+        All Dashboards (<TMPL_VAR NAME="numberdashbs">)
+    </a><br>
+<TMPL_ELSE>
+    <div id="AllDashboards" style="cursor:pointer" onclick="IndexClick(this)">
+        <img src="<TMPL_VAR NAME=iconopen>" class="icon" id="AllDashboards-icon" alt="[Hide]">
+        All Dashboards (<TMPL_VAR NAME="numberdashbs">)
+    </div>
+    <div id="AllDashboards-child"><blockquote class="padless">
+        <table width="100%" class="browsetable">
+        <TMPL_LOOP NAME="dashbsloop">
+        <tr class="line<TMPL_IF NAME="__odd__">1<TMPL_ELSE>2</TMPL_IF>">
+            <td class="button"><a href="<TMPL_VAR NAME=viewurl>">[View]</a></td>
+            <td class="button"><TMPL_IF NAME="editurl">
+                    <TMPL_IF NAME="showedit">
+                        <a href="<TMPL_VAR NAME=editurl>">[Edit/Clone]</a>
+                    <TMPL_ELSE>
+                        [Edit/<a href="<TMPL_VAR NAME=editurl>">Clone]</a>
+                    </TMPL_IF>
+            <TMPL_ELSE>
+                    [Edit/Clone]
+            </TMPL_IF></td>
+            <td class="button"><TMPL_IF NAME="delurl">
+                <a href="<TMPL_VAR NAME=delurl>">[Delete]</a>
+            <TMPL_ELSE>
+                [Delete]
+            </TMPL_IF></td>
+            <td><b><TMPL_VAR NAME="dashbname"></b></td>
+            <td><TMPL_IF NAME="nrdbtmpl">(<TMPL_VAR NAME="nrdbtmpl">)</TMPL_IF></td>
+            <td><form method="get" action="<TMPL_VAR NAME=scripturl>">
+                    <input type="submit" name="Mode" value="view">
+                    <input type="hidden" name="Dashboard" value="<TMPL_VAR NAME=did>">
+                    <TMPL_IF NAME="baselist">
+                    <select name="Base">
+                        <TMPL_LOOP NAME="baselist"><option value="<TMPL_VAR NAME=rrdfile>"><TMPL_VAR NAME="basename"></option>
+                    </TMPL_LOOP></select>
+                    <TMPL_ELSE>
+                        <TMPL_UNLESS NAME="nrdbtmpl">
+                            with filter: <input type="text" name="Filter">
+                        </TMPL_UNLESS>
+                    </TMPL_IF>
+            </form></td>
+        </tr></TMPL_LOOP>
+    </table></blockquote></div>
+</TMPL_IF>
+
+<!-- Various links -->
+<TMPL_IF NAME="logurl">
+    <a href="<TMPL_VAR NAME=logurl>">
+        <img src="<TMPL_VAR NAME=icontext>" class="icon" alt="[Show]">
+        ChangeLog
+    </a><br>
+</TMPL_IF>
+<TMPL_IF NAME="helpurl">
+    <a href="<TMPL_VAR NAME=helpurl>">
+        <img src="<TMPL_VAR NAME=iconhelp>" class="icon" alt="[Show]">
+        Help
+    </a><br>
+</TMPL_IF>
+<TMPL_IF NAME="reportbugurl">
+<a href="<TMPL_VAR NAME=reportbugurl>">
+        <img src="<TMPL_VAR NAME=iconbug>" class="icon" alt="[Show]">
+        How to report a bug in drraw
+    </a><br>
+</TMPL_IF>

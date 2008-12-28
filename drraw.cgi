@@ -410,6 +410,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
         'iconnew'   => $icon_new,
         'iconclosed'=> $icon_closed,
         'iconopen'  => $icon_open,
+        'icontext'  => $icon_text,
+        'iconhelp'  => $icon_help,
+        'iconbug'   => $icon_bug,
     );
 
     if ( $level > 0 ) {     # only show if user has enough privs
@@ -424,10 +427,11 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             MakeURL('USERSAID', 'New', 'Type', 'DB'));
     }
 
+    # [FIXME] this needs templating
     &CustomIndex(\%Index, '') if ( defined(%Index) );
 
+    # List of graphs (or "All Graphs" link)
     $tmpl_browse->param('numbergraphs'=> scalar(keys %GraphsById));
-
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
         &GraphIndex('',$tmpl_browse);
     } else {
@@ -436,7 +440,6 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     # List of templates (or "All Templates" link)
     $tmpl_browse->param('numbertemplates'=> scalar(keys %TemplatesById));
-
     if ( defined(param('Browse')) && param('Browse') eq 'AllTemplates' ) {
         &Cache_Load;
         &TemplateIndex('',$tmpl_browse);
@@ -445,56 +448,29 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             MakeURL('Browse', 'AllTemplates'));
     }
 
-    # [DEBUG] bail out
+    # List of dashboards (or "All Dashboards" link)
+    $tmpl_browse->param('numberdashbs'=>scalar(keys %BoardsById));
+    if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
+        &Cache_Load;
+        &DashBoardIndex('',$tmpl_browse);
+    } else {
+        $tmpl_browse->param('opendashbsurl'=> MakeURL('Browse', 'AllDashboards'));
+    }
+
+    # Link to log and help page
+    $tmpl_browse->param(
+        'logurl'    => MakeURL('Browse', 'Log'),
+        'helpurl'   => MakeURL('Browse', 'Help')
+    ) if $level>0;
+
+    # "Report a bug" link
+    $tmpl_browse->param(
+        'reportbugurl'  => MakeURL('Browse', 'Help') . '#contact'
+    ) if $level>1;
+
     $tmpl_outer->param('content'=>$tmpl_browse->output);
     print header, $tmpl_outer->output;
-    exit;
 
-    if ( defined(param('Browse')) && param('Browse') eq 'AllDashboards' ) {
-        # Dashboards list
-        print
-            '<div id="AllDashboards" style="cursor:pointer" onclick="IndexClick(this)">',
-            img({-src=>$icon_open, -border=>0, -id=>'AllDashboards-icon'}),
-              ' All Dashboards (' . scalar(keys(%BoardsById)) . ')',
-            '</div>',
-            '<div id="AllDashboards-child">',
-            '<blockquote class=padless>',
-            start_table{-width=>'100%'};
-        &Cache_Load;
-        &DashBoardIndex('.');
-        print
-            end_table,
-            '</blockquote></div>';
-    } else {
-        print
-            a({-href=>MakeURL('Browse', 'AllDashboards')},
-              img({-src=>$icon_closed, -border=>0}),
-              ' All Dashboards (' . scalar(keys(%BoardsById)) . ')'), br;
-    }
-
-    if ( $level > 0 ) {
-        # Link to log page
-        print
-            a({-href=>MakeURL('Browse', 'Log')},
-              img({-src=>$icon_text, -border=>0}), ' ChangeLog'), br;
-        # Link to help page
-        print
-            a({-target=>'drrawhelp', -href=>MakeURL('Browse', 'Help')},
-              img({-src=>$icon_help, -border=>0}), ' Help'), br;
-    }
-
-    if ( $level > 1 ) {
-        # For level 2 users,
-        #	"Report a bug" link
-        print
-            a({-target=>'drrawhelp',
-               href=>MakeURL('Browse', 'Help') . '#contact'},
-              img({-src=>$icon_bug, -border=>0}), ' Report a bug, ...'), br;
-    }
-
-    print
-        $footer,
-        end_html;
 } elsif ( (defined(param('Graph')) || defined(param('Template'))
             || defined(param('Dashboard')) ) && defined(param('Mode')) ) {
     #
@@ -2117,60 +2093,56 @@ sub TemplateIndex
 
 sub DashBoardIndex
 {
-    croak 'DashBoardIndex(regex)' if ( scalar(@_) != 1 );
+    croak 'DashBoardIndex(regex,template)' if ( scalar(@_) != 2 );
+    my ($re,$template) = @_;
 
-    my $silver;
-
-    my $did;
-    foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
-                   keys(%BoardsById) ) {
+    my @dashblines;
+    foreach my $did (
+        sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
+                    keys(%BoardsById) ) {
         next unless ( $BoardsById{$did}{'Name'} =~ /$_[0]/ );
         &BoardFind($did);
-        my @extra;
-        if ( defined($BoardsById{$did}{'Filters'}) ) {
-            $extra[0] = ' (' . scalar(keys(%DBTMPL)) . ')';
-            $extra[1] =
-                start_form(-method=>'GET') .
-                submit(-name=>'Mode', -value=>'view') .
-                '<input type=hidden name=Dashboard value='. $did ." />\n";
-            $extra[1] .= popup_menu(-name=>'Base',
-                                    -values=>[sort keys(%DBTMPL)])
-                if ($IndexMax <= 0 || scalar(keys(%DBTMPL)) <= $IndexMax);
-            $extra[1] .= end_form;
-        } else {
-            $extra[0] = '';
-            $extra[1] =
-                start_form(-method=>'GET') .
-                submit(-name=>'Mode', -value=>'view') .
-                ' with filter: ' .
-                '<input type=hidden name=Dashboard value='. $did ." />" .
-                textfield(-name=>'Filter', -default=>'') .
-                end_form;
+
+        my %dashbline = (
+            'viewurl'   => MakeURL('Mode', 'view', 'Dashboard', $did),
+            'dashbname' => $BoardsById{$did}{'Name'},
+            'did'       => $did
+        );
+
+        $dashbline{'editurl'} = MakeURL('USERSAID', 'Edit', 'Type', 'DB',
+            'Dashboard', $did) if ($level > 0);
+
+        if ($level > 1
+            || ( defined($BoardsById{$did}{'Owner'})
+                && $user eq $BoardsById{$did}{'Owner'} )
+            ) {
+            $dashbline{'showedit'} = 'yes';
+            $dashbline{'delurl'} = MakeURL('USERSAID', 'Delete', 'Type', 'DB',
+                'Dashboard', $did);
         }
-        print
-            Tr({-class=>($silver++ % 2 == 0) ? 'header' : ''},
-               td(a({-href=>MakeURL('Mode', 'view', 'Dashboard', $did)},
-                    '[View]'), ' ',
-                  ( $level > 0 ) ?
-                  ( $level == 2
-                    || ( defined($BoardsById{$did}{'Owner'})
-                         && $user eq $BoardsById{$did}{'Owner'} ) ) ?
-                  a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                    'Dashboard', $did)},
-                    '[Edit/Clone]') .' '.
-                  a({-href=>MakeURL('USERSAID', 'Delete', 'Type', 'DB',
-                                    'Dashboard', $did)},
-                    '[Delete]')
-                  : '[Edit/'.
-                  a({-href=>MakeURL('USERSAID', 'Edit', 'Type', 'DB',
-                                    'Dashboard', $did)}, 'Clone')
-                  .'] [Delete] '
-                  : '', ' ',
-                  b($BoardsById{$did}{'Name'}),
-                  td({-align=>'right'}, $extra[0]),
-                  td($extra[1])));
+
+        # [FIXME] I have no idea what this is about, var-names might be wrong
+        $dashbline{'scripturl'} = url(-path_info=>1, -relative=>1);
+        if ( defined($BoardsById{$did}{'Filters'}) ) {
+            $dashbline{'nrdbtmpl'} = scalar(keys %DBTMPL);
+            if ($IndexMax <= 0 || scalar(keys(%DBTMPL)) <= $IndexMax) {
+                my @baselist;
+                # [FIXME] original had no sort-sub, just "sort keys"
+                foreach my $rrdfile (sort { $DBTMPL{$a} cmp $DBTMPL{$b} } keys(%DBTMPL)) {
+                    push @baselist, {
+                        'rrdfile' =>$rrdfile,
+                        'basename'=>$DBTMPL{$rrdfile}
+                    };
+                }
+                $dashbline{'baselist'} = \@baselist;
+            }
+        }
+
+        push @dashblines, \%dashbline;
     }
+    $template->param('dashbsloop'=>\@dashblines);
 }
+
 
 sub CustomIndex
 {
