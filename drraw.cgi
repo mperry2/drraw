@@ -279,9 +279,10 @@ $tmpl_css->param('backgroundcolor'=>$bgColor);
 # so we can then pre-fill the main template with it
 my $tmpl_outer = loadtemplate('design','outer.html');
 $tmpl_outer->param(
-        shorttitle=>'drraw',
-        'csscode'=>$tmpl_css->output,
-        'cnt_tag'=>$tmpl_tag->output
+        'shorttitle'=>'drraw',
+        'scripturl' =>url(-path_info=>1, -relative=>1),
+        'csscode'   =>$tmpl_css->output,
+        'cnt_tag'   =>$tmpl_tag->output
         );
 # the error box template
 my $tmpl_error = loadtemplate('design','error.html');
@@ -483,7 +484,9 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
     if ( param('Mode') eq 'view' ) {
         # Mode=view -> HTML page
+        # my $tmpl_view = loadtemplate('content','view.html');
         &Indexes_Load;
+
         # Make sure that whatever was requested exists..
         if ( defined(param('Graph'))
              && !defined($GraphsById{param('Graph')}) ) {
