@@ -1,6 +1,7 @@
 <script language="JavaScript" type="text/javascript">
 var ViewerStart;
-var ViewerRefresh;
+var ViewerRefresh = 900;
+
 function ViewerCountdown(target) {
   if (!ViewerStart || !ViewerRefresh)
       return;
@@ -36,5 +37,6 @@ function ViewerCountdown(target) {
       setTimeout("ViewerCountdown(thetarget)", 1000);
   }
 }
-</script>
 
+setTimeout("ViewerCountdown('counter')", 1000);
+</script>

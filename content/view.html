@@ -1,0 +1,30 @@
+<!-- pre-defined ranges (only for dashboards) -->
+<p align=center><b> [Past 2 Hours] </b><a href="drraw.cgi?Mode=view;Dashboard=1228762981.29764;View=1;Filter="> [Past Day] </a><a href="drraw.cgi?Mode=view;Dashboard=1228762981.29764;View=2;Filter="> [Past Week] </a></p>
+
+<!-- start/end-form -->
+<form method="get" action="/drraw/drraw.cgi?Mode=view;Graph=1228762452.29450;View=-1" enctype="application/x-www-form-urlencoded" align="center">
+Start: <input type="text" name="Start">
+End:   <input type="text" name="End"><br>
+
+<!-- filter only for dashboards -->
+Filter: <input type="text" name="Filter" >
+
+<!-- shifting only for graphs -->
+Shift: <input type="text" name="Shift">
+Count: <input type="text" name="Count" size="2">
+
+</form>
+
+<form method="get" action="/drraw/drraw.cgi?Template=1228766783.32065&amp;Base=%2Fdata%2Ftmp%2Fsrc%2Fcollect_rrd%2Frrd%2F%2Fomnius_interface_errors-ppp0.rrd&amp;Mode=view" enctype="application/x-www-form-urlencoded" align="center">
+<input type=hidden name=Template value=1228766783.32065 />
+<p align="center"><select name="Base" >
+<option value="/data/tmp/src/collect_rrd/rrd//omnius_interface_packets-br-lan.rrd">br-lan on omnius</option>
+<option selected value="/data/tmp/src/collect_rrd/rrd//omnius_interface_errors-ppp0.rrd">ppp0 on omnius</option>
+</select> <input type="submit" name="Mode" value="view" ></p></form>
+
+
+<p align="center"><a href="drraw.cgi?Mode=view;Graph=1228762452.29450;View=0"><img border="0" align="center" src="drraw.cgi?Mode=show;Graph=g1228762452.29450;Start=end%20-%20120%20minutes" onerror="this.onerror=null; this.src=&quot;/icons/unknown.gif&quot;"></a> <br> <b>Past 2 Hours</b></p>
+<p align="center"><a href="drraw.cgi?Mode=view;Graph=1228762452.29450;View=1"><img border="0" align="center" src="drraw.cgi?Mode=show;Graph=g1228762452.29450;Start=end%20-%2026%20hours" onerror="this.onerror=null; this.src=&quot;/icons/unknown.gif&quot;"></a> <br> <b>Past Day</b></p>
+<p align="center"><a href="drraw.cgi?Mode=view;Graph=1228762452.29450;View=2"><img border="0" align="center" src="drraw.cgi?Mode=show;Graph=g1228762452.29450;Start=end%20-%208%20days" onerror="this.onerror=null; this.src=&quot;/icons/unknown.gif&quot;"></a> <br> <b>Past Week</b></p>
+
+
