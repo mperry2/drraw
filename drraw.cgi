@@ -67,7 +67,8 @@ $ENV{'PATH'} = '/bin:/usr/bin';
 use vars qw ( $title $header $footer
               %datadirs $dsfilter_def @rranames %rranames $vrefresh $drefresh
               @dv_def @dv_name @dv_secs $gformat $maxtime $crefresh
-              $use_rcs $saved_dir $clean_cache $tmp_dir $ERRLOG %users
+              $use_rcs $use_pnp4nagios
+              $saved_dir $clean_cache $tmp_dir $ERRLOG %users
               %Index $IndexMax $icon_new $icon_closed $icon_open $icon_text
               $icon_help $icon_bug $icon_link
               %colors
@@ -577,6 +578,17 @@ if ( $use_rcs && -d "${saved_dir}/RCS" && -w "${saved_dir}/RCS" ) {
     }
 } else {
     $use_rcs = 0;
+}
+
+# Check whether we should make an effort to use pnp4nagios XML data
+if ( $use_pnp4nagios ) {
+    eval { require XML::Simple; import XML::Simple; };
+    if ( $@ ) {
+        warn "Unable to load XML::Simple: $@\n";
+        $use_pnp4nagios = 0;
+    }
+} else {
+    $use_pnp4nagios = 0;
 }
 
 # Check whether MD5 is available for caching
@@ -4478,6 +4490,19 @@ sub DSNew
     param("${name}_DS", $DSname);
     param("${name}_RRA", $CFname);
     param("${name}_Seq", scalar(keys(%DS))+1);
+    if ( $use_pnp4nagios ) {
+        my ( $xml_file, $xml, $data_xml, $ds_xml );
+        $xml = new XML::Simple;
+        $xml_file = $rrdfile;
+        if ( $xml_file =~ s/rrd$/xml/g ) {
+            $data_xml = $xml->XMLin($xml_file);
+            foreach $ds_xml ( @{$data_xml->{DATASOURCE}} ) {
+                if ( $DSname == $ds_xml->{DS} ) {
+                    $DSname = $ds_xml->{NAME};
+                }
+            }
+        }
+    }
     param("${name}_Label", "$DSname $CFname");
     param("${name}_Width", '');
     param("${name}_CDEF", '');
