@@ -291,9 +291,9 @@ if ( scalar(grep(/\/$/, keys(%datadirs))) > 0 ) {
     exit 1;
 }
 
-my $VERSION = '2.2b1';
-my $REVISION = '$LastChangedRevision$';  $REVISION =~ s/[^.0-9]+//g;
-my $RELEASE = '1529';
+my $VERSION = '2.2b2';
+my $REVISION = '$LastChangedRevision$';  $REVISION =~ s/[^0-9]+//g;
+my $RELEASE = '1570';
 $VERSION = 'SVN-SNAPSHOT ['. $REVISION .' post '. $VERSION .']'
     unless ( $REVISION eq $RELEASE );
 my $DEBUG = 0;
