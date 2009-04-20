@@ -1,6 +1,10 @@
 $Id$
 
 Changes since 2.2b1 [2008-10-06]:
+- $symlink_behavior to allow user to alter RRD data file discovery behavior:
+  - 'follow' to have drraw.cgi (File::Find) die on duplicate RRD DB links
+  - 'follow_skip' to have drraw.cgi (File::Find) ignore duplicate RRD DB links
+  - 'follow_fast' to have drraw.cgi (File::Find) accept duplicate RRD DB links
 - Added pnp4nagios awareness (courtesy of Jeremy Jacquier-Roux).
 - Dashboards weren't always sorted.
 - Updated logic to prevent Data Source Templates from skipping too many files.

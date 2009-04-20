@@ -79,6 +79,11 @@ $title = 'Draw Round Robin Archives on the Web';
 $header = '';
 $footer = '';
 
+# Follow by default; this will die with an error
+# if multiple names exist for the same directory;
+# other options are follow_fast and follow_skip
+my $symlink_behavior = 'follow';
+
 # *.rrd and *.evt file list sorting function
 sub datafnsort {
     if ( defined(&mydatafnsort) ) {
@@ -2621,7 +2626,7 @@ sub DBFind
     @rrdfiles = ();
     @evtfiles = ();
     alarm(0); # This may take a while, and that'd be okay..
-    find({wanted=>\&DBFinder, no_chdir=>1, follow=>1,
+    find({wanted=>\&DBFinder, no_chdir=>1, $symlink_behavior => 1,
           untaint=>1, # Untaint, lame...
           untaint_pattern=>qr|^([-+@\w./:]+)$|}, keys(%datadirs));
     alarm($maxtime);
