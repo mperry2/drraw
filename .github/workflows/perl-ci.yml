@@ -1,0 +1,34 @@
+name: Perl CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  syntax-and-critic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Perl dependencies and Perl::Critic
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            perl \
+            libperl-critic-perl \
+            libcgi-pm-perl \
+            librrds-perl
+
+      - name: Syntax check (perl -c)
+        run: |
+          set -euo pipefail
+          find . -maxdepth 3 -type f \( -name '*.pl' -o -name '*.pm' -o -name '*.cgi' \) -print0 \
+            | xargs -0 -I{} perl -Ilib -T -c "{}"
+
+      - name: Run perlcritic
+        run: |
+          set -euo pipefail
+          perlcritic --profile .perlcriticrc .
