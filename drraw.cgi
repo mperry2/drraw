@@ -2049,13 +2049,13 @@ sub Cache_Load
 
     if ( -f "${tmp_dir}/rrdfiles" ) {
         if ( time - (stat("${tmp_dir}/rrdfiles"))[9] < $crefresh ) {
-            open CACHE, '<', "${tmp_dir}/rrdfiles"
+            open my $rrd_fh, '<', "${tmp_dir}/rrdfiles"
                 or die "Could not load saved cache (rrdfiles): $!\n";
-            while (<CACHE>) {
+            while (<$rrd_fh>) {
                 chomp;
                 push @rrdfiles, $_;
             }
-            close CACHE;
+            close $rrd_fh;
         }
     }
 
@@ -2066,13 +2066,13 @@ sub Cache_Load
 
     if ( -f "${tmp_dir}/evtfiles" ) {
         if ( time - (stat("${tmp_dir}/evtfiles"))[9] < 3600 ) {
-            open CACHE, '<', "${tmp_dir}/evtfiles"
+            open my $evt_fh, '<', "${tmp_dir}/evtfiles"
                 or die "Could not load saved cache (evtfiles): $!\n";
-            while (<CACHE>) {
+            while (<$evt_fh>) {
                 chomp;
                 push @evtfiles, $_;
             }
-            close CACHE;
+            close $evt_fh;
         }
     }
 
@@ -2081,30 +2081,30 @@ sub Cache_Load
 
 sub Cache_Save
 {
-    if ( !open(CACHE, '>', "${tmp_dir}/rrdfiles.$$") ) {
+    if ( !open(my $rrd_fh, '>', "${tmp_dir}/rrdfiles.$$") ) {
         &Error("Could not save cache (evtfiles): $!\n");
         return;
     }
 
     my $entry;
     foreach $entry ( @rrdfiles ) {
-        print CACHE $entry . "\n";
+        print $rrd_fh $entry . "\n";
     }
-    close CACHE;
+    close $rrd_fh;
     if ( !rename("${tmp_dir}/rrdfiles.$$", "${tmp_dir}/rrdfiles") ) {
         unlink "${tmp_dir}/rrdfiles.$$";
         &Error("Could not save cache (evtfiles): $!\n");
     }
 
-    if ( !open(CACHE, '>', "${tmp_dir}/evtfiles.$$") ) {
+    if ( !open(my $evt_fh, '>', "${tmp_dir}/evtfiles.$$") ) {
         &Error("Could not save cache (evtfiles): $!\n");
         return;
     }
 
     foreach $entry ( @evtfiles ) {
-        print CACHE $entry . "\n";
+        print $evt_fh $entry . "\n";
     }
-    close CACHE;
+    close $evt_fh;
     if ( !rename("${tmp_dir}/evtfiles.$$", "${tmp_dir}/evtfiles") ) {
         unlink "${tmp_dir}/evtfiles.$$";
         &Error("Could not save cache (evtfiles): $!\n");
@@ -2115,16 +2115,16 @@ sub Indexes_Load
 {
     my $cnt = 0;
     while ( $cnt++ < 3 ) {
-        last if (sysopen(LOCK, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
+        last if (sysopen(my $lock_fh, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
         sleep 5;
     }
-    close LOCK;
+    close $lock_fh;
     # We try, but force the lock if necessary..
 
     if ( -f "${saved_dir}/index" ) {
-        open INDEX, '<', "${saved_dir}/index"
+        open my $index_fh, '<', "${saved_dir}/index"
             or die "Could not load saved index: $!\n";
-        while (<INDEX>) {
+        while (<$index_fh>) {
             chomp;
             if ( /^g(\d+\.\d+):(.+)$/ ) {
                 $GraphsById{$1}{'Name'} = $2 if ( -f "${saved_dir}/g${1}" );
@@ -2160,7 +2160,7 @@ sub Indexes_Load
                 &Error("Bad index entry: $_\n");
             }
         }
-        close INDEX;
+        close $index_fh;
     }
 
     unlink "${saved_dir}/LCK.index";
@@ -2178,13 +2178,13 @@ sub Indexes_Save
 
     my $cnt = 0;
     while ( $cnt++ < 3 ) {
-        last if (sysopen(LOCK, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
+        last if (sysopen($lock_fh, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
         sleep 5;
     }
-    close LOCK;
+    close $lock_fh;
     # We try, but force the lock if necessary..
 
-    if ( $type ne 'drraw' && !open(LOG, '>>', "${saved_dir}/log") ) {
+    if ( $type ne 'drraw' && !open(my $log_fh, '>>', "${saved_dir}/log") ) {
         &Error("Could not append log entry: $!\n");
         unlink "${saved_dir}/LCK.index";
         return 0;
@@ -2192,19 +2192,19 @@ sub Indexes_Save
     if ( $name ne '' ) {
         # Hard to say why, but if these two ifs are combined,
         # Perl (5.6.1) bombs out with an "insecure dependency in open" error.
-        if ( !open(INDEX, '>', "${saved_dir}/index") ) {
+        if ( !open(my $index_fh, '>', "${saved_dir}/index") ) {
             &Error("Could not save index: $!\n");
             unlink "${saved_dir}/LCK.index";
-            close LOG unless ( $type eq 'drraw' );
+            close $log_fh unless ( $type eq 'drraw' );
             return 0;
         }
     }
     if ( $type ne 'drraw' ) {
-        print LOG time ."|". $type . $idx ."|";
-        print LOG $user;
-        print LOG " [$ENV{REMOTE_ADDR}]" if ($user eq 'guest');
-        print LOG "|$name\n";
-        close LOG;
+        print $log_fh time ."|". $type . $idx ."|";
+        print $log_fh $user;
+        print $log_fh " [$ENV{REMOTE_ADDR}]" if ($user eq 'guest');
+        print $log_fh "|$name\n";
+        close $log_fh;
     }
 
     if ( $name eq '' ) {
@@ -2222,8 +2222,8 @@ sub Indexes_Save
         }
     }
     foreach $idx ( keys(%GraphsById) ) {
-        print INDEX 'g' . $idx . ':' . $GraphsById{$idx}{'Name'} . "\n";
-        print INDEX 'g' . $idx . '=' . $GraphsById{$idx}{'Owner'} . "\n"
+        print $index_fh 'g' . $idx . ':' . $GraphsById{$idx}{'Name'} . "\n";
+        print $index_fh 'g' . $idx . '=' . $GraphsById{$idx}{'Owner'} . "\n"
             if ( defined($GraphsById{$idx}{'Owner'}) );
     }
     if ( $type eq 't' ) {
@@ -2237,10 +2237,10 @@ sub Indexes_Save
         }
     }
     foreach $idx ( keys(%TemplatesById) ) {
-        print INDEX 't' . $idx . ':' . $TemplatesById{$idx}{'Name'} . "\n";
-        print INDEX 'tfr' . $idx . ':' . $TemplatesById{$idx}{'Filter'} . "\n";
-        print INDEX 'tdr' . $idx . ':' . $TemplatesById{$idx}{'Display'} ."\n";
-        print INDEX 't' . $idx . '=' . $TemplatesById{$idx}{'Owner'} . "\n"
+        print $index_fh 't' . $idx . ':' . $TemplatesById{$idx}{'Name'} . "\n";
+        print $index_fh 'tfr' . $idx . ':' . $TemplatesById{$idx}{'Filter'} . "\n";
+        print $index_fh 'tdr' . $idx . ':' . $TemplatesById{$idx}{'Display'} ."\n";
+        print $index_fh 't' . $idx . '=' . $TemplatesById{$idx}{'Owner'} . "\n"
             if ( defined($TemplatesById{$idx}{'Owner'}) );
     }
     if ( $type eq 'd' ) {
@@ -2266,22 +2266,22 @@ sub Indexes_Save
         }
     }
     foreach $idx ( keys(%BoardsById) ) {
-        print INDEX 'd' . $idx . ':' . $BoardsById{$idx}{'Name'} . "\n";
+        print $index_fh 'd' . $idx . ':' . $BoardsById{$idx}{'Name'} . "\n";
         if ( defined($BoardsById{$idx}{'Filters'}) ) {
             my $item;
             foreach $item ( sort keys(%{$BoardsById{$idx}{'Filters'}}) ) {
-                print INDEX "dtn${idx}:${item}:t"
+                print $index_fh "dtn${idx}:${item}:t"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Template'} . "\n";
-                print INDEX "dfr${idx}:${item}:"
+                print $index_fh "dfr${idx}:${item}:"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Filter'} . "\n";
-                print INDEX "ddr${idx}:${item}:"
+                print $index_fh "ddr${idx}:${item}:"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Display'} . "\n";
             }
         }
-        print INDEX 'd' . $idx . '=' . $BoardsById{$idx}{'Owner'} . "\n"
+        print $index_fh 'd' . $idx . '=' . $BoardsById{$idx}{'Owner'} . "\n"
             if ( defined($BoardsById{$idx}{'Owner'}) );
     }
-    close INDEX;
+    close $index_fh;
 
     unlink "${saved_dir}/LCK.index";
     return 1;
@@ -2509,10 +2509,10 @@ sub Definition_Load
         $file = $tmp_dir . '/' . $file;
     }
 
-    open(FILE, '<', $file)
+    open(my $fh, '<', $file)
         or die "Could not open definition file \"$file\": $!\n";;
-    restore_parameters(\*FILE);
-    close FILE;
+    restore_parameters(\*$fh);
+    close $fh;
 
     my @plist = param();
     while ( scalar(@plist) > 0) {
@@ -2542,12 +2542,12 @@ sub Definition_Get
         $file = $tmp_dir . '/' . $file;
     }
 
-    if (!open(FILE, '<', $file)) {
+    if (!open(my $fh, '<', $file)) {
         &Error("Could not open definition file \"$file\" to get $name: $!");
         return;
     }
-    my $def = new CGI(\*FILE);
-    close FILE;
+    my $def = new CGI(\*$fh);
+    close $fh;
 
     return $def->param($name);
 }
@@ -2596,9 +2596,9 @@ sub Definition_Save
     }
 
     my $ok = 0;
-    if ( open(FILE, '>', $file) ) {
-        save_parameters(\*FILE);
-        close FILE;
+    if ( open($fh, '>', $file) ) {
+        save_parameters(\*$fh);
+        close $fh;
         $ok = 1;
     } else {
         &Error("Could not save definition: $!");
@@ -3639,10 +3639,10 @@ sub DRAW
                                       param("${ds}_XTRAS"));
             $pad = ( defined(param("${ds}_BR")) ) ? "\001" : "";
         } else {
-            open EVENTS, '<', param("${ds}_File")
+            open my $events_fh, '<', param("${ds}_File")
                 or &Error("Failed to open ". param("${ds}_File") . ": $!\n");
             my $format;
-            while (<EVENTS>) {
+            while (<$events_fh>) {
                 chomp;
                 next if ( /^\#/ );
                 if ( /^(\d+)\s+(.+)$/ ) {
@@ -3678,7 +3678,7 @@ sub DRAW
                     &Error("Bad Entry in ". param("${ds}_File") . ": $_\n");
                 }
             }
-            close EVENTS;
+            close $events_fh;
         }
     }
 
@@ -3840,40 +3840,40 @@ sub DRAW
             if ( !rename($out, $new) ) {
                 warn 'Failed to rename temporary cache file "'.
                     $out .'": '. "$!\n";
-                open IMG, '<', $out or
+                open my $img_fh, '<', $out or
                     die "Failed to open temporary cached file $out: $!\n";
             } else {
-                open IMG, '<', $new
+                open my $img_fh, '<', $new
                     or die "Failed to open renamed cached file $new: $!\n";
             }
             $out = time + $ttl;
         } else {
-            open IMG, '<', $out
+            open my $img_fh, '<', $out
                 or die "Failed to open existing cached file $out: $!\n";
             # Extract the expiration date
             $out =~ s/.+cached-image-[^-]+-//;
         }
-        binmode(IMG);
+        binmode($img_fh);
         if ( !defined($ENV{'HTTP_IF_MODIFIED_SINCE'})
              || $ENV{'HTTP_IF_MODIFIED_SINCE'} ne $lm ) {
             print header(-type=>$Mime{param('gFormat')},
                          -expires=>&time2str($out), -last_modified=>$lm);
-            while (<IMG>) { print; };
+            while (<$img_fh>) { print; };
         } else {
             # Apache would do this for us, but why bother sending the data?
             print header(-status=>'304',
                          -type=>$Mime{param('gFormat')},
                          -expires=>&time2str($out), -last_modified=>$lm);
         }
-        if ( !close(IMG) ) {
+        if ( !close($img_fh) ) {
             warn "Problems while sending cached file: $!\n";
         }
 
         if ( ( ! -e "${tmp_dir}/purged"
                || time - (stat($tmp_dir .'/purged'))[9] > $clean_cache )
-             && open(TS, '>', "${tmp_dir}/purged") ) {
-            print TS "oink!\n";
-            close TS;
+             && open(my $ts_fh, '>', "${tmp_dir}/purged") ) {
+            print $ts_fh "oink!\n";
+            close $ts_fh;
             my @cached = glob($tmp_dir ."/cached-image-*");
             while ( scalar(@cached) > 0 ) {
                 my $expires = $cached[0];
@@ -4315,7 +4315,7 @@ sub ShowLog
 {
     print h2('ChangeLog');
 
-    if ( !open(LOG, '<', "${saved_dir}/log") ) {
+    if ( !open(my $log_fh, '<', "${saved_dir}/log") ) {
         print "No log available: $!";
     } else {
         my ( %titles, @entry );
@@ -4323,13 +4323,13 @@ sub ShowLog
         print '<p align=center>';
         print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page - 1)}, 'Next')
             if ( $page > 0 );
-        while (<LOG>) {
+        while (<$log_fh>) {
             chomp;
             my ( $ts, $id, $who, $title ) = split(/\|/);
             unshift @entry, ( $ts, $id, $who, $title, $titles{$id} );
             $titles{$id} = $title;
         }
-        close LOG;
+        close $log_fh;
             
         print ' ';
         print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page + 1)},
