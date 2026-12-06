@@ -2544,7 +2544,7 @@ sub Definition_Get
 
     if (!open(FILE, "< ${file}")) {
         &Error("Could not open definition file \"$file\" to get $name: $!");
-        return undef;
+        return;
     }
     my $def = new CGI(\*FILE);
     close FILE;
