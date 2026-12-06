@@ -1,1 +1,4 @@
 severity = 5
+
+# Format output as native GitHub Actions annotations (shows inline on PR diffs)
+verbose = ::warning file=%f,line=%l,col=%c,title=Perl::Critic (Severity %s)::[%p] %m\n
