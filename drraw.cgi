@@ -278,7 +278,7 @@ if ( defined($ERRLOG) ) {
 }
 
 # Make sure that %datadirs is defined
-if ( !defined(%datadirs) ) {
+if ( !%datadirs ) {
     print
         header(-status=>500),
         start_html('500 Internal error'),
@@ -670,7 +670,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     print $IndexJS;
-    &CustomIndex(\%Index, '') if ( defined(%Index) );
+    &CustomIndex(\%Index, '') if ( %Index );
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
         print
