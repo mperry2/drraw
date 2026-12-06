@@ -4748,10 +4748,3 @@ sub help_version
                  Tr(td({-align=>'right', -width=>'50%'}, b('RRDs.pm')),
                     td({-align=>'left', -width=>'50%'}, "$RRDs::VERSION")));
 }
-
-# Local Variables:
-# mode: perl
-# indent-tabs-mode: nil
-# tab-width: 4
-# cperl-indent-level: 4
-# End:

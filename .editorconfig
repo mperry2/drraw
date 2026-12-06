@@ -1,0 +1,6 @@
+root = true
+
+[*.{cgi,conf,pl,pm,t}]
+indent_style = space
+indent_size = 4
+tab_width = 4
