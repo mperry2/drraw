@@ -274,11 +274,11 @@ unless ( do $config ) {
 # Here is the earliest we can do this
 if ( defined($ERRLOG) ) {
     # Abort violently so the user has no doubt about what's going on.
-    open(STDERR, '>>', $ERRLOG) or die "Failed to replace STDERR with \$ERRLOG($ERRLOG): $!\n";
+    open(STDERR, ">> $ERRLOG") or die "Failed to replace STDERR with \$ERRLOG($ERRLOG): $!\n";
 }
 
 # Make sure that %datadirs is defined
-if ( !%datadirs ) {
+if ( !defined(%datadirs) ) {
     print
         header(-status=>500),
         start_html('500 Internal error'),
@@ -325,7 +325,7 @@ my %goptions = ( 'gTitle'   => '--title',
 my $drrawhome = div({-class=>'tag'}, 'Brought to you by ',
                     a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
                     '(version ' . $VERSION . ')');
-
+                
 # Little bit of JavaScript
 my $IndexJS = <<END;
 <script language="JavaScript">
@@ -670,7 +670,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
     }
 
     print $IndexJS;
-    &CustomIndex(\%Index, '') if ( %Index );
+    &CustomIndex(\%Index, '') if ( defined(%Index) );
 
     if ( defined(param('Browse')) && param('Browse') eq 'AllGraphs' ) {
         print
@@ -776,7 +776,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 start_html({-style=>{-code=>$CSS}, -title=>'drraw - '. $title}),
                 $header,
                 h1('Invalid Request.'),
-                p('Sorry, the graph you requested (' . param('Graph')
+                p('Sorry, the graph you requested (' . param('Graph') 
                   . ') does not appear in the index.');
         } elsif ( defined(param('Template'))
                   && !defined($TemplatesById{param('Template')}) ) {
@@ -785,7 +785,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 start_html({-style=>{-code=>$CSS}, -title=>'drraw - '. $title}),
                 $header,
                 h1('Invalid Request.'),
-                p('Sorry, the template you requested (' . param('Template')
+                p('Sorry, the template you requested (' . param('Template') 
                   . ') does not appear in the index.');
         } elsif ( defined(param('Template')) && !defined(param('Base')) ) {
             # Template, but no base specified, display choices on a single page
@@ -928,7 +928,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     Tr(td(h1($BoardsById{$board}{'Name'})),
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL()}, b('[Home]')),
-                          ( $level > 0 ) ?
+                          ( $level > 0 ) ? 
                           a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
                                              'Dashboard', $board)},
                             '[Edit]') : '',
@@ -997,7 +997,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 ( defined(param('End'))
                                   && param('End') ne '' )
                                 ? param('End') : 'now' );
-
+        
                     if ( defined(RRDs::error) ) {
                         &Error(RRDs::error);
                     }
@@ -1021,7 +1021,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     print '<tr>';
                     my $col = 1;
                     my $item;
-                    foreach my $item ( sort { param($a) <=> param($b) }
+                    foreach $item ( sort { param($a) <=> param($b) }
                                     grep(/^[a-z]+_Seq$/, param()) ) {
                         $item =~ s/_Seq//;
                         next if ( defined(param("${item}_DELETE")) );
@@ -1113,7 +1113,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     my ( %Rows, @cols );
                     my $item;
                     my $titem;
-                    foreach my $item ( sort { param($a) <=> param($b) }
+                    foreach $item ( sort { param($a) <=> param($b) }
                                     grep(/^[a-z]+_Seq$/, param()) ) {
                         $item =~ s/_Seq//;
                         next if ( defined(param("${item}_DELETE")) );
@@ -1167,7 +1167,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     }
 
                     my $row;
-                    foreach my $row ( sort(keys(%Rows)) ) {
+                    foreach $row ( sort(keys(%Rows)) ) {
                         print '<tr>';
                         my $col = 0;
                         while ( $col < scalar(@cols) ) {
@@ -1487,7 +1487,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             # Define graph from the template definition and chosen base
             my %tDB;
             my ( $ds, @subs );
-            foreach my $ds ( sort keys(%DS) ) {
+            foreach $ds ( sort keys(%DS) ) {
                 next if ( param("${ds}_File") eq '' );
                 if ( defined($tDB{param("${ds}_File")}) ) {
                     param("${ds}_File", $tDB{param("${ds}_File")});
@@ -1665,7 +1665,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( defined(param('dGrouped')) );
 
         &BoardOptions;
-
+        
         print
             p({-align=>'center'},
               ( $level == 2
@@ -1691,12 +1691,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               : ''),
               p({-align=>'center'}, submit(-name=>'USERSAID',
                                            -value=>'Update'));
-
+        
         &BoardConfig;
 
         print
             end_form;
-
+        
         print hr, &Dump if ( $DEBUG );
     }
 
@@ -2024,7 +2024,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
         print
             end_form;
-
+    
         print hr, &Dump if ( $DEBUG );
     }
 
@@ -2049,13 +2049,13 @@ sub Cache_Load
 
     if ( -f "${tmp_dir}/rrdfiles" ) {
         if ( time - (stat("${tmp_dir}/rrdfiles"))[9] < $crefresh ) {
-            open my $rrd_fh, '<', "${tmp_dir}/rrdfiles"
+            open CACHE, "< ${tmp_dir}/rrdfiles"
                 or die "Could not load saved cache (rrdfiles): $!\n";
-            while (<$rrd_fh>) {
+            while (<CACHE>) {
                 chomp;
                 push @rrdfiles, $_;
             }
-            close $rrd_fh;
+            close CACHE;
         }
     }
 
@@ -2066,13 +2066,13 @@ sub Cache_Load
 
     if ( -f "${tmp_dir}/evtfiles" ) {
         if ( time - (stat("${tmp_dir}/evtfiles"))[9] < 3600 ) {
-            open my $evt_fh, '<', "${tmp_dir}/evtfiles"
+            open CACHE, "< ${tmp_dir}/evtfiles"
                 or die "Could not load saved cache (evtfiles): $!\n";
-            while (<$evt_fh>) {
+            while (<CACHE>) {
                 chomp;
                 push @evtfiles, $_;
             }
-            close $evt_fh;
+            close CACHE;
         }
     }
 
@@ -2081,31 +2081,30 @@ sub Cache_Load
 
 sub Cache_Save
 {
-    my ($rrd_fh, $evt_fh);
-
-    if ( !open($rrd_fh, '>', "${tmp_dir}/rrdfiles.$$") ) {
+    if ( !open(CACHE, "> ${tmp_dir}/rrdfiles.$$") ) {
         &Error("Could not save cache (evtfiles): $!\n");
         return;
     }
 
-    foreach my $entry ( @rrdfiles ) {
-        print $rrd_fh $entry . "\n";
+    my $entry;
+    foreach $entry ( @rrdfiles ) {
+        print CACHE $entry . "\n";
     }
-    close $rrd_fh;
+    close CACHE;
     if ( !rename("${tmp_dir}/rrdfiles.$$", "${tmp_dir}/rrdfiles") ) {
         unlink "${tmp_dir}/rrdfiles.$$";
         &Error("Could not save cache (evtfiles): $!\n");
     }
 
-    if ( !open($evt_fh, '>', "${tmp_dir}/evtfiles.$$") ) {
+    if ( !open(CACHE, "> ${tmp_dir}/evtfiles.$$") ) {
         &Error("Could not save cache (evtfiles): $!\n");
         return;
     }
 
-    foreach my $entry ( @evtfiles ) {
-        print $evt_fh $entry . "\n";
+    foreach $entry ( @evtfiles ) {
+        print CACHE $entry . "\n";
     }
-    close $evt_fh;
+    close CACHE;
     if ( !rename("${tmp_dir}/evtfiles.$$", "${tmp_dir}/evtfiles") ) {
         unlink "${tmp_dir}/evtfiles.$$";
         &Error("Could not save cache (evtfiles): $!\n");
@@ -2115,18 +2114,17 @@ sub Cache_Save
 sub Indexes_Load
 {
     my $cnt = 0;
-    my $lock_fh;
     while ( $cnt++ < 3 ) {
-        last if (sysopen($lock_fh, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
+        last if (sysopen(LOCK, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
         sleep 5;
     }
-    close $lock_fh;
+    close LOCK;
     # We try, but force the lock if necessary..
 
     if ( -f "${saved_dir}/index" ) {
-        open my $index_fh, '<', "${saved_dir}/index"
+        open INDEX, "< ${saved_dir}/index"
             or die "Could not load saved index: $!\n";
-        while (<$index_fh>) {
+        while (<INDEX>) {
             chomp;
             if ( /^g(\d+\.\d+):(.+)$/ ) {
                 $GraphsById{$1}{'Name'} = $2 if ( -f "${saved_dir}/g${1}" );
@@ -2162,7 +2160,7 @@ sub Indexes_Load
                 &Error("Bad index entry: $_\n");
             }
         }
-        close $index_fh;
+        close INDEX;
     }
 
     unlink "${saved_dir}/LCK.index";
@@ -2179,37 +2177,34 @@ sub Indexes_Save
     # XXX Small race condition here..
 
     my $cnt = 0;
-    my $lock_fh;
     while ( $cnt++ < 3 ) {
-        last if (sysopen($lock_fh, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
+        last if (sysopen(LOCK, "${saved_dir}/LCK.index", &O_WRONLY|&O_EXCL|&O_CREAT));
         sleep 5;
     }
-    close $lock_fh;
+    close LOCK;
     # We try, but force the lock if necessary..
 
-    my $log_fh;
-    if ( $type ne 'drraw' && !open($log_fh, '>>', "${saved_dir}/log") ) {
+    if ( $type ne 'drraw' && !open(LOG, ">> ${saved_dir}/log") ) {
         &Error("Could not append log entry: $!\n");
         unlink "${saved_dir}/LCK.index";
         return 0;
     }
-    my $index_fh;
     if ( $name ne '' ) {
         # Hard to say why, but if these two ifs are combined,
         # Perl (5.6.1) bombs out with an "insecure dependency in open" error.
-        if ( !open($index_fh, '>', "${saved_dir}/index") ) {
+        if ( !open(INDEX, "> ${saved_dir}/index") ) {
             &Error("Could not save index: $!\n");
             unlink "${saved_dir}/LCK.index";
-            close $log_fh unless ( $type eq 'drraw' );
+            close LOG unless ( $type eq 'drraw' );
             return 0;
         }
     }
     if ( $type ne 'drraw' ) {
-        print $log_fh time ."|". $type . $idx ."|";
-        print $log_fh $user;
-        print $log_fh " [$ENV{REMOTE_ADDR}]" if ($user eq 'guest');
-        print $log_fh "|$name\n";
-        close $log_fh;
+        print LOG time ."|". $type . $idx ."|";
+        print LOG $user;
+        print LOG " [$ENV{REMOTE_ADDR}]" if ($user eq 'guest');
+        print LOG "|$name\n";
+        close LOG;
     }
 
     if ( $name eq '' ) {
@@ -2226,9 +2221,9 @@ sub Indexes_Save
             delete($GraphsById{$idx}{'Owner'});
         }
     }
-    foreach my $idx ( keys(%GraphsById) ) {
-        print $index_fh 'g' . $idx . ':' . $GraphsById{$idx}{'Name'} . "\n";
-        print $index_fh 'g' . $idx . '=' . $GraphsById{$idx}{'Owner'} . "\n"
+    foreach $idx ( keys(%GraphsById) ) {
+        print INDEX 'g' . $idx . ':' . $GraphsById{$idx}{'Name'} . "\n";
+        print INDEX 'g' . $idx . '=' . $GraphsById{$idx}{'Owner'} . "\n"
             if ( defined($GraphsById{$idx}{'Owner'}) );
     }
     if ( $type eq 't' ) {
@@ -2241,18 +2236,19 @@ sub Indexes_Save
             delete($TemplatesById{$idx}{'Owner'});
         }
     }
-    foreach my $idx ( keys(%TemplatesById) ) {
-        print $index_fh 't' . $idx . ':' . $TemplatesById{$idx}{'Name'} . "\n";
-        print $index_fh 'tfr' . $idx . ':' . $TemplatesById{$idx}{'Filter'} . "\n";
-        print $index_fh 'tdr' . $idx . ':' . $TemplatesById{$idx}{'Display'} ."\n";
-        print $index_fh 't' . $idx . '=' . $TemplatesById{$idx}{'Owner'} . "\n"
+    foreach $idx ( keys(%TemplatesById) ) {
+        print INDEX 't' . $idx . ':' . $TemplatesById{$idx}{'Name'} . "\n";
+        print INDEX 'tfr' . $idx . ':' . $TemplatesById{$idx}{'Filter'} . "\n";
+        print INDEX 'tdr' . $idx . ':' . $TemplatesById{$idx}{'Display'} ."\n";
+        print INDEX 't' . $idx . '=' . $TemplatesById{$idx}{'Owner'} . "\n"
             if ( defined($TemplatesById{$idx}{'Owner'}) );
     }
     if ( $type eq 'd' ) {
         $BoardsById{$idx}{'Name'} = $name;
         delete($BoardsById{$idx}{'Template'});
         if ( !defined(param('dGrouped')) ) {
-            foreach my $item ( grep(/^[a-z]+_Seq$/, param()) ) {
+            my $item;
+            foreach $item ( grep(/^[a-z]+_Seq$/, param()) ) {
                 $item =~ s/_Seq//;
                 if ( param("${item}_type") eq 'Base' ) {
                     next unless ( param("${item}_dname") =~ /^t/ );
@@ -2269,22 +2265,23 @@ sub Indexes_Save
             delete($BoardsById{$idx}{'Owner'});
         }
     }
-    foreach my $idx ( keys(%BoardsById) ) {
-        print $index_fh 'd' . $idx . ':' . $BoardsById{$idx}{'Name'} . "\n";
+    foreach $idx ( keys(%BoardsById) ) {
+        print INDEX 'd' . $idx . ':' . $BoardsById{$idx}{'Name'} . "\n";
         if ( defined($BoardsById{$idx}{'Filters'}) ) {
-            foreach my $item ( sort keys(%{$BoardsById{$idx}{'Filters'}}) ) {
-                print $index_fh "dtn${idx}:${item}:t"
+            my $item;
+            foreach $item ( sort keys(%{$BoardsById{$idx}{'Filters'}}) ) {
+                print INDEX "dtn${idx}:${item}:t"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Template'} . "\n";
-                print $index_fh "dfr${idx}:${item}:"
+                print INDEX "dfr${idx}:${item}:"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Filter'} . "\n";
-                print $index_fh "ddr${idx}:${item}:"
+                print INDEX "ddr${idx}:${item}:"
                     . $BoardsById{$idx}{'Filters'}{$item}{'Display'} . "\n";
             }
         }
-        print $index_fh 'd' . $idx . '=' . $BoardsById{$idx}{'Owner'} . "\n"
+        print INDEX 'd' . $idx . '=' . $BoardsById{$idx}{'Owner'} . "\n"
             if ( defined($BoardsById{$idx}{'Owner'}) );
     }
-    close $index_fh;
+    close INDEX;
 
     unlink "${saved_dir}/LCK.index";
     return 1;
@@ -2295,7 +2292,8 @@ sub GraphIndex
 {
     croak 'GraphIndex(regex)' if ( scalar(@_) != 1 );
 
-    foreach my $gid ( sort { $GraphsById{$a}{'Name'} cmp $GraphsById{$b}{'Name'} }
+    my $gid;
+    foreach $gid ( sort { $GraphsById{$a}{'Name'} cmp $GraphsById{$b}{'Name'} }
                    keys(%GraphsById) ) {
         next unless ( $GraphsById{$gid}{'Name'} =~ /$_[0]/ );
         print
@@ -2323,7 +2321,8 @@ sub TemplateIndex
 {
     croak 'TemplateIndex(regex)' if ( scalar(@_) != 1 );
 
-    foreach my $tid ( sort { $TemplatesById{$a}{'Name'}
+    my $tid;
+    foreach $tid ( sort { $TemplatesById{$a}{'Name'}
                           cmp $TemplatesById{$b}{'Name'} }
                    keys(%TemplatesById) ) {
         next unless ( $TemplatesById{$tid}{'Name'} =~ /$_[0]/ );
@@ -2364,7 +2363,8 @@ sub DashBoardIndex
 {
     croak 'DashBoardIndex(regex)' if ( scalar(@_) != 1 );
 
-    foreach my $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
+    my $did;
+    foreach $did ( sort { $BoardsById{$a}{'Name'} cmp $BoardsById{$b}{'Name'} }
                    keys(%BoardsById) ) {
         next unless ( $BoardsById{$did}{'Name'} =~ /$_[0]/ );
         &BoardFind($did);
@@ -2423,7 +2423,8 @@ sub CustomIndex
         if ( $CGI::VERSION > 2.91 && $CGI::VERSION < 3.05 );
 
     if ( ref($ref) eq 'HASH' ) {
-        foreach my $key ( sort keys %{$ref} ) {
+        my $key;
+        foreach $key ( sort keys %{$ref} ) {
             my $name = $key;
             $name = $1 if ( $key =~ /^\d+\s+(\S.*)$/ );
             my $nid = $id . $name ."\n";
@@ -2508,10 +2509,10 @@ sub Definition_Load
         $file = $tmp_dir . '/' . $file;
     }
 
-    open(my $fh, '<', $file)
+    open(FILE, "< ${file}")
         or die "Could not open definition file \"$file\": $!\n";;
-    restore_parameters(\*$fh);
-    close $fh;
+    restore_parameters(\*FILE);
+    close FILE;
 
     my @plist = param();
     while ( scalar(@plist) > 0) {
@@ -2541,13 +2542,12 @@ sub Definition_Get
         $file = $tmp_dir . '/' . $file;
     }
 
-    my $fh;
-    if (!open($fh, '<', $file)) {
+    if (!open(FILE, "< ${file}")) {
         &Error("Could not open definition file \"$file\" to get $name: $!");
-        return;
+        return undef;
     }
-    my $def = new CGI(\*$fh);
-    close $fh;
+    my $def = new CGI(\*FILE);
+    close FILE;
 
     return $def->param($name);
 }
@@ -2596,10 +2596,9 @@ sub Definition_Save
     }
 
     my $ok = 0;
-    my $fh;
-    if ( open($fh, '>', $file) ) {
-        save_parameters(\*$fh);
-        close $fh;
+    if ( open(FILE, "> ${file}") ) {
+        save_parameters(\*FILE);
+        close FILE;
         $ok = 1;
     } else {
         &Error("Could not save definition: $!");
@@ -2637,7 +2636,8 @@ sub DBFind
 sub DBFinder
 {
     if ( -f $_ && ( /.\.rrd$/ || /.\.evt$/ ) ) {
-        foreach my $start ( keys(%datadirs) ) {
+        my $start;
+        foreach $start ( keys(%datadirs) ) {
             if ( $_ =~ /^${start}\/(.+)$/ ) {
                 my $end = $1;
                 if ( $_ =~ /\.rrd$/ ) {
@@ -2657,14 +2657,15 @@ sub DBFinder
 sub DBChooser
 {
     my ( %rrd, %evt );
-    foreach my $file ( sort(@rrdfiles) ) {
+    my $file;
+    foreach $file ( sort(@rrdfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.rrd$/ ) {
             $rrd{$file} = $datadirs{$1} . " " . $2;
         } else {
             die "Bad (rrd) filename in DBChooser: $file\n";
         }
     }
-    foreach my $file ( sort(@evtfiles) ) {
+    foreach $file ( sort(@evtfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.evt$/ ) {
             $evt{$file} = $datadirs{$1} . " " . $2;
         } else {
@@ -2683,7 +2684,7 @@ sub DBChooser
     my $filter = param('fn_FILTER');
     @files = grep { $rrd{$_} =~ /$filter/ } @files
         if ( defined(param('fn_FILTER')) && param('fn_FILTER') ne '' );
-
+    
     print
         p({-align=>'center'},
           b(em('Available Database Files')),
@@ -2733,6 +2734,8 @@ sub DBChooser
 # DS Addition: Validation and Initialization
 sub DBAdd
 {
+    my ( $cf, $file );
+
     if ( !defined(param('db_RRAS')) ) {
         &Error('You must specify at least one RRA to add!');
         return;
@@ -2744,12 +2747,13 @@ sub DBAdd
         return;
     }
 
-    foreach my $cf ( param('db_RRAS') ) {
-        foreach my $file ( param('db_FILES') ) {
+    foreach $cf ( param('db_RRAS') ) {
+        foreach $file ( param('db_FILES') ) {
             my ($last) = RRDs::last($file);
             my ($start, $step, $DSnames, $data) = RRDs::fetch($file, $cf);
+            my $ds;
             if ( defined($DSnames) && scalar(@{$DSnames}) > 0 ) {
-                foreach my $ds ( @{$DSnames} ) {
+                foreach $ds ( @{$DSnames} ) {
                     my $filter = param('db_FILTER');
                     next if ( $filter ne '' && "$ds" !~ /$filter/ );
                     &DSNew($file, $ds, $cf);
@@ -2764,7 +2768,7 @@ sub DBAdd
 # DS Info: Validation and Initialization
 sub DBInfo
 {
-    my ( $cf );
+    my ( $cf, $file );
 
     my @dbs = param('db_FILES');
     if ( scalar(@dbs) == 0 ) {
@@ -2772,7 +2776,7 @@ sub DBInfo
         return;
     }
 
-    foreach my $file ( param('db_FILES') ) {
+    foreach $file ( param('db_FILES') ) {
         my $hash = RRDs::info($file);
         if (RRDs::error) {
             &Error("Error getting info for \"${file}\": ". RRDs::error);
@@ -2859,7 +2863,7 @@ sub DBInfo
 
 sub EVTAdd
 {
-    my ( $cf );
+    my ( $cf, $file );
 
     my @evts = param('evt_FILES');
     if ( scalar(@evts) == 0 ) {
@@ -2867,7 +2871,7 @@ sub EVTAdd
         return;
     }
 
-    foreach my $file ( param('evt_FILES') ) {
+    foreach $file ( param('evt_FILES') ) {
         my $new = &DSNew($file, '', '');
         param(-name=>"${new}_Label", -value=>'');
     }
@@ -2877,7 +2881,8 @@ sub EVTAdd
 sub DSLoad
 {
     my $seq = 1;
-    foreach my $ds ( sort {
+    my $ds;
+    foreach $ds ( sort {
                        my $param_a =  param("${a}_Seq");
                        my $param_b = param("${b}_Seq");
                        if (defined($param_a)) {
@@ -2908,7 +2913,7 @@ sub DSLoad
         # Automatically deduplicate Sequence numbers to be more friendly
         param("${ds}_Seq", $seq++);
         if ( defined(param("${ds}_NEW"))
-             && param("${ds}_File") eq '' && param("${ds}_DS") eq ''
+             && param("${ds}_File") eq '' && param("${ds}_DS") eq '' 
              && param("${ds}_Element") eq '' && param("${ds}_Formula") eq '' ){
             Delete("${ds}_Formula");
         }
@@ -2952,7 +2957,7 @@ sub DSConfig
         '<p>',
         start_table({-border=>1,-align=>'center'}),
         caption(em(b('Available Colors'))), '<tr>';
-    foreach my $color ( sort Sort_Colors (keys(%colors)) ) {
+    foreach $color ( sort Sort_Colors (keys(%colors)) ) {
         next if ( $colors{$color} eq '' );
         print "<td bgcolor=" . $colors{$color} . '>';
         if ( (77*hex(substr($colors{$color}, 1, 2))
@@ -2969,7 +2974,7 @@ sub DSConfig
     print
         '</tr>' . end_table,
         '<script type="text/javascript">var colors = [ ';
-    foreach my $color ( keys(%colors) ) {
+    foreach $color ( keys(%colors) ) {
         print "\"${color}\", \"$colors{$color}\", ";
     }
     print ']</script>';
@@ -2981,20 +2986,21 @@ sub DSConfig
 
     my ( %rrd, %evt );
     my $file;
-    foreach my $file ( sort(@rrdfiles) ) {
+    foreach $file ( sort(@rrdfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.rrd$/ ) {
             $rrd{$file} = $datadirs{$1} . " " . $2;
         }
     }
-    foreach my $file ( sort(@evtfiles) ) {
+    foreach $file ( sort(@evtfiles) ) {
         if ( $file =~ /^(.+)\/\/(.+)\.evt$/ ) {
             $evt{$file} = $datadirs{$1} . " " . $2;
         }
     }
 
     my %rra = map{ $_ => '' } @rranames;
-
-    foreach my $ds ( keys(%DS) ) {
+    
+    my $ds;
+    foreach $ds ( keys(%DS) ) {
         print
             "<input type=hidden name=DS value=$ds />\n";
     }
@@ -3026,7 +3032,7 @@ sub DSConfig
                                             -onclick=>'ToggleXTRA("BR")'},
                                            'BR')]));
 
-    foreach my $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
+    foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
         Delete("${ds}_DELETE") unless ( grep(/^$ds$/, @new) );
         # Extra rows for "new" DS entries
@@ -3156,7 +3162,7 @@ sub DSConfig
                     unless ( param("${ds}_RRA") =~ /^.DEF$/ );
             }
             push @rra, 'VDEF', 'CDEF';
-        }
+        }            
         print td(( $type eq 'rule' ) ? 'Value:'
                  : popup_menu(-name=>"${ds}_RRA", -class=>'small',
                               -values=>[@rra],
@@ -3461,7 +3467,7 @@ sub DRAW
         param('Start') : 'end - 1 day';
     $end = ( defined(param('End')) && param('End') ne '' ) ?
         param('End') : 'now';
-
+    
     my ( $startts, $endts ) = ( 0, time );
     if ( defined(&RRDs::times) ) {
         ( $startts, $endts ) = RRDs::times($start, $end);
@@ -3483,15 +3489,17 @@ sub DRAW
     }
 
     my $pad = "\001";
-    foreach my $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
+    my $ds;
+    foreach $ds ( sort { param("${a}_Seq") <=> param("${b}_Seq") }
                   keys(%DS) ) {
         if ( param("${ds}_File") !~ /\.evt$/ ) {
             if ( defined(param("${ds}_Formula")) ) {
+                my $file;
                 my $re = param("${ds}_File");
                 my $count = 0;
                 my @colors = param("${ds}_tColors");
                 my ( @dscdefs, @dselements );
-                foreach my $file ( sort(@rrdfiles) ) {
+                foreach $file ( sort(@rrdfiles) ) {
                     next unless ( $file =~ /\.rrd$/ );
                     if ( $file =~ /$re/ ) {
                         # Don't consider stale files which have nothing
@@ -3631,10 +3639,10 @@ sub DRAW
                                       param("${ds}_XTRAS"));
             $pad = ( defined(param("${ds}_BR")) ) ? "\001" : "";
         } else {
-            open my $events_fh, '<', param("${ds}_File")
+            open EVENTS, "< " . param("${ds}_File")
                 or &Error("Failed to open ". param("${ds}_File") . ": $!\n");
             my $format;
-            while (<$events_fh>) {
+            while (<EVENTS>) {
                 chomp;
                 next if ( /^\#/ );
                 if ( /^(\d+)\s+(.+)$/ ) {
@@ -3670,7 +3678,7 @@ sub DRAW
                     &Error("Bad Entry in ". param("${ds}_File") . ": $_\n");
                 }
             }
-            close $events_fh;
+            close EVENTS;
         }
     }
 
@@ -3695,7 +3703,7 @@ sub DRAW
     if ( defined(param('gDateStart')) && defined(param('gDateEnd')) ) {
         push @ELEM, "COMMENT:".
             strftime("%a %Y-%m-%d %H\\:%M", localtime($startts)) .
-            " - ".
+            " - ". 
             strftime("%a %Y-%m-%d %H\\:%M", localtime($endts)) ."\\c";
     } elsif ( defined(param('gDateStart')) ) {
         push @ELEM, "COMMENT:". strftime("%a %Y-%m-%d %H\\:%M",
@@ -3711,7 +3719,8 @@ sub DRAW
 
     push @Options, '--start='. $start;
     push @Options, '--end='. $end;
-    foreach my $option ( keys(%goptions) ) {
+    my $option;
+    foreach $option ( keys(%goptions) ) {
         push @Options, $goptions{$option} . '=' . param("$option")
             if ( defined(param("$option")) && param("$option") ne '' );
     }
@@ -3825,47 +3834,46 @@ sub DRAW
         }
     } elsif ( $mode > 0 && $out ne '-' ) {
         my $lm = &time2str((stat($out))[9]);
-        my $img_fh;
         if ( $out =~ /-$/ ) {
             # New cache file, let's rename it so that others can use it.
             my $new = $out . ( time + $ttl );
             if ( !rename($out, $new) ) {
                 warn 'Failed to rename temporary cache file "'.
                     $out .'": '. "$!\n";
-                open $img_fh, '<', $out or
+                open IMG, "< $out" or
                     die "Failed to open temporary cached file $out: $!\n";
             } else {
-                open $img_fh, '<', $new
+                open IMG, "< $new"
                     or die "Failed to open renamed cached file $new: $!\n";
             }
             $out = time + $ttl;
         } else {
-            open $img_fh, '<', $out
+            open IMG, "< $out"
                 or die "Failed to open existing cached file $out: $!\n";
             # Extract the expiration date
             $out =~ s/.+cached-image-[^-]+-//;
         }
-        binmode($img_fh);
+        binmode(IMG);
         if ( !defined($ENV{'HTTP_IF_MODIFIED_SINCE'})
              || $ENV{'HTTP_IF_MODIFIED_SINCE'} ne $lm ) {
             print header(-type=>$Mime{param('gFormat')},
                          -expires=>&time2str($out), -last_modified=>$lm);
-            while (<$img_fh>) { print; };
+            while (<IMG>) { print; };
         } else {
             # Apache would do this for us, but why bother sending the data?
             print header(-status=>'304',
                          -type=>$Mime{param('gFormat')},
                          -expires=>&time2str($out), -last_modified=>$lm);
         }
-        if ( !close($img_fh) ) {
+        if ( !close(IMG) ) {
             warn "Problems while sending cached file: $!\n";
         }
 
         if ( ( ! -e "${tmp_dir}/purged"
                || time - (stat($tmp_dir .'/purged'))[9] > $clean_cache )
-             && open(my $ts_fh, '>', "${tmp_dir}/purged") ) {
-            print $ts_fh "oink!\n";
-            close $ts_fh;
+             && open(TS, "> ${tmp_dir}/purged") ) {
+            print TS "oink!\n";
+            close TS;
             my @cached = glob($tmp_dir ."/cached-image-*");
             while ( scalar(@cached) > 0 ) {
                 my $expires = $cached[0];
@@ -3996,12 +4004,12 @@ sub TMPLConfig
            td(textfield(-name=>'tNiceRegex', -size=>40, -class=>'normal',
                         -default=>param('tNiceRegex'))));
 
-    my ( %once, @subs );
+    my ( %once, $ds, @subs );
     if ( scalar(keys(%TMPL)) > 0 ) {
         my ( @tmp, $best, @count );
         $best = 0;
         # It'd work better with two passes, but this should be enough
-        foreach my $ds ( sort keys(%DS) ) {
+        foreach $ds ( sort keys(%DS) ) {
             next if ( param("${ds}_File") eq '' );
             next if ( defined(param("${ds}_Formula")) );
             my $ex = param('tRegex');
@@ -4024,7 +4032,7 @@ sub TMPLConfig
         }
     }
 
-    foreach my $ds ( sort keys(%DS) ) {
+    foreach $ds ( sort keys(%DS) ) {
         next if ( param("${ds}_File") eq '' );
         next if ( $once{$DS{$ds}} );
         $once{$DS{$ds}} = 1;
@@ -4083,9 +4091,11 @@ sub BoardFind
     %DBTMPL = ();
     return unless ( defined($BoardsById{$board}{'Filters'}) );
 
-    foreach my $item ( keys(%{$BoardsById{$board}{'Filters'}}) ) {
+    my $item;
+    foreach $item ( keys(%{$BoardsById{$board}{'Filters'}}) ) {
         &TMPLFind($TemplatesById{$BoardsById{$board}{'Filters'}{$item}{'Template'}}{'Filter'}, $TemplatesById{$BoardsById{$board}{'Filters'}{$item}{'Template'}}{'Display'});
-        foreach my $key ( keys(%TMPL) ) {
+        my $key;
+        foreach $key ( keys(%TMPL) ) {
             my $filter = $BoardsById{$board}{'Filters'}{$item}{'Filter'};
             next if ( defined($filter) && $filter ne ''
                       && $TMPL{$key} !~ /$filter/ );
@@ -4103,7 +4113,7 @@ sub BoardOptions
     print p(table({-width=>'70%', -align=>'center'},
                   Tr(td({-class=>'help'}, &help_dbintro))))
         unless ( scalar(grep(/_Seq/, param())) > 0 );
-
+        
     print
         table({-border=>1,-align=>'center'},
               caption(em(b('Dashboard Options'),
@@ -4145,9 +4155,11 @@ sub BoardOptions
 
 sub BoardConfig
 {
+    my $item;
+
     # First add 10 more rows
     my $seq = 1;
-    my $item = 'a';
+    $item = 'a';
     while ( $seq++ < 10 ) {
         while ( defined(param("${item}_Seq")) ) {
             if ( $item =~ /(z+)$/ ) {
@@ -4201,7 +4213,7 @@ sub BoardConfig
                : 'Selection Regular Expression']));
 
     $seq = 1;
-    foreach my $item ( sort { param($a) <=> param($b) }
+    foreach $item ( sort { param($a) <=> param($b) }
                     grep(/^[a-z]+_Seq$/, param()) ) {
         $item =~ s/_Seq//;
         next if ( defined(param("${item}_DELETE"))
@@ -4253,8 +4265,8 @@ sub BoardConfig
                popup_menu(-name=>"${item}_type", -class=>'small',
                           -values=>\@tstyles));
         if ( ( defined(param("${item}_dname"))
-               && param("${item}_dname") =~ /^g/ )
-             || ( defined(param("${item}_type"))
+               && param("${item}_dname") =~ /^g/ ) 
+             || ( defined(param("${item}_type")) 
                   && param("${item}_type") eq 'All' ) ) {
             print td({-align=>'center', -class=>'small'}, 'N/A');
         } elsif ( defined(param("${item}_type"))
@@ -4303,7 +4315,7 @@ sub ShowLog
 {
     print h2('ChangeLog');
 
-    if ( !open(my $log_fh, '<', "${saved_dir}/log") ) {
+    if ( !open(LOG, "< ${saved_dir}/log") ) {
         print "No log available: $!";
     } else {
         my ( %titles, @entry );
@@ -4311,14 +4323,14 @@ sub ShowLog
         print '<p align=center>';
         print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page - 1)}, 'Next')
             if ( $page > 0 );
-        while (<$log_fh>) {
+        while (<LOG>) {
             chomp;
             my ( $ts, $id, $who, $title ) = split(/\|/);
             unshift @entry, ( $ts, $id, $who, $title, $titles{$id} );
             $titles{$id} = $title;
         }
-        close $log_fh;
-
+        close LOG;
+            
         print ' ';
         print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page + 1)},
                 'Previous')
@@ -4340,7 +4352,7 @@ sub ShowLog
                                : 'Dashboard', substr($id, 1));
             print
                 Tr(td(strftime("%Y-%m-%d %H:%M", localtime($ts)) .''),
-                   td((-e "$saved_dir/RCS/$id,v") ?
+                   td((-e "$saved_dir/RCS/$id,v") ? 
                       a({-href=>MakeURL('Browse', 'Rcs', 'Id', $id)},
                         img({-src=>$icon_text, -border=>0})) : '',
                       (-e "$saved_dir/$id") ? a({-href=>$url}, $id) : $id),
@@ -4424,7 +4436,8 @@ sub MakeURL
 # Courtesy of Cliff Miller
 sub Sort_Colors_Init
 {
-    foreach my $color ( keys(%colors) ) {
+    my $color;
+    foreach $color ( keys(%colors) ) {
         if ( $colors{$color} eq '' ) {
             $colorsidx{$color} = 301;
             next;
@@ -4483,12 +4496,12 @@ sub DSNew
     param("${name}_RRA", $CFname);
     param("${name}_Seq", scalar(keys(%DS))+1);
     if ( $use_pnp4nagios ) {
-        my ( $xml_file, $xml, $data_xml );
+        my ( $xml_file, $xml, $data_xml, $ds_xml );
         $xml = new XML::Simple;
         $xml_file = $rrdfile;
         if ( $xml_file =~ s/rrd$/xml/g ) {
             $data_xml = $xml->XMLin($xml_file);
-            foreach my $ds_xml ( @{$data_xml->{DATASOURCE}} ) {
+            foreach $ds_xml ( @{$data_xml->{DATASOURCE}} ) {
                 if ( $DSname == $ds_xml->{DS} ) {
                     $DSname = $ds_xml->{NAME};
                 }
@@ -4681,7 +4694,7 @@ sub help_dbintro
           ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates.'),
              li(b('Grouped'), ': This special type may only be used with templates.  The number of columns is determined by the number of items defined by the configuration.  Rows are made up by the targets for which the templates are previewed.')));
 }
-
+    
 sub help_dbconfig
 {
     return
@@ -4735,3 +4748,10 @@ sub help_version
                  Tr(td({-align=>'right', -width=>'50%'}, b('RRDs.pm')),
                     td({-align=>'left', -width=>'50%'}, "$RRDs::VERSION")));
 }
+
+# Local Variables:
+# mode: perl
+# indent-tabs-mode: nil
+# tab-width: 4
+# cperl-indent-level: 4
+# End:
