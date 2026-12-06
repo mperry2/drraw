@@ -325,7 +325,7 @@ my %goptions = ( 'gTitle'   => '--title',
 my $drrawhome = div({-class=>'tag'}, 'Brought to you by ',
                     a({-href=>'http://web.taranis.org/drraw/'}, em('drraw')),
                     '(version ' . $VERSION . ')');
-                
+
 # Little bit of JavaScript
 my $IndexJS = <<END;
 <script language="JavaScript">
@@ -776,7 +776,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 start_html({-style=>{-code=>$CSS}, -title=>'drraw - '. $title}),
                 $header,
                 h1('Invalid Request.'),
-                p('Sorry, the graph you requested (' . param('Graph') 
+                p('Sorry, the graph you requested (' . param('Graph')
                   . ') does not appear in the index.');
         } elsif ( defined(param('Template'))
                   && !defined($TemplatesById{param('Template')}) ) {
@@ -785,7 +785,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                 start_html({-style=>{-code=>$CSS}, -title=>'drraw - '. $title}),
                 $header,
                 h1('Invalid Request.'),
-                p('Sorry, the template you requested (' . param('Template') 
+                p('Sorry, the template you requested (' . param('Template')
                   . ') does not appear in the index.');
         } elsif ( defined(param('Template')) && !defined(param('Base')) ) {
             # Template, but no base specified, display choices on a single page
@@ -928,7 +928,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                     Tr(td(h1($BoardsById{$board}{'Name'})),
                        td({-align=>'right', -valign=>'top'},
                           a({-href=>&MakeURL()}, b('[Home]')),
-                          ( $level > 0 ) ? 
+                          ( $level > 0 ) ?
                           a({-href=>&MakeURL('USERSAID', 'Edit', 'Type', 'DB',
                                              'Dashboard', $board)},
                             '[Edit]') : '',
@@ -997,7 +997,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
                                 ( defined(param('End'))
                                   && param('End') ne '' )
                                 ? param('End') : 'now' );
-        
+
                     if ( defined(RRDs::error) ) {
                         &Error(RRDs::error);
                     }
@@ -1665,7 +1665,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
             if ( defined(param('dGrouped')) );
 
         &BoardOptions;
-        
+
         print
             p({-align=>'center'},
               ( $level == 2
@@ -1691,12 +1691,12 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
               : ''),
               p({-align=>'center'}, submit(-name=>'USERSAID',
                                            -value=>'Update'));
-        
+
         &BoardConfig;
 
         print
             end_form;
-        
+
         print hr, &Dump if ( $DEBUG );
     }
 
@@ -2024,7 +2024,7 @@ if ( scalar(@pnames) == 0 || defined(param('Browse')) ) {
 
         print
             end_form;
-    
+
         print hr, &Dump if ( $DEBUG );
     }
 
@@ -2683,7 +2683,7 @@ sub DBChooser
     my $filter = param('fn_FILTER');
     @files = grep { $rrd{$_} =~ /$filter/ } @files
         if ( defined(param('fn_FILTER')) && param('fn_FILTER') ne '' );
-    
+
     print
         p({-align=>'center'},
           b(em('Available Database Files')),
@@ -2908,7 +2908,7 @@ sub DSLoad
         # Automatically deduplicate Sequence numbers to be more friendly
         param("${ds}_Seq", $seq++);
         if ( defined(param("${ds}_NEW"))
-             && param("${ds}_File") eq '' && param("${ds}_DS") eq '' 
+             && param("${ds}_File") eq '' && param("${ds}_DS") eq ''
              && param("${ds}_Element") eq '' && param("${ds}_Formula") eq '' ){
             Delete("${ds}_Formula");
         }
@@ -2993,7 +2993,7 @@ sub DSConfig
     }
 
     my %rra = map{ $_ => '' } @rranames;
-    
+
     foreach my $ds ( keys(%DS) ) {
         print
             "<input type=hidden name=DS value=$ds />\n";
@@ -3156,7 +3156,7 @@ sub DSConfig
                     unless ( param("${ds}_RRA") =~ /^.DEF$/ );
             }
             push @rra, 'VDEF', 'CDEF';
-        }            
+        }
         print td(( $type eq 'rule' ) ? 'Value:'
                  : popup_menu(-name=>"${ds}_RRA", -class=>'small',
                               -values=>[@rra],
@@ -3461,7 +3461,7 @@ sub DRAW
         param('Start') : 'end - 1 day';
     $end = ( defined(param('End')) && param('End') ne '' ) ?
         param('End') : 'now';
-    
+
     my ( $startts, $endts ) = ( 0, time );
     if ( defined(&RRDs::times) ) {
         ( $startts, $endts ) = RRDs::times($start, $end);
@@ -3695,7 +3695,7 @@ sub DRAW
     if ( defined(param('gDateStart')) && defined(param('gDateEnd')) ) {
         push @ELEM, "COMMENT:".
             strftime("%a %Y-%m-%d %H\\:%M", localtime($startts)) .
-            " - ". 
+            " - ".
             strftime("%a %Y-%m-%d %H\\:%M", localtime($endts)) ."\\c";
     } elsif ( defined(param('gDateStart')) ) {
         push @ELEM, "COMMENT:". strftime("%a %Y-%m-%d %H\\:%M",
@@ -4103,7 +4103,7 @@ sub BoardOptions
     print p(table({-width=>'70%', -align=>'center'},
                   Tr(td({-class=>'help'}, &help_dbintro))))
         unless ( scalar(grep(/_Seq/, param())) > 0 );
-        
+
     print
         table({-border=>1,-align=>'center'},
               caption(em(b('Dashboard Options'),
@@ -4253,8 +4253,8 @@ sub BoardConfig
                popup_menu(-name=>"${item}_type", -class=>'small',
                           -values=>\@tstyles));
         if ( ( defined(param("${item}_dname"))
-               && param("${item}_dname") =~ /^g/ ) 
-             || ( defined(param("${item}_type")) 
+               && param("${item}_dname") =~ /^g/ )
+             || ( defined(param("${item}_type"))
                   && param("${item}_type") eq 'All' ) ) {
             print td({-align=>'center', -class=>'small'}, 'N/A');
         } elsif ( defined(param("${item}_type"))
@@ -4318,7 +4318,7 @@ sub ShowLog
             $titles{$id} = $title;
         }
         close $log_fh;
-            
+
         print ' ';
         print a({-href=>&MakeURL('Browse', 'Log', 'Page', $page + 1)},
                 'Previous')
@@ -4340,7 +4340,7 @@ sub ShowLog
                                : 'Dashboard', substr($id, 1));
             print
                 Tr(td(strftime("%Y-%m-%d %H:%M", localtime($ts)) .''),
-                   td((-e "$saved_dir/RCS/$id,v") ? 
+                   td((-e "$saved_dir/RCS/$id,v") ?
                       a({-href=>MakeURL('Browse', 'Rcs', 'Id', $id)},
                         img({-src=>$icon_text, -border=>0})) : '',
                       (-e "$saved_dir/$id") ? a({-href=>$url}, $id) : $id),
@@ -4681,7 +4681,7 @@ sub help_dbintro
           ul(li(b('Standard'), ': These have a set (by configuration) number of columns, and may mix graphs with templates.'),
              li(b('Grouped'), ': This special type may only be used with templates.  The number of columns is determined by the number of items defined by the configuration.  Rows are made up by the targets for which the templates are previewed.')));
 }
-    
+
 sub help_dbconfig
 {
     return
