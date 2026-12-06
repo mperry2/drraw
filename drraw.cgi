@@ -274,7 +274,7 @@ unless ( do $config ) {
 # Here is the earliest we can do this
 if ( defined($ERRLOG) ) {
     # Abort violently so the user has no doubt about what's going on.
-    open(STDERR, ">> $ERRLOG") or die "Failed to replace STDERR with \$ERRLOG($ERRLOG): $!\n";
+    open(STDERR, '>>', $ERRLOG) or die "Failed to replace STDERR with \$ERRLOG($ERRLOG): $!\n";
 }
 
 # Make sure that %datadirs is defined
@@ -2049,7 +2049,7 @@ sub Cache_Load
 
     if ( -f "${tmp_dir}/rrdfiles" ) {
         if ( time - (stat("${tmp_dir}/rrdfiles"))[9] < $crefresh ) {
-            open CACHE, "< ${tmp_dir}/rrdfiles"
+            open CACHE, '<', "${tmp_dir}/rrdfiles"
                 or die "Could not load saved cache (rrdfiles): $!\n";
             while (<CACHE>) {
                 chomp;
@@ -2066,7 +2066,7 @@ sub Cache_Load
 
     if ( -f "${tmp_dir}/evtfiles" ) {
         if ( time - (stat("${tmp_dir}/evtfiles"))[9] < 3600 ) {
-            open CACHE, "< ${tmp_dir}/evtfiles"
+            open CACHE, '<', "${tmp_dir}/evtfiles"
                 or die "Could not load saved cache (evtfiles): $!\n";
             while (<CACHE>) {
                 chomp;
@@ -2081,7 +2081,7 @@ sub Cache_Load
 
 sub Cache_Save
 {
-    if ( !open(CACHE, "> ${tmp_dir}/rrdfiles.$$") ) {
+    if ( !open(CACHE, '>', "${tmp_dir}/rrdfiles.$$") ) {
         &Error("Could not save cache (evtfiles): $!\n");
         return;
     }
@@ -2096,7 +2096,7 @@ sub Cache_Save
         &Error("Could not save cache (evtfiles): $!\n");
     }
 
-    if ( !open(CACHE, "> ${tmp_dir}/evtfiles.$$") ) {
+    if ( !open(CACHE, '>', "${tmp_dir}/evtfiles.$$") ) {
         &Error("Could not save cache (evtfiles): $!\n");
         return;
     }
@@ -2122,7 +2122,7 @@ sub Indexes_Load
     # We try, but force the lock if necessary..
 
     if ( -f "${saved_dir}/index" ) {
-        open INDEX, "< ${saved_dir}/index"
+        open INDEX, '<', "${saved_dir}/index"
             or die "Could not load saved index: $!\n";
         while (<INDEX>) {
             chomp;
@@ -2184,7 +2184,7 @@ sub Indexes_Save
     close LOCK;
     # We try, but force the lock if necessary..
 
-    if ( $type ne 'drraw' && !open(LOG, ">> ${saved_dir}/log") ) {
+    if ( $type ne 'drraw' && !open(LOG, '>>', "${saved_dir}/log") ) {
         &Error("Could not append log entry: $!\n");
         unlink "${saved_dir}/LCK.index";
         return 0;
@@ -2192,7 +2192,7 @@ sub Indexes_Save
     if ( $name ne '' ) {
         # Hard to say why, but if these two ifs are combined,
         # Perl (5.6.1) bombs out with an "insecure dependency in open" error.
-        if ( !open(INDEX, "> ${saved_dir}/index") ) {
+        if ( !open(INDEX, '>', "${saved_dir}/index") ) {
             &Error("Could not save index: $!\n");
             unlink "${saved_dir}/LCK.index";
             close LOG unless ( $type eq 'drraw' );
@@ -2509,7 +2509,7 @@ sub Definition_Load
         $file = $tmp_dir . '/' . $file;
     }
 
-    open(FILE, "< ${file}")
+    open(FILE, '<', $file)
         or die "Could not open definition file \"$file\": $!\n";;
     restore_parameters(\*FILE);
     close FILE;
@@ -2542,7 +2542,7 @@ sub Definition_Get
         $file = $tmp_dir . '/' . $file;
     }
 
-    if (!open(FILE, "< ${file}")) {
+    if (!open(FILE, '<', $file)) {
         &Error("Could not open definition file \"$file\" to get $name: $!");
         return;
     }
@@ -2596,7 +2596,7 @@ sub Definition_Save
     }
 
     my $ok = 0;
-    if ( open(FILE, "> ${file}") ) {
+    if ( open(FILE, '>', $file) ) {
         save_parameters(\*FILE);
         close FILE;
         $ok = 1;
@@ -3639,7 +3639,7 @@ sub DRAW
                                       param("${ds}_XTRAS"));
             $pad = ( defined(param("${ds}_BR")) ) ? "\001" : "";
         } else {
-            open EVENTS, "< " . param("${ds}_File")
+            open EVENTS, '<', param("${ds}_File")
                 or &Error("Failed to open ". param("${ds}_File") . ": $!\n");
             my $format;
             while (<EVENTS>) {
@@ -3840,15 +3840,15 @@ sub DRAW
             if ( !rename($out, $new) ) {
                 warn 'Failed to rename temporary cache file "'.
                     $out .'": '. "$!\n";
-                open IMG, "< $out" or
+                open IMG, '<', $out or
                     die "Failed to open temporary cached file $out: $!\n";
             } else {
-                open IMG, "< $new"
+                open IMG, '<', $new
                     or die "Failed to open renamed cached file $new: $!\n";
             }
             $out = time + $ttl;
         } else {
-            open IMG, "< $out"
+            open IMG, '<', $out
                 or die "Failed to open existing cached file $out: $!\n";
             # Extract the expiration date
             $out =~ s/.+cached-image-[^-]+-//;
@@ -3871,7 +3871,7 @@ sub DRAW
 
         if ( ( ! -e "${tmp_dir}/purged"
                || time - (stat($tmp_dir .'/purged'))[9] > $clean_cache )
-             && open(TS, "> ${tmp_dir}/purged") ) {
+             && open(TS, '>', "${tmp_dir}/purged") ) {
             print TS "oink!\n";
             close TS;
             my @cached = glob($tmp_dir ."/cached-image-*");
@@ -4315,7 +4315,7 @@ sub ShowLog
 {
     print h2('ChangeLog');
 
-    if ( !open(LOG, "< ${saved_dir}/log") ) {
+    if ( !open(LOG, '<', "${saved_dir}/log") ) {
         print "No log available: $!";
     } else {
         my ( %titles, @entry );
