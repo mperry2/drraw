@@ -28,6 +28,20 @@ jobs:
           find . -maxdepth 3 -type f \( -name '*.pl' -o -name '*.pm' -o -name '*.cgi' \) -print0 \
             | xargs -0 -I{} perl -Ilib -T -c "{}"
 
+      - name: Validate drraw.conf
+        run: |
+          set -euo pipefail
+          config_path="drraw.conf"
+          if [ ! -f "$config_path" ]; then
+            config_path=$(find . -maxdepth 3 -name 'drraw.conf' -print -quit)
+          fi
+          test -n "$config_path"
+
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          perl -pe 's/^\s*use strict\s*;/use strict; no strict "vars";/' "$config_path" > "$tmp"
+          perl -Ilib -T -e 'my ($file, $orig) = @ARGV; my ($untainted) = $file =~ /\A([^\0]+)\z/s or die "Invalid path\n"; my $res = do $untainted; die ($@ || $! || "Config returned false\n") unless $res; print "$orig syntax OK\n";' "$tmp" "$config_path"
+
       - name: Run perlcritic
         run: |
           set -euo pipefail
